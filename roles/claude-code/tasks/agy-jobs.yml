@@ -24,6 +24,7 @@
     - homelab-weekly
     - homelab-drift
     - pr-triage
+    - homelab-vulnscan
   register: claude_code_agy_scripts
 
 - name: Schedule Antigravity jobs
@@ -39,6 +40,7 @@
     - { name: pr-triage, weekday: "*", hour: "*", minute: "15" }
     - { name: homelab-drift, weekday: "0", hour: "6", minute: "0" }
     - { name: homelab-weekly, weekday: "0", hour: "8", minute: "0" }
+    - { name: homelab-vulnscan, weekday: "*", hour: "5", minute: "0" }
   loop_control:
     label: "{{ item.name }}"
 
