@@ -56,7 +56,7 @@ while read -r img; do
     echo "$(date -Is) scan failed: $img: $(tail -1 "$tmp/err")" >&2
   fi
 done <<<"$images" >"$tmp/current"
-(( ${#failed[@]} == 0 )) || notes+="Scan failed for: ${failed[*]}. "
+[[ -z "${failed[*]}" ]] || notes+="Scan failed for: ${failed[*]}. "
 
 # FILENAME, not NR == FNR: with an empty seen file NR == FNR would hold for every current line too.
 new=$(awk -v seen_file="$seen" 'FILENAME == seen_file {seen[$0]; next} !(($1" "$2" "$3) in seen)' \
