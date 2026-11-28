@@ -24,10 +24,7 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 | Caddy | `tika` (LXC) | Reverse proxy with Cloudflare DNS-01 wildcard TLS |
 | Glance | `kaz` (Docker) | Homelab dashboard |
 | n8n | `kaz` (Docker) | Workflow automation |
-| Prometheus | `kaz` (Docker) | Metrics collection and storage (30-day retention) |
-| Grafana | `kaz` (Docker) | Metrics dashboards and Pushover alerting |
-| cAdvisor | `kaz` (Docker) | Docker container metrics |
-| pve-exporter | `kaz` (Docker) | Proxmox node metrics |
+| Beszel | `kaz` (Docker) | Host and container metrics monitoring (hub + agents) |
 | Dozzle | `kaz` (Docker) | Centralized Docker log aggregation (v10 agent mode) |
 | Watchtower | `kaz` (Docker) | Automated Docker image updates |
 | Arr stack | `bupu` (LXC) | Sonarr, Radarr, Lidarr, Beets, FileBot |
@@ -43,7 +40,7 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 - **Automation**: [Task](https://taskfile.dev/) for orchestrating all operations
 - **Networking**: Tailscale for remote access; VLAN 233 (`192.168.233.0/24`) for homelab traffic
 - **Storage**: TrueNAS iSCSI backend → Proxmox LVM-thin (`truenas-lvm`); NFS for media
-- **Monitoring**: Prometheus + Grafana + cAdvisor + pve-exporter; Pushover alerts; Dozzle for logs
+- **Monitoring**: Beszel (hub + agents) for host/container metrics; Dozzle for logs
 - **CI/CD**: GitHub Actions (Ansible syntax + Terraform validate); CodeRabbit automated PR review; Renovate for dependency updates
 
 ## Quick Start
@@ -67,8 +64,8 @@ task ping      # Test connectivity to all hosts
 task proxmox    # Proxmox hypervisor configuration
 task truenas    # TrueNAS storage configuration
 task plex       # Plex media server
-task glance     # Glance dashboard
-task monitoring # Prometheus, Grafana, cAdvisor, pve-exporter, Dozzle
+task kaz        # kaz Docker host (Glance, n8n, Watchtower, Dozzle)
+task beszel     # Beszel monitoring (hub + agents)
 task arr        # Arr media stack
 task caddy      # Caddy reverse proxy
 task minecraft  # Minecraft Bedrock server
@@ -90,7 +87,8 @@ cd terraform && task apply
 │   ├── proxmox/          # Hypervisor config, storage, networking
 │   ├── truenas/          # iSCSI targets, NFS shares (websocket API)
 │   ├── plex/             # Plex install + VAAPI passthrough
-│   ├── monitoring/       # Prometheus, Grafana, cAdvisor, pve-exporter, Dozzle
+│   ├── beszel/           # Beszel monitoring (hub + agents)
+│   ├── dozzle_hub/       # Dozzle log aggregation hub (kaz)
 │   ├── dozzle_agent/     # Dozzle log agent (deployed to remote Docker hosts)
 │   ├── n8n/              # n8n workflow automation
 │   ├── glance/           # Glance homelab dashboard
@@ -99,7 +97,6 @@ cd terraform && task apply
 │   ├── minecraft/        # Minecraft Bedrock server + auto-update
 │   ├── freshrss/         # FreshRSS RSS aggregator
 │   ├── uptime_kuma/      # Uptime Kuma service monitoring
-│   ├── node_exporter/    # Prometheus node exporter agent
 │   ├── unifi/            # UniFi DHCP reservation management
 │   └── ...
 ├── terraform/            # LXC/VM definitions (one file per service)
