@@ -55,45 +55,54 @@ if [[ -z "$out" ]]; then
 fi
 summary=$(sed -n '/^SUMMARY:/,/^PROPOSAL:/{/^SUMMARY:/d;/^PROPOSAL:/d;p}' <<<"$out")
 proposal=$(sed -n '/^PROPOSAL:/,/^FIX:/{/^PROPOSAL:/d;/^FIX:/d;p}' <<<"$out")
-fix=$(sed -n 's/^FIX:[[:space:]]*//p' <<<"$out" | head -1)
-[[ -n "$summary" ]] || summary=$out  # agy ignored the format: keep its answer, take no action
-[[ -n "$proposal" ]] || proposal=$out
+fix=$(sed -n '/^FIX:/{s/^FIX:[[:space:]]*//;p;q}' <<<"$out")
+[[ $summary =~ [^[:space:]] && $proposal =~ [^[:space:]] ]] || fix=""  # format incomplete: report only, take no action
+[[ $summary =~ [^[:space:]] ]] || summary=$out  # agy ignored the format: keep its answer, take no action
+[[ $proposal =~ [^[:space:]] ]] || proposal=$out
 echo "$(date -Is) $1: $summary | FIX: ${fix:-none}"
 
 # Runs agy's FIX line only after checking it: a known host in the right group, a plain name,
 # the target really down right now, and no auto-restart of it in the last hour (no restart loops).
 # Prints the outcome; returns 0 only when the target is back up.
 autofix() {
-  local kind=$1 host=$2 target=$3 group check fix_cmd state
+  local kind=$1 host=$2 target=$3 group check up fix_cmd state
   [[ $host =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ && $target =~ ^[A-Za-z0-9][A-Za-z0-9@_.:-]*$ ]] || { echo "Auto-fix skipped: bad name in '$fix'."; return 1; }
   case $kind in
     restart-container)
       group=docker_hosts
 {% raw %}
       check="s=\$(docker inspect -f '{{ '{{' }}.State.Running{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) || exit 3; case \"\$s\" in 'true unhealthy'|false*) exit 4;; esac"
+      up="s=\$(docker inspect -f '{{ '{{' }}.State.Status{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) && case \"\$s\" in 'running healthy'|'running ') ;; *) exit 1;; esac"
 {% endraw %}
       fix_cmd="docker restart $target" ;;
     restart-unit)
+      case $target in  # systemctl's own rule: no unit-type suffix means .service
+        *.service|*.socket|*.timer|*.mount|*.automount|*.path|*.target|*.swap|*.slice|*.scope|*.device) ;;
+        *) target+=.service ;;
+      esac
       group='all:!truenas:!unifi:!claude_code:!proxmox'
       check="! systemctl is-failed --quiet $target || exit 4"
+      up="systemctl is-active --quiet $target"
       fix_cmd="systemctl restart $target" ;;
   esac
   [[ $(doppler run -- ansible "$group:&$host" --list-hosts 2>/dev/null || true) == *'hosts (1)'* ]] \
     || { echo "Auto-fix skipped: $host is not allowed for $kind."; return 1; }
-  state="$HOME/.local/state/autofix-$host-$target"
+  state="$HOME/.local/state/autofix-$host@@$target"  # host has no @, so the first @@ splits it
   if [[ -f "$state" ]] && (( $(date +%s) - $(stat -c %Y "$state") < 3600 )); then
     echo "Auto-fix skipped: $target on $host was already restarted in the last hour."; return 1
   fi
   # The check exits 4 when the target is down, so only that rc runs the restart.
-  if [[ $(timeout 120 doppler run -- ansible "$host" -b -m shell -a "$check" 2>&1 || true) != *rc=4* ]]; then
+  if [[ $(timeout 120 doppler run -- ansible "$host" -b -m shell -a "$check" 2>&1 || true) != *'| rc=4 >>'* ]]; then
     echo "Auto-fix skipped: $target on $host is not down."; return 1
   fi
-  touch "$state"
+  touch "$state" || { echo "Auto-fix skipped: cannot record the restart cooldown for $target on $host."; return 1; }
   timeout 180 doppler run -- ansible "$host" -b -m shell -a "$fix_cmd" >/dev/null 2>&1 \
     || { echo "Auto-fix failed: '$fix_cmd' on $host errored."; return 1; }
   sleep 60
-  if [[ $(timeout 120 doppler run -- ansible "$host" -b -m shell -a "$check" 2>&1 || true) == *rc=4* ]]; then
-    echo "Auto-fix: restarted $target on $host, but it is still down."; return 1
+  # Recovery needs an explicit "up" (active unit; running container, healthy if it has a check).
+  # Crash-looping, still starting, a timeout or an unreachable host all count as not recovered.
+  if [[ $(timeout 120 doppler run -- ansible "$host" -b -m shell -a "$up" 2>&1 || true) != *'| CHANGED | rc=0'* ]]; then
+    echo "Auto-fix: restarted $target on $host, but it is not confirmed back up."; return 1
   fi
   echo "Auto-fix: restarted $target on $host; it is back up."
 }
@@ -107,7 +116,11 @@ fi
 
 if (( fixed != 0 )); then
   title="Alert: $1"
-  if [[ $(bd list --status open,in_progress --label agy-alert --title "$title" --json 2>/dev/null | jq length) == 0 ]]; then
+  # --title is a substring match, so compare exact titles; a failed lookup still files the issue.
+  open=$(bd list --status open,in_progress --label agy-alert --title "$title" --json 2>/dev/null \
+    | jq --arg t "$title" '[.[] | select(.title == $t)] | length' 2>/dev/null) || open=""
+  [[ -n $open ]] || result="${result:+$result }Beads issue lookup failed."
+  if [[ $open != [1-9]* ]]; then
     id=$(bd create --title "$title" --type bug --priority 2 --labels agy-alert --silent \
       --description "Kuma: $2
 
