@@ -40,7 +40,7 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 - **Automation**: [Task](https://taskfile.dev/) for orchestrating all operations
 - **Networking**: Tailscale for remote access; VLAN 233 (`192.168.233.0/24`) for homelab traffic
 - **Storage**: TrueNAS iSCSI backend → Proxmox LVM-thin (`truenas-lvm`); NFS for media
-- **Monitoring**: Beszel (hub + agents) for host/container metrics; Dozzle for logs
+- **Monitoring**: Beszel (hub + agents) for host/container metrics; Dozzle for logs; Uptime Kuma + Pushover for alerts
 - **CI/CD**: GitHub Actions (Ansible syntax + Terraform validate); CodeRabbit automated PR review; Renovate for dependency updates
 
 ## Quick Start
