@@ -77,5 +77,7 @@ truenas_cloudsync_tasks:
     path: /mnt/wayreth/proxmox-nfs
     folder: /Backup/TrueNAS/Configs/
     transfer_mode: SYNC
-    include: ["/configs/**", "/dump/vzdump-qemu-123-*"]
+    # Finished archives only: vzdump writes to a temp name first. Needs zstd compression (PR #506).
+    include: ["/configs/**", "/dump/vzdump-qemu-123-*.vma.zst", "/dump/vzdump-qemu-123-*.notes"]
+    snapshot: true # never upload a file mid-write
     hour: "4" # after the 02:00 config backup and HA vzdump

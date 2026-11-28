@@ -30,10 +30,11 @@
   ansible.builtin.assert:
     that:
       - _truenas_cloud_credentials.result | length == 1
+      - lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') | length > 0
       - lookup('env', 'TRUENAS_CLOUDSYNC_SALT') | length > 0
     fail_msg: >-
       Needs the '{{ truenas_cloudsync_credential }}' cloud credential (made in the TrueNAS UI: Google OAuth)
-      and TRUENAS_CLOUDSYNC_SALT in Doppler.
+      and both TRUENAS_CLOUDSYNC_PASSWORD and TRUENAS_CLOUDSYNC_SALT in Doppler.
 
 - name: Create cloud sync tasks
   truenas_api:
