@@ -11,6 +11,7 @@
   ],
   "platformAutomerge": true,
   "automerge": true,
+  "osvVulnerabilityAlerts": true,
   "customDatasources": {
     "minecraft-bds": {
       "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/Bedrock-OSS/BDS-Versions/main/versions.json",

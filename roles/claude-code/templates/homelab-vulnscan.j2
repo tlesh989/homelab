@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/claude-code). Daily: scans every image running on the Docker hosts
+# for CRITICAL CVEs with Trivy. New findings go to Pushover and to one beads issue per image.
+# Renovate (Dependabot alerts + OSV) covers repo dependencies; this covers what actually runs,
+# including :latest images Watchtower updated.
+set -euo pipefail
+export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+cd {{ claude_code_repo_dest }}
+
+state_dir="$HOME/.local/state"
+mkdir -p "$state_dir"
+seen="$state_dir/homelab-vulnscan.seen"  # one "image CVE package" key per line
+touch "$seen"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Docker Hub login for Trivy only: a throwaway config scoped to Docker Hub, so the token never
+# goes to other registries and is never written outside $tmp. Without it, scans run anonymously.
+if user=$(doppler secrets get DOCKER_HUB_USERNAME --plain 2>/dev/null) \
+    && token=$(doppler secrets get DOCKER_HUB_TOKEN --plain 2>/dev/null) && [[ -n $user && -n $token ]]; then
+  mkdir -p "$tmp/docker"
+  printf '{"auths":{"https://index.docker.io/v1/":{"auth":"%s"}}}\n' \
+    "$(printf '%s:%s' "$user" "$token" | base64 -w0)" >"$tmp/docker/config.json"
+  export DOCKER_CONFIG="$tmp/docker"
+  notes=""
+else
+  notes="Docker Hub login unavailable (DOCKER_HUB_USERNAME/TOKEN). "
+fi
+unset token
+
+list_rc=0
+{% raw %}
+listing=$(timeout 300 doppler run -- ansible docker_hosts -b -m shell -a "ps=\$(docker ps --format '{{ '{{' }}.Image{{ '}}' }}') && printf '%s\\n' \"\$ps\" | sort -u | xargs -r docker image inspect -f '{{ '{{' }}range .RepoDigests{{ '}}' }}{{ '{{' }}.{{ '}}' }} {{ '{{' }}end{{ '}}' }}'" 2>&1) || list_rc=$?
+{% endraw %}
+images=$(tr ' ' '\n' <<<"$listing" | grep -E '^[^ ]+@sha256:[0-9a-f]{64}$' | sort -u) || true
+if (( list_rc != 0 )) || [[ $listing == *UNREACHABLE* || $listing == *'| FAILED'* ]]; then
+  notes+="Some Docker hosts could not be listed. "
+fi
+if [[ -z $images ]]; then
+  homelab-notify "Vulnerability scan failed" "${notes}No running images found over Ansible."
+  exit 1
+fi
+
+failed=()
+while read -r img; do
+  name=${img%@*}
+  # A scan counts only when Trivy exits 0 and returns a real report; anything else is a failure.
+  if json=$(timeout 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
+        --format json --quiet "$img" 2>"$tmp/err" </dev/null) \
+      && rows=$(jq -r --arg img "$name" 'if .SchemaVersion then [.Results[]?.Vulnerabilities[]? |
+        "\($img) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix yet")"]
+        | join("\n") else error("not a Trivy report") end' <<<"$json" 2>>"$tmp/err"); then
+    [[ -z $rows ]] || printf '%s\n' "$rows"
+  else
+    failed+=("$name")
+    echo "$(date -Is) scan failed: $img: $(tail -1 "$tmp/err")" >&2
+  fi
+done <<<"$images" >"$tmp/current"
+(( ${#failed[@]} == 0 )) || notes+="Scan failed for: ${failed[*]}. "
+
+# FILENAME, not NR == FNR: with an empty seen file NR == FNR would hold for every current line too.
+new=$(awk -v seen_file="$seen" 'FILENAME == seen_file {seen[$0]; next} !(($1" "$2" "$3) in seen)' \
+  "$seen" "$tmp/current" | sort -u)
+
+undelivered=" "  # images whose beads issue couldn't be filed: their findings stay unseen
+if [[ -n $new ]]; then
+  for image in $(awk '{print $1}' <<<"$new" | sort -u); do
+    title="CVE: $image"
+    # --title is a substring match, so compare exact titles; a failed lookup files a new issue.
+    id=$(bd list --status open,in_progress --label vulnscan --title "$title" --limit 0 --json 2>/dev/null \
+      | jq -r --arg t "$title" '[.[] | select(.title == $t)][0].id // empty' 2>/dev/null) || id=""
+    body="New CRITICAL vulnerabilities in the running $image image (Trivy):
+$(awk -v i="$image" '$1 == i' <<<"$new")
+
+Fix: update the image (Renovate PR, or Watchtower for :latest), then redeploy."
+    if [[ -n $id ]]; then
+      bd comments add "$id" "$body" >/dev/null 2>&1 \
+        || { notes+="Could not update $id. "; undelivered+="$image "; }
+    else
+      bd create --title "$title" --type bug --priority 1 --labels vulnscan --silent --description "$body" \
+        >/dev/null 2>&1 || { notes+="Could not file a beads issue for $image. "; undelivered+="$image "; }
+    fi
+  done
+  bd dolt push >/dev/null 2>&1 || true
+  homelab-notify "New critical CVEs in running images" "${notes:+$notes
+}$(awk 'NR <= 15 {print $1, $2, $3}' <<<"$new")"
+elif [[ -n $notes ]]; then
+  homelab-notify "Vulnerability scan incomplete" "$notes"
+fi
+
+# Reached only after the notification went out (set -e). A complete scan replaces the seen list,
+# so fixed findings drop off; an incomplete one only adds, so a missed host can't re-alert later.
+awk -v skip="$undelivered" 'index(skip, " " $1 " ") == 0 {print $1, $2, $3}' "$tmp/current" >"$tmp/keys"
+next_seen=$(mktemp "$seen.XXXXXX")  # same filesystem as $seen, so the mv is atomic
+if [[ -z $notes ]]; then sort -u "$tmp/keys" >"$next_seen"; else sort -u "$seen" "$tmp/keys" >"$next_seen"; fi
+mv -f "$next_seen" "$seen"
+
+echo "$(date -Is) images=$(wc -l <<<"$images") critical=$(wc -l <"$tmp/current") new=$(grep -c . <<<"$new" || true) ${notes}"
+[[ -z $notes ]]  # exit 1 when the scan was incomplete
