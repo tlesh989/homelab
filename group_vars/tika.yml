@@ -5,3 +5,7 @@ ax88179b_enabled: true
 # ax88179b DKMS driver, jumbo can break on a kernel update if the module isn't
 # rebuilt. 1500 works across the storage segment via TCP MSS. See homelab-1it.
 proxmox_storage_mtu: 1500
+
+# Storage VLAN heartbeat (homelab-fge); the push monitor is defined in group_vars/uptime-kuma.yml
+proxmox_storage_monitor_enabled: true
+proxmox_storage_monitor_token: "{{ lookup('env', 'KUMA_PUSH_TIKA_STORAGE') }}"
