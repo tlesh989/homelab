@@ -14,6 +14,10 @@
 - name: Configure storage backends
   ansible.builtin.include_tasks: storage.yml
 
+- name: Push storage network health to Uptime Kuma
+  ansible.builtin.include_tasks: storage-monitor.yml
+  when: proxmox_storage_monitor_enabled | bool
+
 - name: Check ceph status
   ansible.builtin.shell:
     cmd: set -o pipefail && pveceph status 2>&1 | grep -v "not initialized"

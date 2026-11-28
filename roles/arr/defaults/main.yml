@@ -1,12 +1,12 @@
 ---
 # Watchtower image (pinned per docker.md; matches watchtower role default)
 # renovate: datasource=docker depName=ghcr.io/nicholas-fedor/watchtower
-arr_watchtower_version: "1.24.1"
+arr_watchtower_version: "1.24.2"
 
 # Tdarr server image (pinned per docker.md; workersToArray TypeError bug is
 # upstream in this release, not caused by this pin — see PR description)
 # renovate: datasource=docker depName=haveagitgat/tdarr
-arr_tdarr_server_version: "3.06.00"
+arr_tdarr_server_version: "3.10.00"
 
 # Storage paths
 arr_downloads_path: /data/downloads
