@@ -59,3 +59,6 @@ truenas_ups_monpwd: "{{ lookup('env', 'NUT_MONPWD') }}"
 # Set to true (via -e) when rotating NUT_MONPWD to force TrueNAS to pick up
 # the new password — ups.config masks monpwd so it can't be diffed normally.
 truenas_ups_force_update: false
+# Delay TrueNAS poweroff after FSD so Proxmox NUT slaves (which shut down
+# immediately on LOWBATT/FSD) can unmount hard NFS and iSCSI first (homelab-im1).
+truenas_ups_shutdowncmd: "/sbin/shutdown -P +2"
