@@ -36,35 +36,55 @@
       minecraft2: *minecraft
     _set: "{{ config_backup_sets[group_names | intersect(config_backup_sets.keys()) | first] }}"
   tasks:
-    - name: Archive app state
-      ansible.builtin.command:
-        argv: >-
-          {{ ['timeout', '1800', 'tar', '-czf', '/var/tmp/config-backup.tar.gz', '-C', _set.root]
-             + (_set.exclude | default([]) | map('regex_replace', '^', '--exclude=') | list)
-             + _set.paths }}
-      register: _tar
-      changed_when: true
-      failed_when: _tar.rc > 1 # 1 = a file changed while read (live DBs): archive still written
-
-    - name: Hand the archive to the SSH user
-      ansible.builtin.file:
-        path: /var/tmp/config-backup.tar.gz
-        owner: "{{ ansible_user }}"
-        mode: "0600"
-
-    # Without become, fetch copies the file over SFTP; with become it base64s it in memory,
-    # which killed the worker on the 0.5 GB+ archives.
-    - name: Fetch the archive to the controller
+    - name: Require the staging dir (set by homelab-config-backup)
+      ansible.builtin.assert:
+        that: lookup('env', 'CONFIG_BACKUP_STAGING') | length > 0
+        fail_msg: Run via homelab-config-backup, or set CONFIG_BACKUP_STAGING to an empty local dir.
+      delegate_to: localhost
       become: false
-      ansible.builtin.fetch:
-        src: /var/tmp/config-backup.tar.gz
-        dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}.tar.gz"
-        flat: true
 
-    - name: Remove the archive from the host
-      ansible.builtin.file:
-        path: /var/tmp/config-backup.tar.gz
-        state: absent
+    # Staged in a private dir (no other local user can read the secrets in it, and no stale
+    # file in sticky /var/tmp can block root next night); always removed.
+    - name: Archive and fetch app state
+      vars:
+        _dir: /var/tmp/config-backup
+      block:
+        - name: Create the private staging dir
+          ansible.builtin.file:
+            path: "{{ _dir }}"
+            state: directory
+            owner: root
+            mode: "0700"
+
+        - name: Archive app state
+          ansible.builtin.command:
+            argv: >-
+              {{ ['timeout', '1800', 'tar', '-czf', _dir + '/config-backup.tar.gz', '-C', _set.root]
+                 + (_set.exclude | default([]) | map('regex_replace', '^', '--exclude=') | list)
+                 + _set.paths }}
+          register: _tar
+          changed_when: true
+          failed_when: _tar.rc > 1 # 1 = a file changed while read (live DBs): archive still written
+
+        - name: Hand the staging dir to the SSH user
+          ansible.builtin.file:
+            path: "{{ _dir }}"
+            owner: "{{ ansible_user }}"
+            recurse: true
+
+        # Without become, fetch copies the file over SFTP; with become it base64s it in memory,
+        # which killed the worker on the 0.25 GB+ archives.
+        - name: Fetch the archive to the controller
+          become: false
+          ansible.builtin.fetch:
+            src: "{{ _dir }}/config-backup.tar.gz"
+            dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}.tar.gz"
+            flat: true
+      always:
+        - name: Remove the staging dir
+          ansible.builtin.file:
+            path: "{{ _dir }}"
+            state: absent
 
 - name: Store archives on wayreth and prune
   hosts: proxmox[0]
@@ -75,6 +95,11 @@
     _staging: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}"
     _today: "{{ lookup('pipe', 'date +%F') }}"
   tasks:
+    # Unmounted, the copies would silently fill the node's root disk instead.
+    - name: Check proxmox-nfs is mounted
+      ansible.builtin.command: mountpoint -q /mnt/pve/proxmox-nfs
+      changed_when: false
+
     - name: Create a configs/<host> folder per archive
       ansible.builtin.file:
         path: "{{ _dest }}/{{ item | basename | regex_replace('\\.tar\\.gz$', '') }}"
