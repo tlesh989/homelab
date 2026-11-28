@@ -72,8 +72,8 @@ autofix() {
       group=docker_hosts
 {% raw %}
       check="s=\$(docker inspect -f '{{ '{{' }}.State.Running{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) || exit 3; case \"\$s\" in 'true unhealthy'|false*) exit 4;; esac"
-      # up needs the same StartedAt that the restart printed (__STARTED__), so a crash-loop restart fails it.
-      up="[ \"\$(docker inspect -f '{{ '{{' }}.State.StartedAt{{ '}}' }}' $target)\" = __STARTED__ ] && s=\$(docker inspect -f '{{ '{{' }}.State.Status{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) && case \"\$s\" in 'running healthy'|'running ') ;; *) exit 1;; esac"
+      # One inspect: up needs the StartedAt the restart printed (__STARTED__), so a crash-loop restart fails it.
+      up="s=\$(docker inspect -f '{{ '{{' }}.State.StartedAt{{ '}}' }} {{ '{{' }}.State.Status{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) && case \"\$s\" in '__STARTED__ running healthy'|'__STARTED__ running ') ;; *) exit 1;; esac"
       fix_cmd="docker restart $target >/dev/null && docker inspect -f '{{ '{{' }}.State.StartedAt{{ '}}' }}' $target" ;;
 {% endraw %}
     restart-unit)
@@ -107,7 +107,7 @@ autofix() {
   if [[ $kind == restart-container ]]; then
     started=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$' <<<"$restarted" | tail -1 || true)
     [[ -n $started ]] || { echo "Auto-fix: restarted $target on $host, but could not read its start time."; return 1; }
-    up=${up/__STARTED__/\'$started\'}
+    up=${up//__STARTED__/$started}  # $started is regex-checked: digits, T, :, ., Z
   fi
   sleep 60
   # Recovery needs an explicit "up" (active unit; running container, healthy if it has a check).

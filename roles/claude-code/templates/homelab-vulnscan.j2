@@ -96,7 +96,9 @@ fi
 awk -v skip="$undelivered" 'index(skip, " " $1 " ") == 0 {print $1, $2, $3}' "$tmp/current" >"$tmp/keys"
 next_seen=$(mktemp "$seen.XXXXXX")  # same filesystem as $seen, so the mv is atomic
 if [[ -z $notes ]]; then sort -u "$tmp/keys" >"$next_seen"; else
-  awk -v ok="$ok" -v skip="$undelivered" 'index(ok, " " $1 " ") == 0 || index(skip, " " $1 " ") {print}' "$seen" \
+  # Also keep a name that failed for one digest even if another digest of it scanned.
+  awk -v ok="$ok" -v skip="$undelivered" -v bad=" ${failed[*]} " \
+    'index(ok, " " $1 " ") == 0 || index(skip, " " $1 " ") || index(bad, " " $1 " ") {print}' "$seen" \
     | sort -u - "$tmp/keys" >"$next_seen"
 fi
 mv -f "$next_seen" "$seen"
