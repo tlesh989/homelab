@@ -1,0 +1,108 @@
+---
+# Nightly config backup (homelab-34u). Hosts are rebuilt from Terraform + Ansible, so only app
+# state Ansible can't recreate is kept: one tar.gz per host per night in proxmox-nfs/configs/<host>/
+# on wayreth, kept 7 daily + 4 weekly (Sundays). TrueNAS cloud sync mirrors it to Google Drive.
+# Home Assistant (HAOS VM) stays on the vzdump job instead.
+# Run by homelab-config-backup on claude-code. Restore: tar -xzf <date>.tar.gz -C <root>.
+# ponytail: live copy, so a SQLite DB caught mid-write can restore torn; arr and plex also keep
+# their own consistent DB backups inside the archived paths.
+
+- name: Archive app state on each host
+  hosts: arr:plex:pi-hole:kaz:uptime-kuma:minecraft:minecraft2
+  become: true
+  gather_facts: false
+  vars:
+    config_backup_sets:
+      arr:
+        root: /opt/arr/config
+        paths: ["."]
+        exclude: ["*/MediaCover", "*/logs"]
+      plex:
+        root: /var/lib/plexmediaserver/Library/Application Support/Plex Media Server
+        paths: ["Preferences.xml", "Plug-in Support"]
+      pi-hole:
+        root: /etc/pihole
+        paths: ["."]
+        exclude: ["./pihole-FTL.db*", "./gravity_old.db", "./macvendor.db", "./listsCache"]
+      kaz:
+        root: /opt
+        paths: ["bookorbit", "beszel", "wallos", "n8n", "rustdesk"]
+      uptime-kuma:
+        root: /opt/uptime-kuma
+        paths: ["."]
+      minecraft: &minecraft
+        root: /opt/minecraft/bedrock
+        paths: ["worlds", "server.properties", "allowlist.json", "permissions.json"]
+      minecraft2: *minecraft
+    _set: "{{ config_backup_sets[group_names | intersect(config_backup_sets.keys()) | first] }}"
+  tasks:
+    - name: Archive app state
+      ansible.builtin.command:
+        argv: >-
+          {{ ['timeout', '1800', 'tar', '-czf', '/var/tmp/config-backup.tar.gz', '-C', _set.root]
+             + (_set.exclude | default([]) | map('regex_replace', '^', '--exclude=') | list)
+             + _set.paths }}
+      register: _tar
+      changed_when: true
+      failed_when: _tar.rc > 1 # 1 = a file changed while read (live DBs): archive still written
+
+    - name: Hand the archive to the SSH user
+      ansible.builtin.file:
+        path: /var/tmp/config-backup.tar.gz
+        owner: "{{ ansible_user }}"
+        mode: "0600"
+
+    # Without become, fetch copies the file over SFTP; with become it base64s it in memory,
+    # which killed the worker on the 0.5 GB+ archives.
+    - name: Fetch the archive to the controller
+      become: false
+      ansible.builtin.fetch:
+        src: /var/tmp/config-backup.tar.gz
+        dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}.tar.gz"
+        flat: true
+
+    - name: Remove the archive from the host
+      ansible.builtin.file:
+        path: /var/tmp/config-backup.tar.gz
+        state: absent
+
+- name: Store archives on wayreth and prune
+  hosts: proxmox[0]
+  become: true
+  gather_facts: false
+  vars:
+    _dest: /mnt/pve/proxmox-nfs/configs
+    _staging: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}"
+    _today: "{{ lookup('pipe', 'date +%F') }}"
+  tasks:
+    - name: Create a configs/<host> folder per archive
+      ansible.builtin.file:
+        path: "{{ _dest }}/{{ item | basename | regex_replace('\\.tar\\.gz$', '') }}"
+        state: directory
+        mode: "0700"
+      loop: "{{ query('fileglob', _staging + '/*.tar.gz') }}"
+
+    - name: Store each archive under configs/<host>/<date>.tar.gz
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ _dest }}/{{ item | basename | regex_replace('\\.tar\\.gz$', '') }}/{{ _today }}.tar.gz"
+        mode: "0600"
+      loop: "{{ query('fileglob', _staging + '/*.tar.gz') }}"
+
+    # Only a host that has today's archive is pruned, so a host that stops backing up keeps its last copies.
+    - name: Prune to 7 daily + 4 weekly (Sunday) archives
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          now=$(date +%s)
+          for dir in {{ _dest }}/*/; do
+            [[ -e ${dir}{{ _today }}.tar.gz ]] || continue
+            for f in "$dir"*.tar.gz; do
+              d=$(basename "$f" .tar.gz)
+              age=$(( (now - $(date -d "$d" +%s)) / 86400 ))
+              if (( age > 28 || (age > 7 && $(date -d "$d" +%u) != 7) )); then rm -f "$f"; echo "pruned $f"; fi
+            done
+          done
+        executable: /bin/bash
+      register: _prune
+      changed_when: "'pruned' in _prune.stdout"
