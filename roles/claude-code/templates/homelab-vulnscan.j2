@@ -45,7 +45,7 @@ if [[ -n $new ]]; then
   for image in $(awk '{print $1}' <<<"$new" | sort -u); do
     title="CVE: $image"
     # --title is a substring match, so compare exact titles; a failed lookup files a new issue.
-    id=$(bd list --status open,in_progress --label vulnscan --title "$title" --json 2>/dev/null \
+    id=$(bd list --status open,in_progress --label vulnscan --title "$title" --limit 0 --json 2>/dev/null \
       | jq -r --arg t "$title" '[.[] | select(.title == $t)][0].id // empty' 2>/dev/null) || id=""
     body="New CRITICAL vulnerabilities in the running $image image (Trivy):
 $(awk -v i="$image" '$1 == i' <<<"$new")
