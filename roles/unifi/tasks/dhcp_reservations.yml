@@ -16,6 +16,55 @@
   check_mode: false
   no_log: true
 
+- name: Identify stale DHCP reservations for non-reservation inventory clients
+  ansible.builtin.set_fact:
+    _unifi_stale_reservations: >-
+      {{ _unifi_clients.json.data |
+         selectattr('use_fixedip', 'defined') |
+         selectattr('use_fixedip', 'equalto', true) |
+         selectattr('mac', 'defined') |
+         selectattr('mac', 'in', _non_reservation_macs) |
+         list }}
+  vars:
+    _reserved_macs: "{{ unifi_dhcp_reservations | map(attribute='mac') | map('lower') | list }}"
+    _non_reservation_macs: >-
+      {{ network_inventory.hosts | default([], true) |
+         selectattr('assignment', 'defined') |
+         rejectattr('assignment', 'equalto', 'reservation') |
+         selectattr('mac', 'defined') |
+         selectattr('mac', 'string') |
+         selectattr('mac') |
+         map(attribute='mac') |
+         map('lower') |
+         reject('in', _reserved_macs) |
+         list | unique }}
+
+- name: Report stale DHCP reservations to remove in check mode
+  ansible.builtin.debug:
+    msg: "Would remove DHCP reservation for {{ item.name | default(item.mac, true) }} ({{ item.mac }} → {{ item.fixed_ip | default('') }})"
+  when: ansible_check_mode
+  changed_when: true
+  loop: "{{ _unifi_stale_reservations }}"
+  loop_control:
+    label: "{{ item.name | default(item.mac, true) }} ({{ item.mac }} → {{ item.fixed_ip | default('') }})"
+
+- name: Remove DHCP reservation for non-reservation inventory clients
+  ansible.builtin.uri:
+    url: "{{ unifi_base_url }}/proxy/network/api/s/{{ unifi_site }}/rest/user/{{ item._id }}"
+    method: PUT
+    headers:
+      X-API-KEY: "{{ lookup('env', 'UNIFI_API_KEY') }}"
+    body_format: json
+    body: "{{ item | combine({'use_fixedip': false, 'fixed_ip': ''}) }}"
+    validate_certs: "{{ unifi_validate_certs }}"
+    status_code: 200
+  when: not ansible_check_mode
+  changed_when: true
+  no_log: true
+  loop: "{{ _unifi_stale_reservations }}"
+  loop_control:
+    label: "{{ item.name | default(item.mac, true) }} ({{ item.mac }} → {{ item.fixed_ip | default('') }})"
+
 - name: Update DHCP reservation for existing clients
   ansible.builtin.uri:
     url: "{{ unifi_base_url }}/proxy/network/api/s/{{ unifi_site }}/rest/user/{{ _existing._id }}"
