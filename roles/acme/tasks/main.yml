@@ -123,9 +123,11 @@
   ansible.builtin.lineinfile:
     path: "{{ acme_acmesh_home }}/account.conf"
     regexp: "^SAVED_CF_Token="
-    line: "SAVED_CF_Token='{{ acme_cf_token }}'"
+    line: "SAVED_CF_Token='{{ acme_cf_token | trim }}'"
   no_log: true
-  when: _cert_installed.stat.exists
+  when: # an unset env var reads as '' and would wipe the working token
+    - _cert_installed.stat.exists
+    - acme_cf_token | trim | length > 0
   become: true
 
 - name: Install cert to output directory and register reloadcmd
