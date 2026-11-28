@@ -16,6 +16,11 @@ services:
     labels:
       kuma.uptime-kuma.http.name: "Uptime Kuma"
       kuma.uptime-kuma.http.url: "http://{{ ansible_host }}:{{ uptime_kuma_port }}"
+      # Wildcard cert served by caddy (acme.sh on pi-hole renews it). Kuma warns before expiry, so a
+      # silently failing renewal shows up (homelab-2mxr: it was broken for 5 weeks unnoticed).
+      kuma.wildcard-cert.http.name: "Wildcard cert (caddy)"
+      kuma.wildcard-cert.http.url: "https://uptime-kuma.tlesh.xyz"
+      kuma.wildcard-cert.http.expiry_notification: "true"
     restart: unless-stopped
 
   watchtower:
