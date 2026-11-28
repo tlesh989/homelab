@@ -25,6 +25,7 @@
          selectattr('mac', 'defined') |
          selectattr('mac', 'in', _non_reservation_macs) |
          list }}
+  no_log: true # full UniFi client records
   vars:
     _reserved_macs: "{{ unifi_dhcp_reservations | map(attribute='mac') | map('lower') | list }}"
     _non_reservation_macs: >-
@@ -55,7 +56,7 @@
     headers:
       X-API-KEY: "{{ lookup('env', 'UNIFI_API_KEY') }}"
     body_format: json
-    body: "{{ item | combine({'use_fixedip': false, 'fixed_ip': ''}) }}"
+    body: "{{ item | combine({'use_fixedip': false}) }}"
     validate_certs: "{{ unifi_validate_certs }}"
     status_code: 200
   when: not ansible_check_mode
