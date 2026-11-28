@@ -1,5 +1,6 @@
 ---
-# tasks file for truenas — offsite copy of wayreth/data/media to Google Drive (homelab-34u).
+# tasks file for truenas — offsite copies to Google Drive (homelab-34u), one task per
+# truenas_cloudsync_tasks entry.
 # Encrypted with TRUENAS_CLOUDSYNC_PASSWORD/_SALT from Doppler: without them the copy can't be
 # read, so they must live off this box. Idempotent: matched on description.
 
@@ -34,37 +35,40 @@
       Needs the '{{ truenas_cloudsync_credential }}' cloud credential (made in the TrueNAS UI: Google OAuth)
       and TRUENAS_CLOUDSYNC_SALT in Doppler.
 
-- name: Create media cloud sync task
+- name: Create cloud sync tasks
   truenas_api:
     host: "{{ truenas_host }}"
     api_key: "{{ truenas_api_key }}"
     method: cloudsync.create
     params:
-      - description: "{{ truenas_cloudsync_media_description }}"
-        path: "/mnt/wayreth/data/media"
+      - description: "{{ item.description }}"
+        path: "{{ item.path }}"
         credentials: "{{ _truenas_cloud_credentials.result[0].id }}"
         attributes:
-          folder: "/Backup/TrueNAS/Media/"
+          folder: "{{ item.folder }}"
         direction: "PUSH"
-        transfer_mode: "COPY" # never deletes remote files, so a local wipe can't propagate
-        # Re-downloadable (arr stack) or transient; books/photo/learning/music fit the 500 GB plan.
-        exclude: ["/tv/**", "/movies/**", "/unprocessed/**"]
-        snapshot: true # copy from a ZFS snapshot so calibre's metadata.db is consistent
+        transfer_mode: "{{ item.transfer_mode }}"
+        include: "{{ item.include | default([]) }}"
+        exclude: "{{ item.exclude | default([]) }}"
+        snapshot: "{{ item.snapshot | default(false) }}"
         encryption: true
-        filename_encryption: true # book/photo names stay private; can't be switched on later without a re-upload
+        filename_encryption: true # names stay private; can't be switched on later without a re-upload
         encryption_password: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') }}"
         encryption_salt: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_SALT') }}"
         schedule:
           minute: "0"
-          hour: "1"
+          hour: "{{ item.hour }}"
           dom: "*"
           month: "*"
           dow: "*"
         enabled: true
     validate_certs: "{{ truenas_validate_certs }}"
+  loop: "{{ truenas_cloudsync_tasks }}"
+  loop_control:
+    label: "{{ item.description }}"
   when: >-
     _truenas_cloudsync_tasks.result
-    | selectattr('description', 'equalto', truenas_cloudsync_media_description)
+    | selectattr('description', 'equalto', item.description)
     | list | length == 0
   changed_when: true
   no_log: true
