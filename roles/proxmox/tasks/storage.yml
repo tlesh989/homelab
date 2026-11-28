@@ -150,6 +150,28 @@
     line: "node.startup = automatic"
   become: true
 
+# At boot the storage network can come up after open-iscsi's one login attempt (timed out on tika
+# and sturm 2026-11-17). PVE logs in later anyway, but the unit stays failed; retry it instead.
+# A failed start skips ExecStop, so the retry is safe. Never `systemctl restart open-iscsi` on a
+# running node: its ExecStop logs out every iSCSI session (VM disks on truenas-lvm).
+- name: Create open-iscsi drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/open-iscsi.service.d
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: Retry the iSCSI boot login
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/open-iscsi.service.d/retry.conf
+    content: |
+      [Service]
+      Restart=on-failure
+      RestartSec=30s
+    mode: "0644"
+  become: true
+  notify: Reload systemd
+
 # ── Gate HA LRM + guest autostart on TrueNAS storage (homelab-mkp) ───────────
 # After a power outage TrueNAS boots slower than the nodes. pve-guests orders
 # after pve-ha-lrm, so one ExecStartPre on the LRM holds both until
