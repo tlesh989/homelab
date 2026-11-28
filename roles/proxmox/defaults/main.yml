@@ -61,3 +61,8 @@ proxmox_backup_exclude_path:
   - /var/lib/apt/lists/partial
   - /var/lib/ubuntu-advantage/apt-esm/var/lib/apt/lists/partial
   - /var/lib/postfix/master.lock
+
+# Heartbeat from a node to an Uptime Kuma push monitor while the storage VLAN and iSCSI session
+# are healthy (homelab-fge). Kuma can't reach the storage VLAN itself, so a node pushes instead.
+proxmox_storage_monitor_enabled: false
+proxmox_storage_monitor_token: ""
