@@ -165,6 +165,10 @@
   ansible.builtin.copy:
     dest: /etc/systemd/system/open-iscsi.service.d/retry.conf
     content: |
+      [Unit]
+      # 5 tries, then it stays failed so a real outage still reaches the digest
+      StartLimitBurst=5
+      StartLimitIntervalSec=15min
       [Service]
       Restart=on-failure
       RestartSec=30s
