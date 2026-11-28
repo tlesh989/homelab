@@ -25,10 +25,14 @@
   changed_when: false
   no_log: true
 
-- name: Fail when the Google Drive credential is missing
+- name: Fail when the Google Drive credential or the encryption salt is missing
   ansible.builtin.assert:
-    that: _truenas_cloud_credentials.result | length == 1
-    fail_msg: "Create the '{{ truenas_cloudsync_credential }}' cloud credential in the TrueNAS UI (it needs Google's OAuth login)."
+    that:
+      - _truenas_cloud_credentials.result | length == 1
+      - lookup('env', 'TRUENAS_CLOUDSYNC_SALT') | length > 0
+    fail_msg: >-
+      Needs the '{{ truenas_cloudsync_credential }}' cloud credential (made in the TrueNAS UI: Google OAuth)
+      and TRUENAS_CLOUDSYNC_SALT in Doppler.
 
 - name: Create media cloud sync task
   truenas_api:
@@ -47,6 +51,7 @@
         exclude: ["/tv/**", "/movies/**", "/unprocessed/**"]
         snapshot: true # copy from a ZFS snapshot so calibre's metadata.db is consistent
         encryption: true
+        filename_encryption: true # book/photo names stay private; can't be switched on later without a re-upload
         encryption_password: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') }}"
         encryption_salt: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_SALT') }}"
         schedule:

@@ -15,9 +15,7 @@
 
 - name: Configure offsite cloud sync to Google Drive
   ansible.builtin.include_tasks: cloudsync.yml
-  when:
-    - lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') | length > 0
-    - lookup('env', 'TRUENAS_CLOUDSYNC_SALT') | length > 0
+  when: lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') | length > 0
 
 - name: Configure ZFS scrub schedule
   ansible.builtin.include_tasks: scrub.yml
