@@ -42,6 +42,7 @@ if [[ -z $images ]]; then
 fi
 
 failed=()
+ok=" "  # images whose scan completed
 while read -r img; do
   name=${img%@*}
   # A scan counts only when Trivy exits 0 and returns a real report; anything else is a failure.
@@ -51,12 +52,13 @@ while read -r img; do
         "\($img) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix yet")"]
         | join("\n") else error("not a Trivy report") end' <<<"$json" 2>>"$tmp/err"); then
     [[ -z $rows ]] || printf '%s\n' "$rows"
+    ok+="$name "
   else
     failed+=("$name")
     echo "$(date -Is) scan failed: $img: $(tail -1 "$tmp/err")" >&2
   fi
 done <<<"$images" >"$tmp/current"
-(( ${#failed[@]} == 0 )) || notes+="Scan failed for: ${failed[*]}. "
+[[ -z "${failed[*]}" ]] || notes+="Scan failed for: ${failed[*]}. "
 
 # FILENAME, not NR == FNR: with an empty seen file NR == FNR would hold for every current line too.
 new=$(awk -v seen_file="$seen" 'FILENAME == seen_file {seen[$0]; next} !(($1" "$2" "$3) in seen)' \
@@ -89,10 +91,16 @@ elif [[ -n $notes ]]; then
 fi
 
 # Reached only after the notification went out (set -e). A complete scan replaces the seen list,
-# so fixed findings drop off; an incomplete one only adds, so a missed host can't re-alert later.
+# so fixed findings drop off; an incomplete one refreshes only the images that scanned (and were
+# delivered), keeping old keys for failed or unlisted ones, so a missed host can't re-alert later.
 awk -v skip="$undelivered" 'index(skip, " " $1 " ") == 0 {print $1, $2, $3}' "$tmp/current" >"$tmp/keys"
 next_seen=$(mktemp "$seen.XXXXXX")  # same filesystem as $seen, so the mv is atomic
-if [[ -z $notes ]]; then sort -u "$tmp/keys" >"$next_seen"; else sort -u "$seen" "$tmp/keys" >"$next_seen"; fi
+if [[ -z $notes ]]; then sort -u "$tmp/keys" >"$next_seen"; else
+  # Also keep a name that failed for one digest even if another digest of it scanned.
+  awk -v ok="$ok" -v skip="$undelivered" -v bad=" ${failed[*]} " \
+    'index(ok, " " $1 " ") == 0 || index(skip, " " $1 " ") || index(bad, " " $1 " ") {print}' "$seen" \
+    | sort -u - "$tmp/keys" >"$next_seen"
+fi
 mv -f "$next_seen" "$seen"
 
 echo "$(date -Is) images=$(wc -l <<<"$images") critical=$(wc -l <"$tmp/current") new=$(grep -c . <<<"$new" || true) ${notes}"

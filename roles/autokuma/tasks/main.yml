@@ -17,7 +17,9 @@
     that:
       - lookup('env', 'AUTOKUMA_USERNAME') | length > 0
       - lookup('env', 'AUTOKUMA_PASSWORD') | length > 0
-    fail_msg: "AUTOKUMA_USERNAME and AUTOKUMA_PASSWORD must be set via Doppler."
+      # an unset Doppler secret in a label (e.g. a push token) reads as ''
+      - autokuma_labels.values() | select('equalto', '') | list | length == 0
+    fail_msg: "AUTOKUMA_USERNAME, AUTOKUMA_PASSWORD and every autokuma_labels value must be set via Doppler."
   when:
     - not ansible_check_mode
     - not (molecule_testing | default(false))

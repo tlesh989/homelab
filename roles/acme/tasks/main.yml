@@ -117,6 +117,19 @@
   changed_when: true
   become: true
 
+# acme.sh saves CF_Token from the first --issue and renews with that copy, so a rotated
+# Doppler token never reached it (homelab-2mxr). Keep the saved copy current.
+- name: Keep acme.sh's saved Cloudflare token in sync with Doppler
+  ansible.builtin.lineinfile:
+    path: "{{ acme_acmesh_home }}/account.conf"
+    regexp: "^SAVED_CF_Token="
+    line: "SAVED_CF_Token='{{ acme_cf_token | trim }}'"
+  no_log: true
+  when: # an unset env var reads as '' and would wipe the working token
+    - _cert_installed.stat.exists
+    - acme_cf_token | trim | length > 0
+  become: true
+
 - name: Install cert to output directory and register reloadcmd
   ansible.builtin.shell:
     cmd: |

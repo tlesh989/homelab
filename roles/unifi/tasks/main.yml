@@ -1,7 +1,7 @@
 ---
 - name: Manage DHCP reservations
   ansible.builtin.include_tasks: dhcp_reservations.yml
-  when: unifi_dhcp_reservations | length > 0
+  when: unifi_dhcp_reservations | length > 0 or (network_inventory.hosts | default([], true) | length > 0)
 
 - name: Manage port forwards
   ansible.builtin.include_tasks: port_forwards.yml

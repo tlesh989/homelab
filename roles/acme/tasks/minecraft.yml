@@ -60,6 +60,17 @@
   changed_when: true
   become: true
 
+- name: Keep the Minecraft acme.sh home's saved Cloudflare token in sync with Doppler
+  ansible.builtin.lineinfile:
+    path: "{{ acme_mc_home }}/account.conf"
+    regexp: "^SAVED_CF_Token="
+    line: "SAVED_CF_Token='{{ acme_mc_cf_token | trim }}'"
+  no_log: true
+  when: # an unset env var reads as '' and would wipe the working token
+    - _mc_cert_installed.stat.exists
+    - acme_mc_cf_token | trim | length > 0
+  become: true
+
 - name: Install Minecraft cert to output directory and register reloadcmd
   ansible.builtin.shell:
     cmd: |
