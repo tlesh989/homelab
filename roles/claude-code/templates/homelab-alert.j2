@@ -85,8 +85,13 @@ autofix() {
       up="systemctl is-active --quiet $target"
       fix_cmd="systemctl restart $target" ;;
   esac
-  [[ $(doppler run -- ansible "$group:&$host" --list-hosts 2>/dev/null || true) == *'hosts (1)'* ]] \
-    || { echo "Auto-fix skipped: $host is not allowed for $kind."; return 1; }
+  # Resolve to the one inventory hostname, so a group alias (kaz) and its host (kaz.tlesh.xyz)
+  # share one cooldown and every command targets that host.
+  local hosts
+  hosts=$(doppler run -- ansible "$group:&$host" --list-hosts 2>/dev/null || true)
+  [[ $hosts == *'hosts (1)'* ]] || { echo "Auto-fix skipped: $host is not allowed for $kind."; return 1; }
+  host=$(awk 'NR == 2 {print $1}' <<<"$hosts")
+  [[ $host =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || { echo "Auto-fix skipped: could not resolve the host."; return 1; }
   state="$HOME/.local/state/autofix-$host@@$target"  # host has no @, so the first @@ splits it
   if [[ -f "$state" ]] && (( $(date +%s) - $(stat -c %Y "$state") < 3600 )); then
     echo "Auto-fix skipped: $target on $host was already restarted in the last hour."; return 1
@@ -117,7 +122,7 @@ fi
 if (( fixed != 0 )); then
   title="Alert: $1"
   # --title is a substring match, so compare exact titles; a failed lookup still files the issue.
-  open=$(bd list --status open,in_progress --label agy-alert --title "$title" --json 2>/dev/null \
+  open=$(bd list --status open,in_progress --label agy-alert --title "$title" --limit 0 --json 2>/dev/null \
     | jq --arg t "$title" '[.[] | select(.title == $t)] | length' 2>/dev/null) || open=""
   [[ -n $open ]] || result="${result:+$result }Beads issue lookup failed."
   if [[ $open != [1-9]* ]]; then
