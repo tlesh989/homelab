@@ -45,7 +45,7 @@
     or truenas_ups_description != _truenas_ups_config.result.description
     or truenas_ups_mode != _truenas_ups_config.result.mode
     or truenas_ups_shutdown_mode != _truenas_ups_config.result.shutdown
-    or truenas_ups_shutdowncmd != (_truenas_ups_config.result.shutdowncmd | default('', true))
+    or (truenas_ups_shutdowncmd | default('', true)) != (_truenas_ups_config.result.shutdowncmd | default('', true))
     or truenas_ups_rmonitor != _truenas_ups_config.result.rmonitor
     or truenas_ups_monuser != _truenas_ups_config.result.monuser
     or truenas_ups_force_update
