@@ -5,12 +5,6 @@
 		"group:owner": [
 			"thomas.lesh@gmail.com",
 		],
-
-		// Castle nodes only
-		"group:castle": [
-			"thomas.lesh@gmail.com",
-			"jcottrell@castlemuseum.org",
-		],
 	},
 
 	"tagOwners": {
@@ -25,8 +19,8 @@
 		"tag:streaming": ["group:owner"],
 
 		// Castle and mcc routers / services
-		"tag:castle": ["group:castle"], // Shared with castle group
-		"tag:mcc":    ["group:owner"], // Only you
+		"tag:castle": ["group:owner"],
+		"tag:mcc":    ["group:owner"], // the bakery site (barlo moves there)
 	},
 
 	// Auto-approve the home LAN subnet route + exit node advertised by the
@@ -70,15 +64,8 @@
 			"ip":  ["*"],
 		},
 
-		// 3) Castle group: can reach castle-tagged devices only.
-		{
-			"src": ["group:castle"],
-			"dst": ["tag:castle"],
-			"ip":  ["*"],
-		},
-
-		// No grant listing tag:mcc as a dst, so only group:owner, via rule 1
-		// can reach mcc-tagged devices.
+		// No grant lists tag:castle, tag:mcc or autogroup:internet as a dst, so only
+		// group:owner (rule 1) reaches those devices or uses an exit node.
 	],
 
 	// Checked by the CI "Test ACL" step and on every apply.
