@@ -6,3 +6,10 @@ uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 # AutoKuma can't reach Caddy. Talk to Uptime Kuma on this host's own IP instead;
 # the traffic never leaves the box.
 autokuma_kuma_url: "http://192.168.233.16:3001"
+
+# Push monitor fed by tika's pve-storage-push timer (storage VLAN + iSCSI session health).
+# interval 210s tolerates two missed one-minute pushes (plus run time).
+autokuma_labels:
+  kuma.tika-storage.push.name: "tika storage network"
+  kuma.tika-storage.push.push_token: "{{ lookup('env', 'KUMA_PUSH_TIKA_STORAGE') }}"
+  kuma.tika-storage.push.interval: "210"

@@ -1,0 +1,67 @@
+---
+# Storage-network heartbeat to an Uptime Kuma push monitor (homelab-fge). See files/pve-storage-push.sh.
+# The monitor itself is an AutoKuma label in group_vars/uptime-kuma.yml.
+- name: Ensure KUMA_PUSH_TIKA_STORAGE is set for the storage heartbeat
+  ansible.builtin.assert:
+    that: proxmox_storage_monitor_token | length > 0
+    fail_msg: Add KUMA_PUSH_TIKA_STORAGE to Doppler; it is the push token of the "tika storage network" Uptime Kuma monitor.
+    quiet: true
+
+- name: Install storage heartbeat script
+  ansible.builtin.copy:
+    src: pve-storage-push.sh
+    dest: /usr/local/sbin/pve-storage-push
+    mode: "0755"
+  become: true
+
+- name: Write storage heartbeat environment (holds the push token)
+  ansible.builtin.copy:
+    dest: /etc/default/pve-storage-push
+    content: |
+      PORTAL_IP={{ truenas_iscsi_portal_ip }}
+      PUSH_URL=http://{{ hostvars['uptime-kuma.tlesh.xyz'].ansible_host }}:3001/api/push/{{ proxmox_storage_monitor_token }}
+    mode: "0600"
+  become: true
+  no_log: true
+
+- name: Install storage heartbeat service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/pve-storage-push.service
+    content: |
+      [Unit]
+      Description=Push storage network health to Uptime Kuma
+
+      [Service]
+      Type=oneshot
+      EnvironmentFile=/etc/default/pve-storage-push
+      ExecStart=/usr/local/sbin/pve-storage-push
+    mode: "0644"
+  become: true
+  notify: Reload systemd
+
+- name: Install storage heartbeat timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/pve-storage-push.timer
+    content: |
+      [Unit]
+      Description=Push storage network health every minute
+
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=1min
+      AccuracySec=5s
+
+      [Install]
+      WantedBy=timers.target
+    mode: "0644"
+  become: true
+  notify: Reload systemd
+
+- name: Enable storage heartbeat timer
+  ansible.builtin.systemd:
+    name: pve-storage-push.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: not ansible_check_mode

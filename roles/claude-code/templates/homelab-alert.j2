@@ -65,16 +65,17 @@ echo "$(date -Is) $1: $summary | FIX: ${fix:-none}"
 # the target really down right now, and no auto-restart of it in the last hour (no restart loops).
 # Prints the outcome; returns 0 only when the target is back up.
 autofix() {
-  local kind=$1 host=$2 target=$3 group check up fix_cmd state
+  local kind=$1 host=$2 target=$3 group check up fix_cmd state restarted started
   [[ $host =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ && $target =~ ^[A-Za-z0-9][A-Za-z0-9@_.:-]*$ ]] || { echo "Auto-fix skipped: bad name in '$fix'."; return 1; }
   case $kind in
     restart-container)
       group=docker_hosts
 {% raw %}
       check="s=\$(docker inspect -f '{{ '{{' }}.State.Running{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) || exit 3; case \"\$s\" in 'true unhealthy'|false*) exit 4;; esac"
-      up="s=\$(docker inspect -f '{{ '{{' }}.State.Status{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) && case \"\$s\" in 'running healthy'|'running ') ;; *) exit 1;; esac"
+      # One inspect: up needs the StartedAt the restart printed (__STARTED__), so a crash-loop restart fails it.
+      up="s=\$(docker inspect -f '{{ '{{' }}.State.StartedAt{{ '}}' }} {{ '{{' }}.State.Status{{ '}}' }} {{ '{{' }}if .State.Health{{ '}}' }}{{ '{{' }}.State.Health.Status{{ '}}' }}{{ '{{' }}end{{ '}}' }}' $target) && case \"\$s\" in '__STARTED__ running healthy'|'__STARTED__ running ') ;; *) exit 1;; esac"
+      fix_cmd="docker restart $target >/dev/null && docker inspect -f '{{ '{{' }}.State.StartedAt{{ '}}' }}' $target" ;;
 {% endraw %}
-      fix_cmd="docker restart $target" ;;
     restart-unit)
       case $target in  # systemctl's own rule: no unit-type suffix means .service
         *.service|*.socket|*.timer|*.mount|*.automount|*.path|*.target|*.swap|*.slice|*.scope|*.device) ;;
@@ -101,8 +102,13 @@ autofix() {
     echo "Auto-fix skipped: $target on $host is not down."; return 1
   fi
   touch "$state" || { echo "Auto-fix skipped: cannot record the restart cooldown for $target on $host."; return 1; }
-  timeout 180 doppler run -- ansible "$host" -b -m shell -a "$fix_cmd" >/dev/null 2>&1 \
+  restarted=$(timeout 180 doppler run -- ansible "$host" -b -m shell -a "$fix_cmd" 2>&1) \
     || { echo "Auto-fix failed: '$fix_cmd' on $host errored."; return 1; }
+  if [[ $kind == restart-container ]]; then
+    started=$(grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$' <<<"$restarted" | tail -1 || true)
+    [[ -n $started ]] || { echo "Auto-fix: restarted $target on $host, but could not read its start time."; return 1; }
+    up=${up//__STARTED__/$started}  # $started is regex-checked: digits, T, :, ., Z
+  fi
   sleep 60
   # Recovery needs an explicit "up" (active unit; running container, healthy if it has a check).
   # Crash-looping, still starting, a timeout or an unreachable host all count as not recovered.

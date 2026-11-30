@@ -25,6 +25,7 @@
     - homelab-drift
     - pr-triage
     - homelab-vulnscan
+    - homelab-config-backup # not agy: plain cron job beside the others
   register: claude_code_agy_scripts
 
 - name: Schedule Antigravity jobs
@@ -41,6 +42,7 @@
     - { name: homelab-drift, weekday: "0", hour: "6", minute: "0" }
     - { name: homelab-weekly, weekday: "0", hour: "8", minute: "0" }
     - { name: homelab-vulnscan, weekday: "*", hour: "5", minute: "0" }
+    - { name: homelab-config-backup, weekday: "*", hour: "2", minute: "0" }
   loop_control:
     label: "{{ item.name }}"
 

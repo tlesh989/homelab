@@ -33,6 +33,9 @@ proxmox_backup_storage: proxmox-nfs
 proxmox_backup_schedule: "02:00"
 proxmox_backup_mode: snapshot
 proxmox_backup_prune: keep-daily=7,keep-weekly=4,keep-monthly=3
+# Comma-separated VMIDs. Only Home Assistant (HAOS, not Ansible-managed); app state on the
+# other guests is covered by playbooks/config-backup.yml.
+proxmox_backup_vmids: "123"
 
 # NUT client — monitors the TrueNAS UPS server (homelab-hms) and shuts this
 # node down when it reports low battery. Credentials shared with
@@ -60,4 +63,11 @@ proxmox_backup_exclude_path:
   - /var/cache/apt/archives/partial
   - /var/lib/apt/lists/partial
   - /var/lib/ubuntu-advantage/apt-esm/var/lib/apt/lists/partial
+  # arr's in-flight downloads: transient, and one caught mid-download made an 86 GB backup.
+  - /data/downloads/?*
   - /var/lib/postfix/master.lock
+
+# Heartbeat from a node to an Uptime Kuma push monitor while the storage VLAN and iSCSI session
+# are healthy (homelab-fge). Kuma can't reach the storage VLAN itself, so a node pushes instead.
+proxmox_storage_monitor_enabled: false
+proxmox_storage_monitor_token: ""
