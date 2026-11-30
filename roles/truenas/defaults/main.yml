@@ -59,3 +59,25 @@ truenas_ups_monpwd: "{{ lookup('env', 'NUT_MONPWD') }}"
 # Set to true (via -e) when rotating NUT_MONPWD to force TrueNAS to pick up
 # the new password — ups.config masks monpwd so it can't be diffed normally.
 truenas_ups_force_update: false
+
+# Offsite cloud sync (cloudsync.yml). The credential is made in the UI (Google OAuth).
+truenas_cloudsync_credential: "Google Drive"
+truenas_cloudsync_tasks:
+  - description: "Google Drive - Media"
+    path: /mnt/wayreth/data/media
+    folder: /Backup/TrueNAS/Media/
+    transfer_mode: COPY # never deletes remote files, so a local wipe can't propagate
+    # Re-downloadable (arr stack) or transient; books/photo/learning/music fit the 500 GB plan.
+    exclude: ["/tv/**", "/movies/**", "/unprocessed/**"]
+    snapshot: true # copy from a ZFS snapshot so calibre's metadata.db is consistent
+    hour: "1"
+  # App-state archives (playbooks/config-backup.yml) and Home Assistant's vzdump archives.
+  # SYNC so Drive follows local pruning instead of growing ~0.7 GB a night forever.
+  - description: "Google Drive - Configs"
+    path: /mnt/wayreth/proxmox-nfs
+    folder: /Backup/TrueNAS/Configs/
+    transfer_mode: SYNC
+    # Finished archives only: vzdump writes to a temp name first. Needs zstd compression (PR #506).
+    include: ["/configs/**", "/dump/vzdump-qemu-123-*.vma.zst", "/dump/vzdump-qemu-123-*.notes"]
+    snapshot: true # never upload a file mid-write
+    hour: "4" # after the 02:00 config backup and HA vzdump
