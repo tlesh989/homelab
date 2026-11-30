@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/claude-code). Nightly: runs playbooks/config-backup.yml, which archives
+# the app state Ansible can't recreate to proxmox-nfs/configs on wayreth. Pushover on failure.
+set -euo pipefail
+export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+cd {{ claude_code_repo_dest }}
+
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+rc=0
+CONFIG_BACKUP_STAGING=$staging timeout 3600 doppler run -- ansible-playbook playbooks/config-backup.yml \
+  >"$staging/run.log" 2>&1 || rc=$?
+hosts=$(find "$staging" -name '*.tar.gz' -printf '%f ' | sed 's/\.tar\.gz//g')
+if (( rc != 0 )); then
+  tail -40 "$staging/run.log"
+  homelab-notify "Config backup failed (rc=$rc)" "Fetched: ${hosts:-none}
+$(grep -E 'fatal:|UNREACHABLE' "$staging/run.log" | cut -c1-160 | head -5)"
+  exit 1
+fi
+echo "$(date -Is) ok: $hosts"

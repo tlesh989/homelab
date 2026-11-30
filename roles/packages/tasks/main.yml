@@ -36,6 +36,29 @@
     purge: true
   when: ansible_facts.pkg_mgr == 'apt'
 
+# An unprivileged LXC can't load AppArmor profiles ("Permission denied; attempted to load a profile
+# while confined?"), so apparmor.service fails every boot on some guests. Mask it only where it failed.
+- name: Check apparmor.service in LXC guests
+  ansible.builtin.systemd_service:
+    name: apparmor.service
+  register: _packages_apparmor
+  when: "'lxc' in group_names"
+
+- name: Mask failing apparmor.service in LXC guests
+  ansible.builtin.systemd_service:
+    name: apparmor.service
+    masked: true
+  when:
+    - "'lxc' in group_names"
+    - _packages_apparmor.status.ActiveState | default('') == 'failed'
+
+- name: Clear apparmor.service failed state # noqa: no-changed-when
+  ansible.builtin.command: systemctl reset-failed apparmor.service
+  when:
+    - "'lxc' in group_names"
+    - _packages_apparmor.status.ActiveState | default('') == 'failed'
+    - not ansible_check_mode
+
 - name: Refresh dnf cache
   ansible.builtin.dnf:
     update_cache: "{{ package_update_cache }}"

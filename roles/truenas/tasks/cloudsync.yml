@@ -1,0 +1,75 @@
+---
+# tasks file for truenas — offsite copies to Google Drive (homelab-34u), one task per
+# truenas_cloudsync_tasks entry.
+# Encrypted with TRUENAS_CLOUDSYNC_PASSWORD/_SALT from Doppler: without them the copy can't be
+# read, so they must live off this box. Idempotent: matched on description.
+
+- name: Get existing cloud sync tasks
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: cloudsync.query
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_cloudsync_tasks
+  changed_when: false
+  no_log: true
+
+- name: Get cloud credentials
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: cloudsync.credentials.query
+    params:
+      - [["name", "=", "{{ truenas_cloudsync_credential }}"]]
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_cloud_credentials
+  changed_when: false
+  no_log: true
+
+- name: Fail when the Google Drive credential or the encryption salt is missing
+  ansible.builtin.assert:
+    that:
+      - _truenas_cloud_credentials.result | length == 1
+      - lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') | length > 0
+      - lookup('env', 'TRUENAS_CLOUDSYNC_SALT') | length > 0
+    fail_msg: >-
+      Needs the '{{ truenas_cloudsync_credential }}' cloud credential (made in the TrueNAS UI: Google OAuth)
+      and both TRUENAS_CLOUDSYNC_PASSWORD and TRUENAS_CLOUDSYNC_SALT in Doppler.
+
+- name: Create cloud sync tasks
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: cloudsync.create
+    params:
+      - description: "{{ item.description }}"
+        path: "{{ item.path }}"
+        credentials: "{{ _truenas_cloud_credentials.result[0].id }}"
+        attributes:
+          folder: "{{ item.folder }}"
+        direction: "PUSH"
+        transfer_mode: "{{ item.transfer_mode }}"
+        include: "{{ item.include | default([]) }}"
+        exclude: "{{ item.exclude | default([]) }}"
+        snapshot: "{{ item.snapshot | default(false) }}"
+        encryption: true
+        filename_encryption: true # names stay private; can't be switched on later without a re-upload
+        encryption_password: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') }}"
+        encryption_salt: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_SALT') }}"
+        schedule:
+          minute: "0"
+          hour: "{{ item.hour }}"
+          dom: "*"
+          month: "*"
+          dow: "*"
+        enabled: true
+    validate_certs: "{{ truenas_validate_certs }}"
+  loop: "{{ truenas_cloudsync_tasks }}"
+  loop_control:
+    label: "{{ item.description }}"
+  when: >-
+    _truenas_cloudsync_tasks.result
+    | selectattr('description', 'equalto', item.description)
+    | list | length == 0
+  changed_when: true
+  no_log: true

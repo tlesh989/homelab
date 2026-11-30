@@ -72,8 +72,8 @@
       - "{{ proxmox_backup_storage }}"
       - --mode
       - "{{ proxmox_backup_mode }}"
-      - --all
-      - "1"
+      - --vmid
+      - "{{ proxmox_backup_vmids }}"
       - --enabled
       - "1"
       - --notification-mode
@@ -91,3 +91,18 @@
   when:
     - proxmox_backup_enabled | bool
     - proxmox_backup_id not in (_proxmox_backup_jobs.stdout | default('[]') | from_json | map(attribute='id') | list)
+
+# Guests are rebuilt from Terraform + Ansible and app state goes to playbooks/config-backup.yml,
+# so the job only covers guests nothing else captures (homelab-34u). Updates a job made with --all.
+- name: Limit the backup job to proxmox_backup_vmids
+  ansible.builtin.command:
+    argv: [pvesh, set, "/cluster/backup/{{ proxmox_backup_id }}", --vmid, "{{ proxmox_backup_vmids }}", --delete, all]
+  changed_when: true
+  run_once: true
+  become: true
+  when:
+    - proxmox_backup_enabled | bool
+    - _job | length == 1
+    - (_job[0].vmid | default('')) != proxmox_backup_vmids or (_job[0].all | default(0) | int) == 1
+  vars:
+    _job: "{{ _proxmox_backup_jobs.stdout | default('[]') | from_json | selectattr('id', 'equalto', proxmox_backup_id) | list }}"

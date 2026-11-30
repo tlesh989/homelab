@@ -33,6 +33,9 @@ proxmox_backup_storage: proxmox-nfs
 proxmox_backup_schedule: "02:00"
 proxmox_backup_mode: snapshot
 proxmox_backup_prune: keep-daily=7,keep-weekly=4,keep-monthly=3
+# Comma-separated VMIDs. Only Home Assistant (HAOS, not Ansible-managed); app state on the
+# other guests is covered by playbooks/config-backup.yml.
+proxmox_backup_vmids: "123"
 
 # NUT client — monitors the TrueNAS UPS server (homelab-hms) and shuts this
 # node down when it reports low battery. Credentials shared with
