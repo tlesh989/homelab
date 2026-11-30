@@ -1,6 +1,6 @@
 ---
 # renovate: datasource=docker depName=bellamy/wallos
-wallos_version: "5.11.3"
+wallos_version: "5.13.0"
 wallos_port: 8282
 wallos_data_dir: /opt/wallos
 wallos_timezone: America/Detroit
