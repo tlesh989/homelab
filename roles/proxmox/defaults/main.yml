@@ -63,6 +63,8 @@ proxmox_backup_exclude_path:
   - /var/cache/apt/archives/partial
   - /var/lib/apt/lists/partial
   - /var/lib/ubuntu-advantage/apt-esm/var/lib/apt/lists/partial
+  # arr's in-flight downloads: transient, and one caught mid-download made an 86 GB backup.
+  - /data/downloads/?*
   - /var/lib/postfix/master.lock
 
 # Heartbeat from a node to an Uptime Kuma push monitor while the storage VLAN and iSCSI session
