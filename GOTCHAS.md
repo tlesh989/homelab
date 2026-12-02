@@ -86,6 +86,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   add `check_mode: false` to read-only probes. (homelab-5wjn)
 - **Task gated on `'zfs' in ansible_facts.mounts` never runs** → mount facts omit ZFS datasets → test for
   `/sys/module/zfs` (or `zpool list`) instead. (homelab-xywe)
+- **Uptime Kuma push returns `404` (e.g. `pve-storage-push.service` failing every minute)** → no
+  monitor with that push token: AutoKuma labels live in `group_vars/uptime-kuma.yml`, and merging
+  them creates nothing until the role runs → after changing `autokuma_labels`, deploy
+  `main.yml --limit uptime-kuma.tlesh.xyz`. (#497)
 
 ## Networking / UniFi
 
