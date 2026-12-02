@@ -7,9 +7,21 @@ uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 # the traffic never leaves the box.
 autokuma_kuma_url: "http://192.168.233.16:3001"
 
+# Joins the tailnet so barlo (bakery) can push its heartbeat here and Kuma can poll it.
+# --accept-dns=false keeps this LXC's resolver as-is (see autokuma_kuma_url above).
+tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
+tailscale_args: "--accept-dns=false"
+
 # Push monitor fed by tika's pve-storage-push timer (storage VLAN + iSCSI session health).
 # interval 210s tolerates two missed one-minute pushes (plus run time).
 autokuma_labels:
   kuma.tika-storage.push.name: "tika storage network"
   kuma.tika-storage.push.push_token: "{{ lookup('env', 'KUMA_PUSH_TIKA_STORAGE') }}"
   kuma.tika-storage.push.interval: "210"
+  # Fed by barlo's kuma-heartbeat timer over Tailscale; silence = bakery WAN or barlo down.
+  kuma.barlo-wan.push.name: "barlo / bakery WAN"
+  kuma.barlo-wan.push.push_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
+  kuma.barlo-wan.push.interval: "210"
+  # SmokePing on barlo (PR #514), polled over Tailscale; 8080 is barlo's smokeping_port.
+  kuma.barlo-smokeping.http.name: "SmokePing (barlo)"
+  kuma.barlo-smokeping.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}:8080/smokeping/"

@@ -13,14 +13,19 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   node in state and finds nothing (`ignore_changes = [node_name]` doesn't help) → **don't apply**.
   Check the live node (`pvesh get /cluster/resources --type vm`), set `node_name`, then
   `terraform state rm` + `terraform import <resource> <node>/<vmid>`. (#304)
-- **`tailscaled` won't start in an LXC** → no `/dev/net/tun`, and bpg can't set raw LXC config → add to
-  `/etc/pve/lxc/<vmid>.conf`, then `pct shutdown` + `pct start`:
+- **`tailscaled` won't start in an LXC** → no `/dev/net/tun` → add `device_passthrough { path = "/dev/net/tun" }`
+  to the LXC's Terraform (works unprivileged; apply restarts it — see `terraform/uptime-kuma.tf`). Older LXCs
+  use raw lines in `/etc/pve/lxc/<vmid>.conf`, then `pct shutdown` + `pct start`:
 
   ```text
   lxc.cgroup2.devices.allow: c 10:200 rwm
   lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file
   ```
 
+- **`--accept-routes` on a remote-site node can cut it off** → another tailnet node advertises the
+  node's own LAN (Mary's Mac mini advertises the bakery's 192.168.101.0/24), and Linux Tailscale routes
+  table 52 ahead of `main`, so LAN/gateway traffic goes into Tailscale → don't accept routes on barlo;
+  put the home end on the tailnet instead (Kuma LXC). (homelab-yl5e)
 - **NFS mount missing in an LXC after reboot** → `x-systemd.automount` is unsupported (no autofs in LXC)
   and stops the plain mount being wanted by `remote-fs.target` → LXCs use `_netdev` only; copy
   `roles/plex` mount opts. VMs (kaz) may keep automount. Containers bind-mounting the path need a
@@ -86,6 +91,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   add `check_mode: false` to read-only probes. (homelab-5wjn)
 - **Task gated on `'zfs' in ansible_facts.mounts` never runs** → mount facts omit ZFS datasets → test for
   `/sys/module/zfs` (or `zpool list`) instead. (homelab-xywe)
+- **Uptime Kuma push returns `404` (e.g. `pve-storage-push.service` failing every minute)** → no
+  monitor with that push token: AutoKuma labels live in `group_vars/uptime-kuma.yml`, and merging
+  them creates nothing until the role runs → after changing `autokuma_labels`, deploy
+  `main.yml --limit uptime-kuma.tlesh.xyz`. (#497)
 
 ## Networking / UniFi
 

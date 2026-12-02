@@ -7,6 +7,11 @@ resource "proxmox_virtual_environment_container" "uptime_kuma" {
     nesting = true
   }
 
+  # Tailscale (reaches barlo at the bakery and receives its WAN heartbeat; homelab-yl5e).
+  device_passthrough {
+    path = "/dev/net/tun"
+  }
+
   disk {
     datastore_id = "truenas-lvm"
     size         = 8

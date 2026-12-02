@@ -223,6 +223,8 @@
   hosts: uptime-kuma
   become: true
   roles:
+    - role: artis3n.tailscale.machine
+      when: not ansible_check_mode
     - role: uptime_kuma
     - role: autokuma
 
@@ -257,6 +259,7 @@
     - role: geerlingguy.ntp
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
+    - role: kuma_heartbeat
     - role: desktop
     - role: uptime_kuma
     - role: smokeping
