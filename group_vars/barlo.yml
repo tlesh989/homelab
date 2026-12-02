@@ -3,3 +3,8 @@ uptime_kuma_timezone: America/Detroit
 tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
+
+# WAN heartbeat to home Uptime Kuma over Tailscale (Kuma LXC's Tailscale IP).
+# Not --accept-routes: the bakery LAN is advertised by the Mac mini, and accepting
+# it would route barlo's own LAN/gateway traffic into Tailscale (homelab-yl5e).
+kuma_heartbeat_url: "http://100.120.213.115:3001/api/push/{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
