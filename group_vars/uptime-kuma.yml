@@ -22,3 +22,6 @@ autokuma_labels:
   kuma.barlo-wan.push.name: "barlo / bakery WAN"
   kuma.barlo-wan.push.push_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
   kuma.barlo-wan.push.interval: "210"
+  # SmokePing on barlo (PR #514), polled over Tailscale; 8080 is barlo's smokeping_port.
+  kuma.barlo-smokeping.http.name: "SmokePing (barlo)"
+  kuma.barlo-smokeping.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}:8080/smokeping/"
