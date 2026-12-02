@@ -1,4 +1,5 @@
 ---
-# Push URL of an Uptime Kuma push monitor; the host pings it every minute.
-# Set per host (holds the token, from Doppler).
+# Uptime Kuma push monitor the host pings every minute: base URL (…/api/push)
+# and the monitor's push token (from Doppler). Set both per host.
 kuma_heartbeat_url: ""
+kuma_heartbeat_token: ""
