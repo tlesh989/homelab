@@ -197,17 +197,30 @@ Internet access: disabled. mDNS: enabled.
 
 ---
 
-## Remote Site — Bakery (not UniFi)
+## Remote Site — Bakery (separate UniFi console)
 
-Two consumer-router networks; not part of the home UniFi site. The POS Wi-Fi is on
-192.168.100.0/24 (gateway `.100.1`) and cannot reach hosts on 192.168.101.0/24 directly
-(the router answers on `.101.1` but drops traffic to hosts behind it). Reach the site over Tailscale.
+UniFi gear on its own console (UniFi Dream Machine Pro SE, site `default`): 3 × U7 Pro XG/XGS APs and a
+USW 24 PoE. It is not part of the home UniFi site. Query it with the cloud profile, read-only (Site
+Manager key in Doppler `UNIFI_CLOUD_API_KEY`, stored in the macOS keyring by setup; renewal homelab-uacq):
+`env -u UNIFI_API_KEY unifly -p dream-machine-special-edition clients list --all`. Unset `UNIFI_API_KEY`
+(the home key, also exported by direnv) or it overrides the profile. The POS Wi-Fi cannot reach
+hosts on 192.168.101.0/24 directly (the router answers on `.101.1` but drops traffic to hosts behind
+it). Reach the site over Tailscale.
+
+| Network | VLAN | Subnet | SSID |
+|---------|------|--------|------|
+| MCC | 1 | 192.168.101.0/24 | — (wired: barlo, diskstation, Mac mini, printers) |
+| MCC_POS | 100 | 192.168.100.0/24 | MCC_POS |
+| MCC_guest | 110 | 192.168.110.0/24 | MCC_guest |
+| MCC_media | 111 | 192.168.111.0/24 | MCC_media (Sonos, TVs, ecobee thermostats) |
+| Flourish | 130 | 192.168.130.0/24 | Flourish |
+| Flourish_Guest | 131 | 192.168.131.0/24 | Flourish-guest |
 
 | IP | Tailscale IP | Hostname | Description | Notes |
 |----|--------------|----------|-------------|-------|
-| 192.168.101.1 | — | — | Bakery router | Gateway/DNS for .101 |
+| 192.168.101.1 | — | — | UDM Pro SE (bakery console) | Gateway/DNS for .101 |
 | 192.168.101.10 | 100.93.255.46 | diskstation | Synology DS216+II (DSM) | DHCP (no reservation). Tailscale via manually installed SPK, updated by a weekly Task Scheduler job (`tailscale update --yes`, Sun 03:00); key expiry disabled. Doppler `DISKSTATION_*` |
-| 192.168.101.125 | 100.104.158.42 | barlo | Zimablade — Uptime Kuma, Beszel agent, xrdp | DHCP. Inventory uses the Tailscale IP |
+| 192.168.101.125 | 100.104.158.42 | barlo | Zimablade — Uptime Kuma, SmokePing (:8080, WAN loss/latency), Beszel agent, xrdp | DHCP. Inventory uses the Tailscale IP |
 | — | 100.80.194.74 | marys-mac-mini | Mac mini | Advertises 192.168.101.0/24 subnet route |
 
 ---

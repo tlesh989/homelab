@@ -215,6 +215,9 @@ pages:
               - title: Uptime Kuma
                 url: http://{{ hostvars['uptime-kuma.tlesh.xyz'].ansible_host }}:3001
                 icon: si:uptimekuma
+              - title: SmokePing (bakery)
+                url: http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}:8080/smokeping/
+                icon: https://oss.oetiker.ch/smokeping/inc/smokeping-logo.png
               - title: Pi-hole
                 url: http://{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}:8080/admin
                 icon: si:pihole

@@ -1,0 +1,16 @@
+# Managed by Ansible — do not edit manually
+# Updated by the Watchtower in the uptime_kuma stack on this host.
+services:
+  smokeping:
+    image: lscr.io/linuxserver/smokeping:latest
+    container_name: smokeping
+    environment:
+      PUID: "{{ smokeping_puid | string }}"
+      PGID: "{{ smokeping_pgid | string }}"
+      TZ: "{{ smokeping_timezone }}"
+    volumes:
+      - "{{ smokeping_base_path }}/config:/config"
+      - "{{ smokeping_base_path }}/data:/data"
+    ports:
+      - "{{ smokeping_port }}:80"
+    restart: unless-stopped

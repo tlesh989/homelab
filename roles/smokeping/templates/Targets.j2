@@ -1,0 +1,19 @@
+# Managed by Ansible — do not edit manually
+*** Targets ***
+
+probe = FPing
+
+menu = Top
+title = Bakery Network Latency
+remark = WAN packet loss and latency as seen from barlo.
+
++ Bakery
+menu = Bakery
+title = Bakery WAN
+{% for t in smokeping_targets %}
+
+++ {{ t.name }}
+menu = {{ t.name }}
+title = {{ t.title }}
+host = {{ t.host }}
+{% endfor %}

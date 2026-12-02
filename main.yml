@@ -262,6 +262,7 @@
     - role: kuma_heartbeat
     - role: desktop
     - role: uptime_kuma
+    - role: smokeping
 
 - name: configure unifi
   hosts: unifi:!unifi_gateway

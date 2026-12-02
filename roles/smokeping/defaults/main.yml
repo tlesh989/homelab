@@ -1,0 +1,14 @@
+---
+smokeping_base_path: /opt/smokeping
+smokeping_port: 8080
+smokeping_puid: 1000
+smokeping_pgid: 1000
+smokeping_timezone: America/Detroit
+
+# Bakery WAN probes. The gateway separates LAN trouble from WAN trouble;
+# three public resolvers separate ISP loss from a single upstream's issues.
+smokeping_targets:
+  - { name: Gateway, title: "Bakery router", host: 192.168.101.1 }
+  - { name: Cloudflare, title: "Cloudflare 1.1.1.1", host: 1.1.1.1 }
+  - { name: Google, title: "Google 8.8.8.8", host: 8.8.8.8 }
+  - { name: Quad9, title: "Quad9 9.9.9.9", host: 9.9.9.9 }
