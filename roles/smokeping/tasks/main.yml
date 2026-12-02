@@ -1,0 +1,37 @@
+---
+- name: Create smokeping directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ smokeping_puid }}"
+    group: "{{ smokeping_pgid }}"
+  loop:
+    - "{{ smokeping_base_path }}"
+    - "{{ smokeping_base_path }}/config"
+    - "{{ smokeping_base_path }}/data"
+
+- name: Deploy smokeping Targets
+  ansible.builtin.template:
+    src: Targets.j2
+    dest: "{{ smokeping_base_path }}/config/Targets"
+    owner: "{{ smokeping_puid }}"
+    group: "{{ smokeping_pgid }}"
+    mode: "0644"
+  notify: restart smokeping
+
+- name: Deploy smokeping docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ smokeping_base_path }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart smokeping
+
+- name: Start smokeping Docker Compose stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ smokeping_base_path }}"
+    state: present
+    pull: missing
+  when: not ansible_check_mode
