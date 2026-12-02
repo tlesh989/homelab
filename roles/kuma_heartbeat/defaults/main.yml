@@ -1,0 +1,5 @@
+---
+# Uptime Kuma push monitor the host pings every minute: base URL (…/api/push)
+# and the monitor's push token (from Doppler). Set both per host.
+kuma_heartbeat_url: ""
+kuma_heartbeat_token: ""

@@ -1,0 +1,61 @@
+---
+# Heartbeat to an Uptime Kuma push monitor: missed pushes alert, so it catches
+# the host or its uplink going down (homelab-yl5e).
+- name: Ensure the heartbeat URL and push token are set
+  ansible.builtin.assert:
+    that:
+      - kuma_heartbeat_url | length > 0
+      - kuma_heartbeat_token | length > 0
+    fail_msg: Set kuma_heartbeat_url and kuma_heartbeat_token (the token comes from Doppler).
+    quiet: true
+
+# A curl config file, so the token stays off curl's command line (visible in ps).
+- name: Write heartbeat curl config (holds the push token)
+  ansible.builtin.copy:
+    dest: /etc/default/kuma-heartbeat
+    content: |
+      url = "{{ kuma_heartbeat_url }}/{{ kuma_heartbeat_token }}"
+    mode: "0600"
+  become: true
+  no_log: true
+
+- name: Install heartbeat service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/kuma-heartbeat.service
+    content: |
+      [Unit]
+      Description=Push heartbeat to Uptime Kuma
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/bin/curl -fsS -m 20 -o /dev/null -K /etc/default/kuma-heartbeat
+    mode: "0644"
+  become: true
+  notify: Reload systemd
+
+- name: Install heartbeat timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/kuma-heartbeat.timer
+    content: |
+      [Unit]
+      Description=Push heartbeat to Uptime Kuma every minute
+
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=1min
+      AccuracySec=5s
+
+      [Install]
+      WantedBy=timers.target
+    mode: "0644"
+  become: true
+  notify: Reload systemd
+
+- name: Enable heartbeat timer
+  ansible.builtin.systemd:
+    name: kuma-heartbeat.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: not ansible_check_mode
