@@ -139,6 +139,14 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   iSCSI target groups are set with `PUT /iscsi/target/id/{id}` (`groups` array); there is no
   `/iscsi/targetgroup`.
 
+## Synology (DSM)
+
+- **Package Center never updates Tailscale** → Synology's catalog copy is abandoned (stuck at 1.58.2)
+  and Tailscale auto-update doesn't support Synology → install the DSM 7 SPK from pkgs.tailscale.com
+  via Package Center → Manual Install (installing an uploaded SPK through the Web API fails with
+  `4521`; the trust-level setting is ignored). Keep it current with a weekly root Task Scheduler job:
+  `/var/packages/Tailscale/target/bin/tailscale update --yes`.
+
 ## Tooling
 
 - **Claude Code hook doesn't block** → PreToolUse must `exit 2` (not 1); input arrives as JSON on

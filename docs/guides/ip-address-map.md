@@ -206,7 +206,7 @@ Two consumer-router networks; not part of the home UniFi site. The POS Wi-Fi is 
 | IP | Tailscale IP | Hostname | Description | Notes |
 |----|--------------|----------|-------------|-------|
 | 192.168.101.1 | — | — | Bakery router | Gateway/DNS for .101 |
-| 192.168.101.10 | 100.93.255.46 | diskstation | Synology DS216+II (DSM) | DHCP (no reservation). Tailscale via DSM package; key expiry disabled. Doppler `DISKSTATION_*` |
+| 192.168.101.10 | 100.93.255.46 | diskstation | Synology DS216+II (DSM) | DHCP (no reservation). Tailscale via manually installed SPK, updated by a weekly Task Scheduler job (`tailscale update --yes`, Sun 03:00); key expiry disabled. Doppler `DISKSTATION_*` |
 | 192.168.101.125 | 100.104.158.42 | barlo | Zimablade — Uptime Kuma, Beszel agent, xrdp | DHCP. Inventory uses the Tailscale IP |
 | — | 100.80.194.74 | marys-mac-mini | Mac mini | Advertises 192.168.101.0/24 subnet route |
 
