@@ -1,0 +1,10 @@
+---
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart bakery-status caddy
+  community.docker.docker_compose_v2:
+    project_src: "{{ bakery_status_path }}"
+    state: restarted
+  when: not ansible_check_mode

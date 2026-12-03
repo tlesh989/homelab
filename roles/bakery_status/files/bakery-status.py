@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Write status.json for the bakery status page (homelab-o5cc.2).
+
+Asks UniFi which network devices are online and which clients are connected, then writes
+one plain-language value per group ("ok" or what is wrong) plus a timestamp. Uptime Kuma
+checks each value. Usage: bakery-status CONFIG.json | bakery-status --test
+"""
+import json
+import os
+import sys
+import time
+import urllib.request
+
+UNREACHABLE = "unknown: can't reach UniFi (is the internet down?)"
+
+
+def fetch_all(api, key, path):
+    """GET every page of an Integration API list endpoint."""
+    items, offset = [], 0
+    while True:
+        req = urllib.request.Request(
+            f"{api}/{path}?limit=200&offset={offset}",
+            headers={"X-API-KEY": key, "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page = json.load(resp)
+        items += page["data"]
+        offset += len(page["data"])
+        if not page["data"] or offset >= page["totalCount"]:
+            return items
+
+
+def group_status(expected, connected):
+    """expected: {mac: label}; connected: set of lower-case MACs."""
+    missing = [label for mac, label in expected.items() if mac.lower() not in connected]
+    if not missing:
+        return "ok"
+    return f"{len(expected) - len(missing)} of {len(expected)} connected, missing: {', '.join(missing)}"
+
+
+def gear_status(devices):
+    offline = [d["name"] for d in devices if d["state"] != "ONLINE"]
+    if not devices:
+        return "unknown: UniFi listed no network devices"
+    return "ok" if not offline else f"offline: {', '.join(offline)}"
+
+
+def build(cfg, devices, clients):
+    if devices is None:
+        status = {name: UNREACHABLE for name in cfg["groups"]}
+        status["network"] = UNREACHABLE
+    else:
+        connected = {c["macAddress"].lower() for c in clients}
+        status = {name: group_status(exp, connected) for name, exp in cfg["groups"].items()}
+        status["network"] = gear_status(devices)
+    status["updated"] = int(time.time() * 1000)
+    return status
+
+
+def self_test():
+    assert group_status({"AA:bb": "TV"}, {"aa:bb"}) == "ok"
+    assert group_status({"aa:bb": "TV", "cc:dd": "Sonos"}, {"aa:bb"}) == "1 of 2 connected, missing: Sonos"
+    assert gear_status([{"name": "AP", "state": "ONLINE"}]) == "ok"
+    assert gear_status([{"name": "AP", "state": "OFFLINE"}]) == "offline: AP"
+    assert gear_status([]).startswith("unknown")
+    cfg = {"groups": {"tvs": {"aa:bb": "TV"}}}
+    down = build(cfg, None, None)
+    assert down["tvs"] == UNREACHABLE and down["network"] == UNREACHABLE and down["updated"] > 0
+    print("self-test ok")
+
+
+def main():
+    if sys.argv[1:] == ["--test"]:
+        return self_test()
+    with open(sys.argv[1]) as f:
+        cfg = json.load(f)
+    try:
+        devices = fetch_all(cfg["api"], cfg["api_key"], "devices")
+        clients = fetch_all(cfg["api"], cfg["api_key"], "clients")
+    except Exception as e:  # any API failure: report "can't reach", never "device missing"
+        print(f"UniFi API error: {e}", file=sys.stderr)
+        devices = clients = None
+    status = build(cfg, devices, clients)
+    tmp = cfg["out"] + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(status, f)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, cfg["out"])
+
+
+if __name__ == "__main__":
+    main()

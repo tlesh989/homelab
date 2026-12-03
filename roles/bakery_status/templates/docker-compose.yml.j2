@@ -1,0 +1,21 @@
+# Managed by Ansible — do not edit manually
+# Updated by the Watchtower in the uptime_kuma stack on this host.
+services:
+  caddy:
+    image: caddy:{{ bakery_status_caddy_version }}
+    container_name: bakery-status
+    ports:
+      - "{{ bakery_status_port }}:80"
+    volumes:
+      - "{{ bakery_status_path }}/Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "{{ bakery_status_path }}/www:/srv:ro"
+    networks:
+      - kuma
+    restart: unless-stopped
+
+# Kuma's compose network: Caddy proxies to uptime-kuma:3001 and Kuma fetches
+# http://bakery-status/status.json by container name.
+networks:
+  kuma:
+    name: uptime-kuma_default
+    external: true

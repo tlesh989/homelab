@@ -1,0 +1,17 @@
+# Managed by Ansible — do not edit manually
+# Only the status page is passed through, so Kuma's login isn't reachable from the bakery Wi-Fi.
+:80 {
+	redir / /status/{{ bakery_status_page_slug }}
+
+	handle /status.json {
+		root * /srv
+		file_server
+	}
+
+	@statuspage path /status/{{ bakery_status_page_slug }} /api/status-page/* /assets/* /upload/* /icon.svg /icon-192x192.png /favicon.ico /manifest.json
+	handle @statuspage {
+		reverse_proxy uptime-kuma:3001
+	}
+
+	respond 404
+}

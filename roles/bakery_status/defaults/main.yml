@@ -1,0 +1,15 @@
+---
+# Jason's bakery status page on barlo (homelab-o5cc.2): Caddy on :80 shows only the Uptime
+# Kuma status page, and bakery-status (every minute) writes status.json for Kuma to check.
+# renovate: datasource=docker depName=caddy
+bakery_status_caddy_version: "2"
+bakery_status_path: /opt/bakery-status
+bakery_status_port: 80
+# Kuma's status page slug; the page itself is built once in Kuma's UI (see docs/guides).
+bakery_status_page_slug: bakery
+
+# UniFi Integration API base for the bakery site, and its key. Set per host.
+bakery_status_unifi_api: ""
+bakery_status_unifi_api_key: ""
+# Group name -> {MAC: label}. Each group becomes one Kuma check.
+bakery_status_groups: {}

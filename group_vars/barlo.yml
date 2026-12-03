@@ -9,3 +9,80 @@ uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 # it would route barlo's own LAN/gateway traffic into Tailscale (homelab-yl5e).
 kuma_heartbeat_url: "http://100.120.213.115:3001/api/push"
 kuma_heartbeat_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
+
+# Jason's bakery status page (homelab-o5cc.2): Kuma on barlo, shown via Caddy on :80.
+# barlo can't ping devices on other bakery VLANs, so those come from UniFi (by MAC).
+# shortcut: uses the cloud Site Manager key, so device checks read "can't reach UniFi"
+# during an internet outage; switch to the local key when homelab-o5cc.4 adds it.
+bakery_status_unifi_api: "https://api.ui.com/v1/connector/consoles/602232E763D10000000006D4C4D900000000080BAC6B0000000064DDA792:1655285920/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6"
+bakery_status_unifi_api_key: "{{ lookup('env', 'UNIFI_CLOUD_API_KEY') }}"
+bakery_status_groups:
+  # The four Android terminals on MCC_POS (the iPads use rotating private MACs).
+  card_readers:
+    "00:1c:19:19:16:15": "Card reader 16:15"
+    "00:1c:31:31:44:3e": "Card reader 44:3e"
+    "00:1c:31:50:05:2a": "Card reader 05:2a"
+    "00:1c:31:98:44:4a": "Card reader 44:4a"
+  tvs:
+    "24:ee:5d:09:88:36": "Vizio P Series TV"
+    "20:1b:a5:73:2e:28": "Vizio V Series TV"
+    "8c:19:b5:40:36:bc": "LG TV"
+  sonos:
+    "74:ca:60:76:2e:72": "Sonos 2e:72"
+    "74:ca:60:76:4f:70": "Sonos 4f:70"
+    "74:ca:60:79:e0:c8": "Sonos e0:c8"
+    "74:ca:60:79:f9:02": "Sonos f9:02"
+    "74:ca:60:7a:13:ec": "Sonos 13:ec"
+    "74:ca:60:7a:1e:40": "Sonos 1e:40"
+    "80:4a:f2:90:53:86": "Sonos 53:86"
+    "80:4a:f2:90:5f:42": "Sonos 5f:42"
+    "c4:38:75:9c:00:b8": "Sonos 00:b8"
+    "c4:38:75:9c:01:a2": "Sonos 01:a2"
+  printers:
+    "f8:0d:60:e2:60:5c": "Canon printer"
+    "e0:bb:9e:37:eb:d8": "Epson printer (office)"
+    "68:55:d4:84:83:4b": "Epson printer (Wi-Fi)"
+
+# AutoKuma on barlo manages the monitors above in barlo's own Kuma (reached via the
+# default Docker bridge gateway). Each JSON check also fails if status.json is >5 min old.
+autokuma_kuma_url: "http://172.17.0.1:3001"
+autokuma_labels:
+  kuma.internet.group.name: "Internet"
+  kuma.internet-ping.ping.name: "Internet connection"
+  kuma.internet-ping.ping.hostname: "1.1.1.1"
+  kuma.internet-ping.ping.parent_name: "internet"
+  kuma.network.group.name: "Wi-Fi and network"
+  kuma.router.ping.name: "Bakery router"
+  kuma.router.ping.hostname: "192.168.101.1"
+  kuma.router.ping.parent_name: "network"
+  kuma.network-gear.json-query.name: "Wi-Fi access points and switch"
+  kuma.network-gear.json-query.url: "http://bakery-status/status.json"
+  kuma.network-gear.json-query.json_path: '($millis() - updated) < 300000 ? network : "stale: status checker stopped"'
+  kuma.network-gear.json-query.expected_value: "ok"
+  kuma.network-gear.json-query.json_path_operator: "=="
+  kuma.network-gear.json-query.parent_name: "network"
+  kuma.devices.group.name: "Bakery devices"
+  kuma.card-readers.json-query.name: "Card readers"
+  kuma.card-readers.json-query.url: "http://bakery-status/status.json"
+  kuma.card-readers.json-query.json_path: '($millis() - updated) < 300000 ? card_readers : "stale: status checker stopped"'
+  kuma.card-readers.json-query.expected_value: "ok"
+  kuma.card-readers.json-query.json_path_operator: "=="
+  kuma.card-readers.json-query.parent_name: "devices"
+  kuma.tvs.json-query.name: "TVs (casting)"
+  kuma.tvs.json-query.url: "http://bakery-status/status.json"
+  kuma.tvs.json-query.json_path: '($millis() - updated) < 300000 ? tvs : "stale: status checker stopped"'
+  kuma.tvs.json-query.expected_value: "ok"
+  kuma.tvs.json-query.json_path_operator: "=="
+  kuma.tvs.json-query.parent_name: "devices"
+  kuma.sonos.json-query.name: "Sonos speakers"
+  kuma.sonos.json-query.url: "http://bakery-status/status.json"
+  kuma.sonos.json-query.json_path: '($millis() - updated) < 300000 ? sonos : "stale: status checker stopped"'
+  kuma.sonos.json-query.expected_value: "ok"
+  kuma.sonos.json-query.json_path_operator: "=="
+  kuma.sonos.json-query.parent_name: "devices"
+  kuma.printers.json-query.name: "Printers"
+  kuma.printers.json-query.url: "http://bakery-status/status.json"
+  kuma.printers.json-query.json_path: '($millis() - updated) < 300000 ? printers : "stale: status checker stopped"'
+  kuma.printers.json-query.expected_value: "ok"
+  kuma.printers.json-query.json_path_operator: "=="
+  kuma.printers.json-query.parent_name: "devices"

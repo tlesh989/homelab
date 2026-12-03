@@ -261,6 +261,8 @@
       when: not ansible_check_mode
     - role: kuma_heartbeat
     - role: uptime_kuma
+    - role: autokuma
+    - role: bakery_status
     - role: smokeping
 
   # One-time removal of the old desktop role (GNOME, xrdp, Chrome); barlo is headless now
