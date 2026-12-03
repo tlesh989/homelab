@@ -9,10 +9,15 @@ services:
     container_name: uptime-kuma
     security_opt:
       - apparmor=unconfined
+    environment:
+      # Skips the first-run database screen; Kuma already uses SQLite on hosts set up by hand.
+      UPTIME_KUMA_DB_TYPE: sqlite
     volumes:
       - "{{ uptime_kuma_data_path }}:/app/data"
     ports:
       - "{{ uptime_kuma_port }}:3001"
+{% if 'uptime-kuma' in group_names %}
+    # Home only: barlo's AutoKuma would pick these up too, and barlo can't reach the cert.
     labels:
       kuma.uptime-kuma.http.name: "Uptime Kuma"
       kuma.uptime-kuma.http.url: "http://{{ ansible_host }}:{{ uptime_kuma_port }}"
@@ -21,6 +26,7 @@ services:
       kuma.wildcard-cert.http.name: "Wildcard cert (caddy)"
       kuma.wildcard-cert.http.url: "https://uptime-kuma.tlesh.xyz"
       kuma.wildcard-cert.http.expiry_notification: "true"
+{% endif %}
     restart: unless-stopped
 
   watchtower:
