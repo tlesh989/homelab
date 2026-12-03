@@ -6,6 +6,7 @@
 # host.example.net,host.example.xyz). Each zone's tokens is scoped to
 # just that zone, so the list is split by suffix below and run as two
 # containers, each with the token that can actually write its domains.
+# renovate: datasource=docker depName=favonia/cloudflare-ddns
 ddns_image_version: "1"
 ddns_domains: "{{ lookup('env', 'DDNS_DOMAINS') }}"
 ddns_domains_net: "{{ ddns_domains.split(',') | select('match', '.*\\.net$') | list | join(',') }}"

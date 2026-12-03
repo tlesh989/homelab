@@ -1,4 +1,5 @@
 ---
+# renovate: datasource=docker depName=n8nio/n8n
 n8n_version: "1"
 n8n_port: 5678
 n8n_data_path: /opt/n8n/data

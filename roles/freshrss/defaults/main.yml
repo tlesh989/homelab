@@ -1,4 +1,5 @@
 ---
+# renovate: datasource=docker depName=freshrss/freshrss
 freshrss_version: "1"
 freshrss_port: 8002
 freshrss_data_path: /opt/freshrss/data
