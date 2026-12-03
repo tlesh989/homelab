@@ -52,7 +52,7 @@ autokuma_labels:
   kuma.internet-ping.ping.hostname: "1.1.1.1"
   kuma.internet-ping.ping.parent_name: "internet"
   kuma.network.group.name: "Wi-Fi and network"
-  kuma.router.ping.name: "Bakery router"
+  kuma.router.ping.name: "Cakery router"
   kuma.router.ping.hostname: "192.168.101.1"
   kuma.router.ping.parent_name: "network"
   kuma.network-gear.json-query.name: "Wi-Fi access points and switch"
@@ -61,7 +61,7 @@ autokuma_labels:
   kuma.network-gear.json-query.expected_value: "ok"
   kuma.network-gear.json-query.json_path_operator: "=="
   kuma.network-gear.json-query.parent_name: "network"
-  kuma.devices.group.name: "Bakery devices"
+  kuma.devices.group.name: "Cakery devices"
   kuma.card-readers.json-query.name: "Card readers"
   kuma.card-readers.json-query.url: "http://bakery-status/status.json"
   kuma.card-readers.json-query.json_path: '($millis() - updated) < 300000 ? card_readers : "stale: status checker stopped"'
