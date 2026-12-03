@@ -9,8 +9,12 @@ smokeping_timezone: America/Detroit
 # three public resolvers separate ISP loss from a single upstream's issues.
 smokeping_targets:
   - { name: Gateway, title: "Bakery router", host: 192.168.101.1 }
+  # Bridged cable modem's management IP, reached through the router's WAN port.
+  # Loss here but not on Gateway: router WAN port, cable or modem. MCC_POS moved off
+  # 192.168.100.0/24 to keep this reachable.
+  - { name: Modem, title: "Cable modem 192.168.100.1", host: 192.168.100.1 }
   # First Spectrum (Charter) hop that answers ping; hop 2 (172.29.152.193) ignores ICMP.
-  # Loss here but not on Gateway puts the fault at the modem/coax or beyond.
+  # Loss here but not on Modem puts the fault on the coax or Spectrum's side.
   # From tracepath 2026-12-03; re-check if Spectrum re-routes the line.
   - { name: Spectrum, title: "Spectrum edge 159.111.168.104", host: 159.111.168.104 }
   - { name: Cloudflare, title: "Cloudflare 1.1.1.1", host: 1.1.1.1 }
