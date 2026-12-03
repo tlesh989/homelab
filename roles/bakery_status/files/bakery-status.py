@@ -9,9 +9,11 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 
 UNREACHABLE = "unknown: can't reach UniFi (is the internet down?)"
+FAILED = "unknown: UniFi check failed, text Tommy"
 
 
 def fetch_all(api, key, path):
@@ -39,18 +41,18 @@ def group_status(expected, connected):
 
 
 def gear_status(devices):
-    offline = [d["name"] for d in devices if d["state"] != "ONLINE"]
+    offline = [d.get("name", "?") for d in devices if d.get("state") != "ONLINE"]
     if not devices:
         return "unknown: UniFi listed no network devices"
     return "ok" if not offline else f"offline: {', '.join(offline)}"
 
 
-def build(cfg, devices, clients):
+def build(cfg, devices, clients, error=UNREACHABLE):
     if devices is None:
-        status = {name: UNREACHABLE for name in cfg["groups"]}
-        status["network"] = UNREACHABLE
+        status = {name: error for name in cfg["groups"]}
+        status["network"] = error
     else:
-        connected = {c["macAddress"].lower() for c in clients}
+        connected = {c["macAddress"].lower() for c in clients if c.get("macAddress")}
         status = {name: group_status(exp, connected) for name, exp in cfg["groups"].items()}
         status["network"] = gear_status(devices)
     status["updated"] = int(time.time() * 1000)
@@ -63,6 +65,10 @@ def self_test():
     assert gear_status([{"name": "AP", "state": "ONLINE"}]) == "ok"
     assert gear_status([{"name": "AP", "state": "OFFLINE"}]) == "offline: AP"
     assert gear_status([]).startswith("unknown")
+    assert gear_status([{"name": "AP"}]) == "offline: AP"
+    ok = build({"groups": {"tvs": {"aa:bb": "TV"}}}, [{"name": "AP", "state": "ONLINE"}], [{"id": "vpn"}, {"macAddress": "AA:BB"}])
+    assert ok["tvs"] == "ok" and ok["network"] == "ok"
+    assert build({"groups": {"tvs": {}}}, None, None, FAILED)["tvs"] == FAILED
     cfg = {"groups": {"tvs": {"aa:bb": "TV"}}}
     down = build(cfg, None, None)
     assert down["tvs"] == UNREACHABLE and down["network"] == UNREACHABLE and down["updated"] > 0
@@ -74,13 +80,22 @@ def main():
         return self_test()
     with open(sys.argv[1]) as f:
         cfg = json.load(f)
+    error = None
     try:
         devices = fetch_all(cfg["api"], cfg["api_key"], "devices")
         clients = fetch_all(cfg["api"], cfg["api_key"], "clients")
-    except Exception as e:  # any API failure: report "can't reach", never "device missing"
+    except urllib.error.HTTPError as e:  # UniFi answered: bad key, API change; not the internet
+        error = FAILED
         print(f"UniFi API error: {e}", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError, OSError) as e:  # no answer: network/internet
+        error = UNREACHABLE
+        print(f"UniFi unreachable: {e}", file=sys.stderr)
+    except (KeyError, ValueError, TypeError) as e:  # unexpected response shape
+        error = FAILED
+        print(f"UniFi API response error: {e}", file=sys.stderr)
+    if error:
         devices = clients = None
-    status = build(cfg, devices, clients)
+    status = build(cfg, devices, clients, error or UNREACHABLE)
     tmp = cfg["out"] + ".tmp"
     with open(tmp, "w") as f:
         json.dump(status, f)

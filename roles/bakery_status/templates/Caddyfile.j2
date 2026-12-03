@@ -2,6 +2,7 @@
 # Only the status page is passed through, so Kuma's login isn't reachable from the bakery Wi-Fi.
 :80 {
 	redir / /status/{{ bakery_status_page_slug }}
+	redir /status/{{ bakery_status_page_slug }}/ /status/{{ bakery_status_page_slug }}
 
 	handle /status.json {
 		root * /srv

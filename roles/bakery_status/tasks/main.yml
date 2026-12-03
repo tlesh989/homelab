@@ -48,6 +48,12 @@
       Type=oneshot
       ExecStart=/usr/local/bin/bakery-status {{ bakery_status_path }}/config.json
       TimeoutStartSec=50
+      # Root only to read the 0600 config (holds the API key); otherwise locked down.
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      PrivateTmp=true
+      ReadWritePaths={{ bakery_status_path }}/www
     owner: root
     group: root
     mode: "0644"
