@@ -28,13 +28,17 @@ asks the UniFi Integration API and writes `/opt/bakery-status/www/status.json`: 
 value to `ok`. They also fail with `stale: status checker stopped` if the file is over 5 minutes
 old. Monitors are AutoKuma labels in `group_vars/barlo.yml`; the script is `roles/bakery_status`.
 
+Kuma's public page shows only red or green, not the reason (it blanks check messages for
+visitors). Which device is missing is in `http://192.168.101.125/status.json`, or in the check's
+message in Kuma's dashboard.
+
 The script uses the cloud Site Manager key (Doppler `UNIFI_CLOUD_API_KEY`), so while the bakery
 internet is down the device checks read `can't reach UniFi (is the internet down?)`. The local key
 (homelab-o5cc.4) will remove that.
 
 ## Change the devices
 
-Edit `bakery_status_groups` in `group_vars/barlo.yml` (MAC → label shown to staff), then deploy
+Edit `bakery_status_groups` in `group_vars/barlo.yml` (MAC → device label), then deploy
 barlo. Find MACs with `env -u UNIFI_API_KEY unifly -p dream-machine-special-edition clients list --all`.
 Adding a new *group* also needs a matching AutoKuma label set (copy an existing `json-query` block).
 
