@@ -3,7 +3,7 @@
 A page bakery staff can open from their phone or laptop to see whether the internet, Wi-Fi and the
 bakery's devices are working, without asking Tommy to check UniFi. Epic: homelab-o5cc.
 
-- **Address:** `http://192.168.101.125/` on the bakery network (redirects to `/status/bakery`).
+- **Address:** `http://192.168.101.125/` on the bakery network (redirects to `/status/default`).
   From home, use barlo's Tailscale address. Staff Wi-Fi (MCC_media, MCC_POS) needs the firewall
   rule in homelab-o5cc.3.
 - **Runs on barlo:** its own Uptime Kuma (not home Kuma), with a Caddy container on port 80 that
@@ -44,7 +44,7 @@ AutoKuma can't place monitors on a status page (it needs Kuma's internal monitor
 layout lives in Kuma's database, not the repo. To rebuild it, sign in to barlo's Kuma at
 `http://<barlo Tailscale IP>:3001` (Doppler `AUTOKUMA_USERNAME`/`AUTOKUMA_PASSWORD`):
 
-1. **Status Pages → New Status Page**: name `Bakery`, slug `bakery`.
+1. **Status Pages → New Status Page**: name: the business name, slug `default`.
 2. Add three groups and their monitors:
    - **Internet**: Internet connection
    - **Wi-Fi and network**: Bakery router; Wi-Fi access points and switch

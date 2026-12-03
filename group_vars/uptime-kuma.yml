@@ -27,4 +27,4 @@ autokuma_labels:
   kuma.barlo-smokeping.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}:8080/smokeping/"
   # Jason's bakery status page on barlo (Caddy on :80 in front of barlo's Kuma).
   kuma.bakery-status-page.http.name: "Bakery status page (barlo)"
-  kuma.bakery-status-page.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}/status/bakery"
+  kuma.bakery-status-page.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}/status/default"

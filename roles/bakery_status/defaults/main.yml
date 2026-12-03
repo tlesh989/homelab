@@ -6,7 +6,7 @@ bakery_status_caddy_version: "2"
 bakery_status_path: /opt/bakery-status
 bakery_status_port: 80
 # Kuma's status page slug; the page itself is built once in Kuma's UI (see docs/guides).
-bakery_status_page_slug: bakery
+bakery_status_page_slug: default
 
 # UniFi Integration API base for the bakery site, and its key. Set per host.
 bakery_status_unifi_api: ""
