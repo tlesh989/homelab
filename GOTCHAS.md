@@ -26,6 +26,14 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   node's own LAN (Mary's Mac mini advertises the bakery's 192.168.101.0/24), and Linux Tailscale routes
   table 52 ahead of `main`, so LAN/gateway traffic goes into Tailscale → don't accept routes on barlo;
   put the home end on the tailnet instead (Kuma LXC). (homelab-yl5e)
+- **A health check that can't fail** → `systemctl is-active a b c` exits 0 if *any* unit is active, and
+  `! grep ...` never trips `set -e` → loop with `systemctl is-active --quiet "$u" || exit 1` and use
+  `if grep ...; then exit 1; fi`. Test the failing case before trusting it. (homelab-o5cc.1)
+- **Removing a desktop from Ubuntu Server** → purging `ubuntu-desktop-minimal` with autoremove leaves gdm3/GNOME
+  (`update-notifier`, `update-manager`, `nm-connection-editor` keep them), would autoremove NetworkManager, and drops
+  `libpam-sss`, whose `pam_sss` sits in `common-account` with `default=bad` → name those packages, `apt-mark manual
+  network-manager`, run `pam-auth-update --package --remove sss` first and prove a fresh SSH login before the purge.
+  See the barlo play in `main.yml`. (homelab-o5cc.1)
 - **NFS mount missing in an LXC after reboot** → `x-systemd.automount` is unsupported (no autofs in LXC)
   and stops the plain mount being wanted by `remote-fs.target` → LXCs use `_netdev` only; copy
   `roles/plex` mount opts. VMs (kaz) may keep automount. Containers bind-mounting the path need a
