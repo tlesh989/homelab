@@ -260,9 +260,106 @@
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
     - role: kuma_heartbeat
-    - role: desktop
     - role: uptime_kuma
     - role: smokeping
+
+  # One-time removal of the old desktop role (GNOME, xrdp, Chrome); barlo is headless now
+  # (homelab-o5cc.1). Drop these tasks once barlo has converged. barlo is remote with no
+  # on-site hands, so each risky step is followed by a fresh SSH login to prove access.
+  tasks:
+    # barlo's NIC is configured by systemd-networkd, but NetworkManager came in with the
+    # desktop; keep it so autoremove can't take it.
+    - name: Keep NetworkManager installed through the desktop autoremove
+      ansible.builtin.command: apt-mark manual network-manager
+      environment:
+        LC_ALL: C
+      register: barlo_nm_mark
+      changed_when: "'was already' not in barlo_nm_mark.stdout"
+
+    - name: Boot to multi-user target
+      ansible.builtin.shell: |
+        set -euo pipefail
+        if [ "$(systemctl get-default)" != multi-user.target ]; then
+          systemctl set-default multi-user.target
+          echo changed
+        fi
+      args:
+        executable: /bin/bash
+      register: barlo_default_target
+      changed_when: "'changed' in barlo_default_target.stdout"
+
+    # The purge drops libpam-sss (came with the desktop); pam_sss sits in common-account
+    # with default=bad. Take it out of PAM on its own first, then prove a new login works.
+    - name: Remove pam_sss from the PAM stack
+      ansible.builtin.shell: |
+        set -euo pipefail
+        if grep -q pam_sss /etc/pam.d/common-*; then
+          pam-auth-update --package --remove sss
+          echo changed
+        fi
+      args:
+        executable: /bin/bash
+      register: barlo_pam_sss
+      changed_when: "'changed' in barlo_pam_sss.stdout"
+
+    # Each task already opens a new SSH login (ansible.cfg sets no ControlPersist); the
+    # reset keeps that true if connection reuse is ever turned on.
+    - name: Open a fresh SSH login after the PAM change
+      ansible.builtin.meta: reset_connection
+
+    - name: Prove SSH login and sudo still work
+      ansible.builtin.command: "true"
+      changed_when: false
+
+    # The GUI tools at the end are why gdm3/gnome-shell/xorg survive a plain autoremove.
+    # autoremove is global: it also takes other unused packages (dry run: 261 in all).
+    - name: Purge desktop packages
+      ansible.builtin.apt:
+        name:
+          - ubuntu-desktop-minimal
+          - gdm3
+          - gnome-shell
+          - xorg
+          - xrdp
+          - xorgxrdp
+          - google-chrome-stable
+          - nm-connection-editor
+          - update-manager
+          - update-notifier
+        state: absent
+        purge: true
+        autoremove: true
+
+    - name: Open a fresh SSH login after the purge
+      ansible.builtin.meta: reset_connection
+
+    - name: Verify login, networking and services after the purge
+      ansible.builtin.shell: |
+        set -euo pipefail
+        if grep -q pam_sss /etc/pam.d/common-*; then echo "pam_sss still present"; exit 1; fi
+        for u in ssh tailscaled systemd-networkd NetworkManager docker; do
+          systemctl is-active --quiet "$u" || { echo "$u not active"; exit 1; }
+        done
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Remove desktop leftovers (apt sources, keyring, polkit rule, xrdp keys)
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/apt/sources.list.d/google-chrome.list
+        - /etc/apt/sources.list.d/google-chrome.sources
+        - /etc/apt/keyrings/google.gpg
+        - /tmp/google-linux-signing-key.pub
+        - /etc/polkit-1/rules.d/45-allow-colord.rules
+        - /etc/xrdp
+
+    - name: Remove the xrdp user
+      ansible.builtin.user:
+        name: xrdp
+        state: absent
 
 - name: configure unifi
   hosts: unifi:!unifi_gateway
