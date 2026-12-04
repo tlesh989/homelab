@@ -25,7 +25,8 @@ barlo can't ping devices on the other bakery networks (they are firewalled from 
 has a fixed IP, so devices are checked through UniFi. `bakery-status` (systemd timer, every minute)
 asks the UniFi Integration API and writes `/opt/bakery-status/www/status.json`: one value per group,
 `ok` or what is wrong (e.g. `4 of 5 connected, missing: Chromecast b5:80`). Kuma's JSON checks compare each
-value to `ok`. They also fail with `stale: status checker stopped` if the file is over 5 minutes
+value to `ok`. The TVs check reads `ok` when all five Chromecasts are gone (the TVs are switched off) and
+fails only when some are missing. All checks also fail with `stale: status checker stopped` if the file is over 5 minutes
 old. Monitors are AutoKuma labels in `group_vars/barlo.yml`; the script is `roles/bakery_status`.
 
 Kuma's public page shows only red or green, not the reason (it blanks check messages for

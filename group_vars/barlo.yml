@@ -44,6 +44,8 @@ bakery_status_groups:
     "f8:0d:60:e2:60:5c": "Canon printer"
     "e0:bb:9e:37:eb:d8": "Epson printer (office)"
     "68:55:d4:84:83:4b": "Epson printer (Wi-Fi)"
+# All Chromecasts gone = the TVs are off (store closed, no fixed hours); only some gone = a real problem.
+bakery_status_all_off_ok: [tvs]
 
 # AutoKuma on barlo manages the monitors above in barlo's own Kuma (reached via the
 # default Docker bridge gateway). Each JSON check also fails if status.json is >5 min old.

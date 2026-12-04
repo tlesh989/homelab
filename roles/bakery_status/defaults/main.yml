@@ -13,3 +13,5 @@ bakery_status_unifi_api: ""
 bakery_status_unifi_api_key: ""
 # Group name -> {MAC: label}. Each group becomes one Kuma check.
 bakery_status_groups: {}
+# Groups that read ok when every device is missing (switched off), red only when some are.
+bakery_status_all_off_ok: []
