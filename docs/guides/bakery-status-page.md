@@ -19,12 +19,12 @@ bakery's devices are working, without asking Tommy to check UniFi. Epic: homelab
 | Internet connection | Kuma pings 1.1.1.1 |
 | Bakery router | Kuma pings 192.168.101.1 |
 | Wi-Fi access points and switch | UniFi device state |
-| Card readers, TVs, Sonos, printers | UniFi client list, by MAC |
+| Card readers, Chromecasts (the "TVs" check), Sonos, printers | UniFi client list, by MAC |
 
 barlo can't ping devices on the other bakery networks (they are firewalled from MCC), and no device
 has a fixed IP, so devices are checked through UniFi. `bakery-status` (systemd timer, every minute)
 asks the UniFi Integration API and writes `/opt/bakery-status/www/status.json`: one value per group,
-`ok` or what is wrong (e.g. `2 of 3 connected, missing: LG TV`). Kuma's JSON checks compare each
+`ok` or what is wrong (e.g. `4 of 5 connected, missing: Chromecast b5:80`). Kuma's JSON checks compare each
 value to `ok`. They also fail with `stale: status checker stopped` if the file is over 5 minutes
 old. Monitors are AutoKuma labels in `group_vars/barlo.yml`; the script is `roles/bakery_status`.
 

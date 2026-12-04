@@ -22,10 +22,13 @@ bakery_status_groups:
     "00:1c:31:31:44:3e": "Card reader 44:3e"
     "00:1c:31:50:05:2a": "Card reader 05:2a"
     "00:1c:31:98:44:4a": "Card reader 44:4a"
+  # The Chromecasts on MCC_media, not the TVs: they're powered by the TVs' USB, so they drop when a TV is off.
   tvs:
-    "24:ee:5d:09:88:36": "Vizio P Series TV"
-    "20:1b:a5:73:2e:28": "Vizio V Series TV"
-    "8c:19:b5:40:36:bc": "LG TV"
+    "20:1f:3b:7c:85:e5": "Chromecast 85:e5"
+    "f0:ef:86:4d:a9:d0": "Chromecast a9:d0"
+    "20:1f:3b:79:91:9a": "Chromecast 91:9a"
+    "d8:eb:46:88:4e:3e": "Chromecast 4e:3e"
+    "20:1f:3b:70:b5:80": "Chromecast b5:80"
   sonos:
     "74:ca:60:76:2e:72": "Sonos 2e:72"
     "74:ca:60:76:4f:70": "Sonos 4f:70"
