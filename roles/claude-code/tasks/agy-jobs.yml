@@ -28,6 +28,13 @@
     - homelab-config-backup # not agy: plain cron job beside the others
   register: claude_code_agy_scripts
 
+# homelab-vulnscan caps each scan with systemd-run --user, which needs the user manager up at 05:00 with nobody logged in.
+- name: Keep the user systemd manager running without a login
+  ansible.builtin.command:
+    cmd: loginctl enable-linger {{ claude_code_user }}
+    creates: /var/lib/systemd/linger/{{ claude_code_user }}
+  become: true
+
 - name: Schedule Antigravity jobs
   ansible.builtin.cron:
     name: "{{ item.name }}"
