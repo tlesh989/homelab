@@ -4,8 +4,8 @@ A page bakery staff can open from their phone or laptop to see whether the inter
 bakery's devices are working, without asking Tommy to check UniFi. Epic: homelab-o5cc.
 
 - **Address:** `http://192.168.101.125/` on the bakery network (redirects to `/status/default`).
-  From home, use barlo's Tailscale address. MCC_media Wi-Fi reaches it through the
-  "Allow Media to barlo status page" firewall rule; MCC_POS still needs one (homelab-o5cc.3).
+  From home, use barlo's Tailscale address. Staff Wi-Fi reaches it through the
+  "Allow Media/POS to barlo status page" firewall rules (MCC_media, MCC_POS; homelab-o5cc.3).
 - **Runs on barlo:** its own Uptime Kuma (not home Kuma), with a Caddy container on port 80 that
   passes through only the status page. Kuma's login and dashboard are not reachable on port 80.
 - **Keep the staff Wi-Fi firewall rule to TCP 80 only.** Kuma itself still listens on :3001
