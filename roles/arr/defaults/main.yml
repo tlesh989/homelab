@@ -10,7 +10,7 @@ arr_tdarr_server_version: "3.10.00"
 
 # Exact pins (Watchtower can't move these); Renovate proposes updates
 # renovate: datasource=docker depName=lscr.io/linuxserver/lidarr
-arr_lidarr_version: "3.1.0"
+arr_lidarr_version: "3.1.6"
 # renovate: datasource=docker depName=lscr.io/linuxserver/beets
 arr_beets_version: "2.7.1-ls319"
 
