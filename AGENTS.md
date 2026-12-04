@@ -52,6 +52,8 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
   Close issues with a reason that says what changed and which PR.
 - **Conventions**: `.claude/rules/`. Agent memory holds only preferences and lessons not written elsewhere —
   when a memory and the repo disagree, the repo wins; fix or delete the memory.
+- **Memory stores**: project facts → `bd remember` (overrides bd prime's blanket "no MEMORY.md");
+  Claude auto-memory (`MEMORY.md`) → personal preferences and machine-specific notes only.
 
 ## Issue Tracking
 
@@ -71,7 +73,7 @@ bd dolt push && git push       # MUST push before ending session
 - `/implement` — Full workflow: branch → design → implement → validate → PR
 - `/new-host` — Bootstrap LXC: Terraform → Ansible → role deployment
 - `/new-service` — Scaffold new service: Terraform LXC + Ansible role
-- `/ship` — Commit, push, and open PR
+- `/ship` — Commit, push, and open PR (agy/Codex: `.agents/skills/ship`; Claude: the `ship-local` plugin, which also reviews and watches the PR — use `/open-pr` for just the PR)
 
 ## Non-Interactive Flags
 
