@@ -38,10 +38,13 @@ def fetch_all(api, key, path, deadline, ctx=None):
             return items
 
 
-def group_status(expected, connected):
-    """expected: {mac: label}; connected: set of lower-case MACs."""
+def group_status(expected, connected, all_off_ok=False):
+    """expected: {mac: label}; connected: set of lower-case MACs.
+
+    all_off_ok: every device missing means they're switched off (Chromecasts lose power with the TVs).
+    """
     missing = [label for mac, label in expected.items() if mac.lower() not in connected]
-    if not missing:
+    if not missing or (all_off_ok and len(missing) == len(expected)):
         return "ok"
     return f"{len(expected) - len(missing)} of {len(expected)} connected, missing: {', '.join(missing)}"
 
@@ -59,7 +62,8 @@ def build(cfg, devices, clients, error=UNREACHABLE):
         status["network"] = error
     else:
         connected = {c["macAddress"].lower() for c in clients if c.get("macAddress")}
-        status = {name: group_status(exp, connected) for name, exp in cfg["groups"].items()}
+        off_ok = cfg.get("all_off_ok", [])
+        status = {name: group_status(exp, connected, name in off_ok) for name, exp in cfg["groups"].items()}
         status["network"] = gear_status(devices)
     status["updated"] = int(time.time() * 1000)
     return status
@@ -68,12 +72,18 @@ def build(cfg, devices, clients, error=UNREACHABLE):
 def self_test():
     assert group_status({"AA:bb": "TV"}, {"aa:bb"}) == "ok"
     assert group_status({"aa:bb": "TV", "cc:dd": "Sonos"}, {"aa:bb"}) == "1 of 2 connected, missing: Sonos"
+    two = {"aa:bb": "CC1", "cc:dd": "CC2"}
+    assert group_status(two, set(), all_off_ok=True) == "ok"
+    assert group_status(two, {"aa:bb"}, all_off_ok=True) == "1 of 2 connected, missing: CC2"
+    assert group_status(two, set()) == "0 of 2 connected, missing: CC1, CC2"
     assert gear_status([{"name": "AP", "state": "ONLINE"}]) == "ok"
     assert gear_status([{"name": "AP", "state": "OFFLINE"}]) == "offline: AP"
     assert gear_status([]).startswith("unknown")
     assert gear_status([{"name": "AP"}]) == "offline: AP"
     ok = build({"groups": {"tvs": {"aa:bb": "TV"}}}, [{"name": "AP", "state": "ONLINE"}], [{"id": "vpn"}, {"macAddress": "AA:BB"}])
     assert ok["tvs"] == "ok" and ok["network"] == "ok"
+    off = build({"groups": {"tvs": two, "pos": {"ee:ff": "Reader"}}, "all_off_ok": ["tvs"]}, [], [])
+    assert off["tvs"] == "ok" and off["pos"].startswith("0 of 1")
     assert build({"groups": {"tvs": {}}}, None, None, FAILED)["tvs"] == FAILED
     try:
         fetch_all("http://unused", "k", "devices", time.monotonic())
