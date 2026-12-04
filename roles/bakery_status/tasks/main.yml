@@ -29,6 +29,14 @@
   no_log: true
   diff: false
 
+- name: Install the bakery UDM's self-signed certificate (pinned; the script trusts only it)
+  ansible.builtin.copy:
+    src: udm.pem
+    dest: "{{ bakery_status_path }}/udm.pem"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Install the bakery status script
   ansible.builtin.copy:
     src: bakery-status.py
