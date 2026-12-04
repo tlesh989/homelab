@@ -1,18 +1,18 @@
 ---
 # Watchtower image (pinned per docker.md; matches watchtower role default)
 # renovate: datasource=docker depName=ghcr.io/nicholas-fedor/watchtower
-arr_watchtower_version: "1.24.2"
+arr_watchtower_version: "1.24.3"
 
 # Tdarr server image (pinned per docker.md; workersToArray TypeError bug is
 # upstream in this release, not caused by this pin — see PR description)
 # renovate: datasource=docker depName=haveagitgat/tdarr
-arr_tdarr_server_version: "3.10.00"
+arr_tdarr_server_version: "3.11.00"
 
 # Exact pins (Watchtower can't move these); Renovate proposes updates
 # renovate: datasource=docker depName=lscr.io/linuxserver/lidarr
-arr_lidarr_version: "3.1.0"
+arr_lidarr_version: "3.1.6"
 # renovate: datasource=docker depName=lscr.io/linuxserver/beets
-arr_beets_version: "2.7.1-ls319"
+arr_beets_version: "2.14.1-ls362"
 
 # Storage paths
 arr_downloads_path: /data/downloads

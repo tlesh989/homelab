@@ -1,4 +1,4 @@
 ---
 # renovate: datasource=docker depName=amir20/dozzle
-dozzle_version: "v11.5.0"
+dozzle_version: "v11.6.0"
 dozzle_agent_port: 7007
