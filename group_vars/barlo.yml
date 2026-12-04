@@ -12,10 +12,9 @@ kuma_heartbeat_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
 
 # Jason's bakery status page (homelab-o5cc.2): Kuma on barlo, shown via Caddy on :80.
 # barlo can't ping devices on other bakery VLANs, so those come from UniFi (by MAC).
-# shortcut: uses the cloud Site Manager key, so device checks read "can't reach UniFi"
-# during an internet outage; switch to the local key when homelab-o5cc.4 adds it.
-bakery_status_unifi_api: "https://api.ui.com/v1/connector/consoles/602232E763D10000000006D4C4D900000000080BAC6B0000000064DDA792:1655285920/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6"
-bakery_status_unifi_api_key: "{{ lookup('env', 'UNIFI_CLOUD_API_KEY') }}"
+# Local Integration API on the bakery UDM (works while the internet is down).
+bakery_status_unifi_api: "https://192.168.101.1/proxy/network/integration/v1/sites/88f7af54-98f8-306a-a1c7-c9349722b1f6"
+bakery_status_unifi_api_key: "{{ lookup('env', 'BAKERY_UNIFI_API_KEY') }}"
 bakery_status_groups:
   # The four Android terminals on MCC_POS (the iPads use rotating private MACs).
   card_readers:

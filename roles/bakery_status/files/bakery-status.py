@@ -9,16 +9,17 @@ import http.client
 import json
 import os
 import signal
+import ssl
 import sys
 import time
 import urllib.error
 import urllib.request
 
-UNREACHABLE = "unknown: can't reach UniFi (is the internet down?)"
+UNREACHABLE = "unknown: can't reach the UniFi router"
 FAILED = "unknown: UniFi check failed, text Tommy"
 
 
-def fetch_all(api, key, path, deadline):
+def fetch_all(api, key, path, deadline, ctx=None):
     """GET every page of an Integration API list endpoint, giving up at `deadline` (monotonic)."""
     items, offset = [], 0
     while True:
@@ -29,7 +30,7 @@ def fetch_all(api, key, path, deadline):
             f"{api}/{path}?limit=200&offset={offset}",
             headers={"X-API-KEY": key, "Accept": "application/json"},
         )
-        with urllib.request.urlopen(req, timeout=min(20, left)) as resp:
+        with urllib.request.urlopen(req, timeout=min(20, left), context=ctx) as resp:
             page = json.load(resp)
         items += page["data"]
         offset += len(page["data"])
@@ -91,19 +92,23 @@ def main():
     with open(sys.argv[1]) as f:
         cfg = json.load(f)
     error = None
+    # The UDM's cert is self-signed for "unifi.local": trust exactly that cert, not the hostname.
+    ctx = ssl.create_default_context(cafile=cfg["cafile"])
+    ctx.check_hostname = False
+    ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT  # the cert has no basicConstraints; Python 3.13+ rejects that
     deadline = time.monotonic() + 40  # under the unit's TimeoutStartSec=50, so a result is always written
     # Hard backstop: urlopen's timeout is per socket read, so a trickling reply or DNS can outlast `deadline`.
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("UniFi too slow: 45s alarm")))
     signal.alarm(45)
     try:
-        devices = fetch_all(cfg["api"], cfg["api_key"], "devices", deadline)
-        clients = fetch_all(cfg["api"], cfg["api_key"], "clients", deadline)
+        devices = fetch_all(cfg["api"], cfg["api_key"], "devices", deadline, ctx)
+        clients = fetch_all(cfg["api"], cfg["api_key"], "clients", deadline, ctx)
         status = build(cfg, devices, clients)
     except urllib.error.HTTPError as e:  # UniFi answered: bad key, API change; not the internet
         error = FAILED
         print(f"UniFi API error: {e}", file=sys.stderr)
-    except (urllib.error.URLError, TimeoutError, OSError) as e:  # no answer: network/internet
-        error = UNREACHABLE
+    except (urllib.error.URLError, TimeoutError, OSError) as e:  # no answer, or the pinned cert changed
+        error = FAILED if isinstance(getattr(e, "reason", e), ssl.SSLError) else UNREACHABLE
         print(f"UniFi unreachable: {e}", file=sys.stderr)
     except (KeyError, ValueError, TypeError, AttributeError, http.client.HTTPException) as e:  # bad response
         error = FAILED

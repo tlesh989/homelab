@@ -32,9 +32,13 @@ Kuma's public page shows only red or green, not the reason (it blanks check mess
 visitors). Which device is missing is in `http://192.168.101.125/status.json`, or in the check's
 message in Kuma's dashboard.
 
-The script uses the cloud Site Manager key (Doppler `UNIFI_CLOUD_API_KEY`), so while the bakery
-internet is down the device checks read `can't reach UniFi (is the internet down?)`. The local key
-(homelab-o5cc.4) will remove that.
+The script calls the bakery UDM directly (`https://192.168.101.1`) with a local Network API key
+(Doppler `BAKERY_UNIFI_API_KEY`; Network app → Settings → Control Plane → Integrations), so it keeps
+working while the internet is down. The UDM's certificate is self-signed, so the role pins it
+(`roles/bakery_status/files/udm.pem`, valid until 2028-04-16). If the UDM replaces it (expiry, reset),
+the checks read `UniFi check failed`; refresh the file with
+`echo | openssl s_client -connect 192.168.101.1:443 | openssl x509 > roles/bakery_status/files/udm.pem`
+from a machine on the bakery network or tailnet, then deploy barlo.
 
 ## Change the devices
 
