@@ -207,6 +207,9 @@ Manager key in Doppler `UNIFI_CLOUD_API_KEY`, stored in the macOS keyring by set
 hosts on 192.168.101.0/24 directly (the router answers on `.101.1` but drops traffic to hosts behind
 it). Reach the site over Tailscale.
 
+Firewall: "Allow Media to barlo status page" (zone Media → MCC_Business, ordered before "Block Media
+to MCC_Business") lets MCC_media reach barlo `192.168.101.125` port 80 only, with its auto "(Return)" policy.
+
 | Network | VLAN | Subnet | SSID |
 |---------|------|--------|------|
 | MCC | 1 | 192.168.101.0/24 | — (wired: barlo, diskstation, Mac mini, printers) |
