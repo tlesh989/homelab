@@ -131,7 +131,7 @@ services:
     restart: unless-stopped
 
   lidarr:
-    image: lscr.io/linuxserver/lidarr:3.1.0
+    image: lscr.io/linuxserver/lidarr:{{ arr_lidarr_version }}
     container_name: lidarr
     security_opt:
       - apparmor=unconfined
@@ -152,7 +152,7 @@ services:
     restart: unless-stopped
 
   beets:
-    image: lscr.io/linuxserver/beets:2.7.1-ls319
+    image: lscr.io/linuxserver/beets:{{ arr_beets_version }}
     container_name: beets
     security_opt:
       - apparmor=unconfined
