@@ -181,3 +181,11 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   Privacy & Security → Local Network, ⌘Q and relaunch, reboot if it sticks. Terminal.app works meanwhile.
 - **Shell loop over filenames skips files** → media names contain spaces and quotes → `find ... -print0 |
   while IFS= read -r -d "" f; do ...; done`.
+- **`agy` job says "agy returned nothing"; its log (`~/.gemini/antigravity-cli/log/cli-*.log`) shows
+  `You are not logged into Antigravity` and ends in `context canceled`** → the login lines are normal
+  startup noise (print mode signs in silently a moment later, even in good runs). The real failure is
+  silence after `Print mode: starting` until the job's `timeout` kills it: agy hangs intermittently
+  and recovers on the next run. `homelab-drift` falls back to the raw image drift. (homelab-x70m)
+- **SSH `Permission denied (publickey)` to a host that has your key** → the 1Password agent offers every
+  key in the vault and sshd stops after `MaxAuthTries` (6) before reaching the right one → limit keys in
+  `~/.config/1Password/ssh/agent.toml`, or `IdentityFile <pubkey>` + `IdentitiesOnly yes` per host.

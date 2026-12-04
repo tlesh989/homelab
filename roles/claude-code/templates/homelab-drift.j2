@@ -21,6 +21,9 @@ else
 fi
 cd "$tree"
 
+# Kept apart from the report so the notification can fall back to it if agy fails.
+images=$(timeout 600 scripts/check-image-drift.sh 2>&1) || images+=$'\n'"exit $?"
+
 report=$(
   echo "## terraform plan (exit 0 = no changes, 2 = changes)"
   plan_rc=0
@@ -38,15 +41,19 @@ report=$(
   if (( check_rc & ~14 )); then echo "!! CHECK INCOMPLETE: ansible-playbook exited $check_rc"; fi
 
   echo "## task drift (running image tag vs Renovate pin)"
-  timeout 600 scripts/check-image-drift.sh 2>&1 || echo "exit $?"
+  echo "$images"
 )
 
 prompt="You write the weekly configuration-drift report for a Proxmox homelab managed with Terraform
 and Ansible. Below is raw output from terraform plan, ansible-playbook --check --diff, and an
 image-tag drift script. Write plain text under 1000 characters for a phone notification.
 First line: 'No drift' or the count of drifted items. Then one line per item:
-host or resource: what differs: blocking (live state contradicts the repo, apply would change
-something real) or advisory (cosmetic, expected check-mode noise, a pending Renovate bump).
+host or resource: what differs: one of
+- deploy: running image tags behind the repo pins (merged Renovate bumps). One line per host,
+  listing old->new tags and ending with the command to apply, 'task <host>' (Proxmox nodes
+  bupu/sturm/tika: 'task proxmox'). List these first.
+- blocking: live state contradicts the repo, apply would change something real.
+- advisory: cosmetic or expected check-mode noise.
 Check mode reports some tasks as changed every run (commands without changed_when, package
 caches); call those noise rather than drift. Flag unreachable hosts and failed tasks.
 Do not run commands or edit files.
@@ -56,7 +63,10 @@ $report"
 summary=$(timeout 900 agy-print -p "$prompt" --mode plan --print-timeout 600s < /dev/null) || summary=""
 status=0
 if [[ -z "$summary" ]]; then
-  summary="Drift report failed: agy returned nothing. Check ~/.local/state/homelab-drift.log"
+  # agy sometimes hangs until the timeout; still send the image drift, the part to act on.
+  pending=$(grep -E '^(DRIFT|ERROR) ' <<<"$images" | sed -E 's/^(DRIFT|ERROR) +//' || true)
+  summary="Drift summary failed (agy returned nothing). Image drift, deploy with task <host>:
+${pending:-none}"
   status=1
 fi
 echo "$(date -Is) $summary"
