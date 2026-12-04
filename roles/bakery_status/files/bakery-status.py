@@ -91,25 +91,25 @@ def main():
         return self_test()
     with open(sys.argv[1]) as f:
         cfg = json.load(f)
-    error = None
-    # The UDM's cert is self-signed for "unifi.local": trust exactly that cert, not the hostname.
-    ctx = ssl.create_default_context(cafile=cfg["cafile"])
-    ctx.check_hostname = False
-    ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT  # the cert has no basicConstraints; Python 3.13+ rejects that
+    error = ctx = None
     deadline = time.monotonic() + 40  # under the unit's TimeoutStartSec=50, so a result is always written
     # Hard backstop: urlopen's timeout is per socket read, so a trickling reply or DNS can outlast `deadline`.
     signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("UniFi too slow: 45s alarm")))
     signal.alarm(45)
     try:
+        # The UDM's cert is self-signed for "unifi.local": trust exactly that cert, not the hostname.
+        ctx = ssl.create_default_context(cafile=cfg["cafile"])
+        ctx.check_hostname = False
+        ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT  # the cert has no basicConstraints; Python 3.13+ rejects that
         devices = fetch_all(cfg["api"], cfg["api_key"], "devices", deadline, ctx)
         clients = fetch_all(cfg["api"], cfg["api_key"], "clients", deadline, ctx)
         status = build(cfg, devices, clients)
     except urllib.error.HTTPError as e:  # UniFi answered: bad key, API change; not the internet
         error = FAILED
         print(f"UniFi API error: {e}", file=sys.stderr)
-    except (urllib.error.URLError, TimeoutError, OSError) as e:  # no answer, or the pinned cert changed
-        error = FAILED if isinstance(getattr(e, "reason", e), ssl.SSLError) else UNREACHABLE
-        print(f"UniFi unreachable: {e}", file=sys.stderr)
+    except (urllib.error.URLError, TimeoutError, OSError) as e:  # no answer, or the pinned cert changed/won't load
+        error = FAILED if ctx is None or isinstance(getattr(e, "reason", e), ssl.SSLError) else UNREACHABLE
+        print(f"{'Pinned UDM cert unusable' if ctx is None else 'UniFi unreachable'}: {e}", file=sys.stderr)
     except (KeyError, ValueError, TypeError, AttributeError, http.client.HTTPException) as e:  # bad response
         error = FAILED
         print(f"UniFi API response error: {e}", file=sys.stderr)
