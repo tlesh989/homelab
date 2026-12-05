@@ -62,7 +62,6 @@ After adding a DNS monitor, prove it can fail: temporarily change the hostname t
 
 | Name | Type | Target | Notes |
 |---|---|---|---|
-| n8n | HTTP(s) | http://192.168.233.10:5678 | |
 | FreshRSS | HTTP(s) | http://192.168.233.10:8002 | |
 | Wallos | HTTP(s) | http://192.168.233.10:8282 | |
 | BookOrbit | HTTP(s) | http://192.168.233.10:8091 | |

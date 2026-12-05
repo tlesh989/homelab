@@ -180,7 +180,7 @@ tasks:
         vars: { PLAYBOOK: "main.yml", LIMIT: "pi-hole", CLI_ARGS: "{{.CLI_ARGS}}" }
 
   kaz:
-    desc: Deploy kaz Docker host (glance, n8n, watchtower, ddns)
+    desc: Deploy kaz Docker host (glance, watchtower, ddns)
     cmds:
       - task: ansible
         vars: { PLAYBOOK: "main.yml", LIMIT: "kaz", CLI_ARGS: "{{.CLI_ARGS}}" }
@@ -223,14 +223,12 @@ tasks:
       - cd roles/{{.ROLE}} && molecule test -s default
 
   molecule-test-all:
-    desc: "Run Molecule default scenario for roles with tests (cloudflare_ddns, minecraft, n8n)"
+    desc: "Run Molecule default scenario for roles with tests (cloudflare_ddns, minecraft)"
     cmds:
       - task: molecule-test
         vars: { ROLE: cloudflare_ddns }
       - task: molecule-test
         vars: { ROLE: minecraft }
-      - task: molecule-test
-        vars: { ROLE: n8n }
 
   ping:
     desc: Test connectivity to all hosts

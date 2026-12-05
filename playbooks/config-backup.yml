@@ -26,7 +26,7 @@
         exclude: ["./pihole-FTL.db*", "./gravity_old.db", "./macvendor.db", "./listsCache"]
       kaz:
         root: /opt
-        paths: ["bookorbit", "beszel", "wallos", "n8n", "rustdesk"]
+        paths: ["bookorbit", "beszel", "wallos", "rustdesk"]
       uptime-kuma:
         root: /opt/uptime-kuma
         paths: ["."]
