@@ -137,7 +137,6 @@
     - role: autokuma
     - role: watchtower
     - role: glance
-    - role: n8n
     - role: rustdesk
     - role: freshrss
     - role: wallos

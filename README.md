@@ -23,7 +23,6 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 | Tailscale | `tika` (LXC) | Subnet router for remote access |
 | Caddy | `tika` (LXC) | Reverse proxy with Cloudflare DNS-01 wildcard TLS |
 | Glance | `kaz` (Docker) | Homelab dashboard |
-| n8n | `kaz` (Docker) | Workflow automation |
 | Beszel | `kaz` (Docker) | Host and container metrics monitoring (hub + agents) |
 | Dozzle | `kaz` (Docker) | Centralized Docker log aggregation (v10 agent mode) |
 | Watchtower | `kaz` (Docker) | Automated Docker image updates |
@@ -64,7 +63,7 @@ task ping      # Test connectivity to all hosts
 task proxmox    # Proxmox hypervisor configuration
 task truenas    # TrueNAS storage configuration
 task plex       # Plex media server
-task kaz        # kaz Docker host (Glance, n8n, Watchtower, Dozzle)
+task kaz        # kaz Docker host (Glance, Watchtower, Dozzle)
 task beszel     # Beszel monitoring (hub + agents)
 task arr        # Arr media stack
 task caddy      # Caddy reverse proxy
@@ -90,7 +89,6 @@ cd terraform && task apply
 │   ├── beszel/           # Beszel monitoring (hub + agents)
 │   ├── dozzle_hub/       # Dozzle log aggregation hub (kaz)
 │   ├── dozzle_agent/     # Dozzle log agent (deployed to remote Docker hosts)
-│   ├── n8n/              # n8n workflow automation
 │   ├── glance/           # Glance homelab dashboard
 │   ├── caddy/            # Caddy reverse proxy + Cloudflare TLS
 │   ├── arr/              # Arr media stack + FileBot + Beets

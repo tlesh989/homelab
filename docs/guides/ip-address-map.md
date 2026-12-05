@@ -19,7 +19,7 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .7 | tika | Proxmox node | Mini PC, 1GbE (AX88179B) |
 | .8 | bupu | Proxmox node | Mini PC, 1GbE (AX88179) |
 | .9 | sturm | Proxmox node | Mini PC, 2.5GbE native |
-| .10 | kaz | Docker host VM | DHCP reservation (MAC: bc:24:11:10:00:01) — glance, n8n, watchtower, Beszel hub, etc. (on sturm, vm_id 110; migrates) |
+| .10 | kaz | Docker host VM | DHCP reservation (MAC: bc:24:11:10:00:01) — glance, watchtower, Beszel hub, etc. (on sturm, vm_id 110; migrates) |
 | .11 | jetkvm | JetKVM | DHCP reservation (MAC: 44:b7:d0:e7:82:89) — KVM-over-IP |
 | .12 | plex | Plex LXC | Media server (on sturm) |
 | .14 | flashforge-ad5x | Flashforge AD5X 3D printer | DHCP reservation (MAC: 24:a1:0d:b1:ce:d0) — UniFi fingerprints it as a Panasonic heat pump |
