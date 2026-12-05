@@ -5,6 +5,7 @@
 # including :latest images Watchtower updated.
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"  # cron sets none; systemd-run --user needs it
 cd {{ claude_code_repo_dest }}
 
 state_dir="$HOME/.local/state"
@@ -42,11 +43,18 @@ if [[ -z $images ]]; then
 fi
 
 failed=()
+# Fail closed with a reason: scanning uncapped is what took the container down.
+systemd-run --user --scope --quiet true 2>/dev/null \
+  || notes+="Memory cap unavailable (user systemd manager not running), so every scan fails. "
 ok=" "  # images whose scan completed
 while read -r img; do
   name=${img%@*}
   # A scan counts only when Trivy exits 0 and returns a real report; anything else is a failure.
-  if json=$(timeout 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
+  # The scope caps one scan so a runaway one is OOM-killed alone: on 2026-12-04 a scan outlived its
+  # timeout by an hour while the 2G container ran out of memory and thrashed for 13h. -k so a scan
+  # that does not exit on TERM is killed.
+  if json=$(systemd-run --user --scope --quiet -p MemoryMax=800M -p MemorySwapMax=0 \
+        timeout -k 30 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
         --format json --quiet "$img" 2>"$tmp/err" </dev/null) \
       && rows=$(jq -r --arg img "$name" 'if .SchemaVersion then [.Results[]?.Vulnerabilities[]? |
         "\($img) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix yet")"]
