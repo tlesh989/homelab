@@ -57,6 +57,10 @@ claude-code.tlesh.xyz ansible_host=192.168.233.22
 # Remote site — only reachable over Tailscale, not the LAN
 barlo.tlesh.xyz ansible_host=100.104.158.42
 
+[flint]
+# Raspberry Pi 3 B+ off the Proxmox cluster (homelab-cs7s)
+flint.tlesh.xyz ansible_host=192.168.233.25
+
 [proxmox:children]
 tika
 bupu
@@ -81,6 +85,7 @@ kaz.tlesh.xyz
 proxmox
 lxc
 barlo
+flint
 # truenas deliberately excluded: ansalon uses ansible_connection=local, so the
 # binary/systemd agent.yml task would run on the Ansible controller itself.
 # Its Beszel agent is deployed as a TrueNAS SCALE custom app via the truenas

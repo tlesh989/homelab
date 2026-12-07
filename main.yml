@@ -33,7 +33,7 @@
 # tailscale (apt-source cleanup must precede package installs), claude_code
 # (connects as a human user, no become), truenas/unifi (API/local connection).
 - name: base configuration for standard servers
-  hosts: lxc:kaz:barlo:!claude_code:!tailscale
+  hosts: lxc:kaz:barlo:flint:!claude_code:!tailscale
   become: true
   roles:
     - role: ansible_user
@@ -361,6 +361,78 @@
       ansible.builtin.user:
         name: xrdp
         state: absent
+
+# Raspberry Pi 3 B+ off the Proxmox cluster (homelab-cs7s). Root stays on the SD card;
+# the USB HDD holds service data at /data.
+- name: setup flint (Raspberry Pi)
+  hosts: flint
+  become: true
+  tasks:
+    # Wired only: Wi-Fi had joined the Guest SSID, bridging Guest and Default.
+    - name: Disable the onboard Wi-Fi radio
+      ansible.builtin.lineinfile:
+        path: /boot/firmware/config.txt
+        line: dtoverlay=disable-wifi
+      notify: Reboot flint
+
+    # Keep the journal in RAM to spare the SD card (stands in for log2ram, which needs a third-party repo).
+    - name: Keep the systemd journal in RAM
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/volatile.conf
+        content: |
+          [Journal]
+          Storage=volatile
+          RuntimeMaxUse=64M
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart journald
+
+    - name: Check for the data filesystem
+      ansible.builtin.command: blkid -L data
+      register: flint_data_label
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    # One-time wipe of the old partitions; skipped once a filesystem labelled "data" exists.
+    - name: Wipe the USB HDD
+      ansible.builtin.command: wipefs -a /dev/sda
+      when: flint_data_label.rc != 0
+      changed_when: true
+
+    - name: Partition the USB HDD
+      community.general.parted:
+        device: /dev/sda
+        number: 1
+        label: gpt
+        state: present
+
+    - name: Create the data filesystem
+      community.general.filesystem:
+        dev: /dev/sda1
+        fstype: ext4
+        opts: -L data
+        # The new partition starts where the old vfat one did, so its signature survives wipefs.
+        force: "{{ flint_data_label.rc != 0 }}"
+
+    # nofail: a missing or browned-out HDD must not stop the Pi from booting.
+    - name: Mount the data filesystem
+      ansible.posix.mount:
+        path: /data
+        src: LABEL=data
+        fstype: ext4
+        opts: defaults,noatime,nofail,x-systemd.device-timeout=10s
+        state: mounted
+
+  handlers:
+    - name: Restart journald
+      ansible.builtin.systemd_service:
+        name: systemd-journald
+        state: restarted
+
+    - name: Reboot flint
+      ansible.builtin.reboot:
 
 - name: configure unifi
   hosts: unifi:!unifi_gateway
