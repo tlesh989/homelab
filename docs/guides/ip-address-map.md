@@ -24,7 +24,6 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .12 | plex | Plex LXC | Media server (on sturm) |
 | .14 | flashforge-ad5x | Flashforge AD5X 3D printer | DHCP reservation (MAC: 24:a1:0d:b1:ce:d0) — UniFi fingerprints it as a Panasonic heat pump |
 | .15 | printer | Brother printer | DHCP reservation (MAC: 54:35:30:68:19:38) |
-| .16 | uptime-kuma | Uptime Kuma LXC | Terraform-managed (on bupu, vm_id 116). Tailscale 100.120.213.115 (receives barlo's heartbeat) |
 | .17 | caddy | Caddy reverse proxy LXC | Terraform-managed (on bupu, vm_id 117) |
 | .18 | tdarr-node | Tdarr transcode node LXC | Terraform-managed (on sturm, vm_id 118) — GPU/VAAPI transcode |
 | .19 | minecraft | Minecraft server LXC | Terraform-managed (on sturm, vm_id 119); MAC bc:24:11:13:00:01 |
@@ -32,7 +31,7 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .22 | claude-code | Claude Code LXC | Terraform-managed (on tika, vm_id 125); reclaimed from decommissioned glance LXC |
 | .23 | home-assistant | Home Assistant OS VM | Terraform-managed (on bupu, vm_id 123); DHCP reservation (MAC: bc:24:11:12:30:01); pinned to bupu for USB radio passthrough |
 | .24 | arr | arr stack LXC | Terraform-managed (on bupu, vm_id 106); also .220.24 on Storage |
-| .25 | flint | Raspberry Pi 3 B+ | DHCP reservation (MAC: b8:27:eb:75:3a:e3) — sw-24 port 7, off-cluster host; Wi-Fi disabled; USB HDD at /data |
+| .25 | flint | Raspberry Pi 3 B+ | DHCP reservation (MAC: b8:27:eb:75:3a:e3) — sw-24 port 7, off-cluster host; Wi-Fi disabled; USB HDD at /data. Runs Uptime Kuma (receives barlo's heartbeat over Tailscale) |
 | .32 | USW Pro Max 16 PoE | UniFi core switch | Static IP set on device |
 | .33 | sw-24 | UniFi switch (US 24) | Static IP set on device |
 | .34 | Xbox Switch | UniFi switch (Flex Mini) | Static IP set on device |

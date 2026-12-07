@@ -28,7 +28,7 @@
         root: /opt
         paths: ["bookorbit", "beszel", "wallos", "rustdesk"]
       uptime-kuma:
-        root: /opt/uptime-kuma
+        root: /data/uptime-kuma
         paths: ["."]
       minecraft: &minecraft
         root: /opt/minecraft/bedrock

@@ -108,12 +108,12 @@ network_inventory:
       dns: [tdarr-node.tlesh.xyz]
       notes: "Tdarr transcode node, GPU/VAAPI (on sturm, vm_id 118)"
     - name: uptime-kuma
-      ip: 192.168.233.16
-      mac:
-      assignment: static
+      ip: 192.168.233.25
+      mac: "b8:27:eb:75:3a:e3"
+      assignment: reservation
       managed_by: ansible
       dns: []
-      notes: "Fronted by Caddy (.17); VERIFY actual IP/assignment"
+      notes: "Runs on flint (Raspberry Pi); fronted by Caddy (.17)"
     - name: caddy
       ip: 192.168.233.17
       mac:

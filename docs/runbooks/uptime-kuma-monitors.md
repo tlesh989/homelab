@@ -3,7 +3,7 @@
 Use this document to recreate all monitors if the Uptime Kuma data volume is lost.
 Monitors are configured by hand in the UI — keep this file in sync when you add or change one.
 
-**URL:** http://192.168.233.16:3001
+**URL:** http://192.168.233.25:3001
 **Notification:** Configure one Pushover notification channel first ("Default enabled" on).
   - Pushover API Token: `PUSHOVER_API_TOKEN` from Doppler
   - Pushover User Key: `PUSHOVER_USER_KEY` from Doppler
@@ -86,4 +86,4 @@ After adding a DNS monitor, prove it can fail: temporarily change the hostname t
 |---|---|---|---|
 | Beszel | HTTP(s) | http://192.168.233.10:8090 | |
 | Dozzle | HTTP(s) | http://192.168.233.10:8025 | |
-| Uptime Kuma | HTTP(s) | http://192.168.233.16:3001 | Ungrouped; self-check only — can't alert if Kuma itself is down |
+| Uptime Kuma | HTTP(s) | http://192.168.233.25:3001 | Ungrouped; self-check only — can't alert if Kuma itself is down |

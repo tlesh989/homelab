@@ -136,11 +136,36 @@
         opts: defaults,noatime,nofail,x-systemd.device-timeout=10s
         state: mounted
 
+    # Kuma's data lives on /data: with the HDD missing, Docker must stay down rather than
+    # start Kuma on an empty directory on the SD card.
+    - name: Create the Docker drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/docker.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Make Docker wait for /data
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/docker.service.d/data-mount.conf
+        content: |
+          [Unit]
+          RequiresMountsFor=/data
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
   handlers:
     - name: Restart journald
       ansible.builtin.systemd_service:
         name: systemd-journald
         state: restarted
+
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
 
     - name: Reboot flint
       ansible.builtin.reboot:
