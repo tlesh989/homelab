@@ -6,7 +6,11 @@
     that:
       - kuma_heartbeat_url | length > 0
       - kuma_heartbeat_token | length > 0
-    fail_msg: Set kuma_heartbeat_url and kuma_heartbeat_token (the token comes from Doppler).
+      # A trailing "/" means the Doppler lookup that ends the URL came back empty.
+      - kuma_heartbeat_extra_urls | select('search', '/$') | list | length == 0
+    fail_msg: >-
+      Set kuma_heartbeat_url and kuma_heartbeat_token, and the Doppler secret that ends each
+      kuma_heartbeat_extra_urls entry (e.g. HEALTHCHECKS_BARLO_UUID).
     quiet: true
 
 # A curl config file, so the token stays off curl's command line (visible in ps).
