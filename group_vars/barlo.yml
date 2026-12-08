@@ -9,6 +9,9 @@ uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 # it would route barlo's own LAN/gateway traffic into Tailscale (homelab-yl5e).
 kuma_heartbeat_url: "http://100.86.91.7:3001/api/push"
 kuma_heartbeat_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
+# Also ping healthchecks.io, so bakery WAN loss alerts even when home (Kuma, Spectrum) is down.
+kuma_heartbeat_extra_urls:
+  - "https://hc-ping.com/{{ lookup('env', 'HEALTHCHECKS_BARLO_UUID') }}"
 
 # Jason's bakery status page (homelab-o5cc.2): Kuma on barlo, shown via Caddy on :80.
 # barlo can't ping devices on other bakery VLANs, so those come from UniFi (by MAC).
