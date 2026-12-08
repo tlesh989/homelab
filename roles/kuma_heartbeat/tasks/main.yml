@@ -28,6 +28,10 @@
 
       [Service]
       Type=oneshot
+      {% if kuma_heartbeat_check_url | length > 0 %}
+      # Only ping while this URL answers, so silence also covers the checked service being down.
+      ExecStartPre=/usr/bin/curl -fsS -m 10 -o /dev/null {{ kuma_heartbeat_check_url }}
+      {% endif %}
       ExecStart=/usr/bin/curl -fsS -m 20 -o /dev/null -K /etc/default/kuma-heartbeat
     mode: "0644"
   become: true

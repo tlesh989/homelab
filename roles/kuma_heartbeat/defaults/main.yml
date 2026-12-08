@@ -3,3 +3,5 @@
 # and the monitor's push token (from Doppler). Set both per host.
 kuma_heartbeat_url: ""
 kuma_heartbeat_token: ""
+# Optional local URL that must answer before each ping (e.g. Kuma itself); empty = always ping.
+kuma_heartbeat_check_url: ""

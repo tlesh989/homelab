@@ -32,3 +32,10 @@ autokuma_labels:
   # Jason's bakery status page on barlo (Caddy on :80 in front of barlo's Kuma).
   kuma.bakery-status-page.http.name: "Bakery status page (barlo)"
   kuma.bakery-status-page.http.url: "http://{{ hostvars['barlo.tlesh.xyz'].ansible_host }}/status/default"
+
+# Dead-man's switch: flint pings healthchecks.io every minute; silence (flint, power or
+# internet down, or Kuma not answering) alerts from outside the house (homelab-8a95).
+kuma_heartbeat_url: "https://hc-ping.com"
+kuma_heartbeat_token: "{{ lookup('env', 'HEALTHCHECKS_FLINT_UUID') }}"
+# Ping only while Kuma answers, so a crashed Kuma (or Docker held down by a missing /data) alerts too.
+kuma_heartbeat_check_url: "http://127.0.0.1:{{ uptime_kuma_port }}/"

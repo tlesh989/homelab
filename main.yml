@@ -366,6 +366,7 @@
       when: not ansible_check_mode
     - role: uptime_kuma
     - role: autokuma
+    - role: kuma_heartbeat
 
 - name: Configure claude-code LXC
   hosts: claude_code
