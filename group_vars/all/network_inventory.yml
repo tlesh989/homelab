@@ -198,13 +198,6 @@ network_inventory:
       managed_by: manual
       dns: []
       notes: "Laptop — Wi-Fi (fixed private MAC); personal device pool (.240-.250)"
-    - name: raspberry-pi
-      ip: 192.168.233.35
-      mac: "b8:27:eb:75:3a:e3"
-      assignment: reservation
-      managed_by: manual
-      dns: []
-      notes: "Raspberry Pi 3 — old unused HA install, to be retired (homelab-tr6)"
     - name: GymRoku
       ip: 192.168.60.157
       mac:
