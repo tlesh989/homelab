@@ -102,7 +102,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **Uptime Kuma push returns `404` (e.g. `pve-storage-push.service` failing every minute)** → no
   monitor with that push token: AutoKuma labels live in `group_vars/uptime-kuma.yml`, and merging
   them creates nothing until the role runs → after changing `autokuma_labels`, deploy
-  `main.yml --limit uptime-kuma.tlesh.xyz`. (#497)
+  `main.yml --limit uptime-kuma`. (#497)
+- **AutoKuma logs `Creating new ...` for monitors that already exist after moving Kuma to a new host**
+  → AutoKuma's ID mapping lives in `autokuma_data_dir` (`/opt/autokuma`), not in Kuma's DB → copy both
+  `uptime_kuma_data_path` and `/opt/autokuma` before the first deploy on the new host. (homelab-xytz)
 
 ## Networking / UniFi
 
@@ -137,6 +140,12 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   portFilter.items[N].endPort`** → the Integration API rejects port ranges in a policy's port list → list
   each port (`--dst-port "22,$(seq -s, 30000 30009)"`). There is no protocol flag; a port filter covers
   TCP and UDP. `--allow-return-traffic true` creates and keeps in sync the "(Return)" policy. (homelab-cki.24)
+
+- **Every `*.tlesh.xyz` lookup via the gateway returns `REFUSED`, but `dig @192.168.233.3` answers** →
+  Pi-hole is rate-limiting the gateway (`Rate-limiting 192.168.233.1` in `/var/log/pihole/FTL.log`,
+  1000 queries/60s). AutoKuma retrying an unreachable Kuma floods lookups, and the REFUSED answers keep
+  it failing → stop the `autokuma` containers until FTL logs `Ending rate-limitation`, then start
+  them. (homelab-xytz)
 
 ## Minecraft (Bedrock)
 
