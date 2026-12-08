@@ -33,7 +33,7 @@
         name: ansible_user
 
 - name: Bootstrap LXC and VM hosts — create ansible service account
-  hosts: lxc:kaz:barlo
+  hosts: lxc:kaz:barlo:flint
   gather_facts: false
   ignore_unreachable: true
   become: true
