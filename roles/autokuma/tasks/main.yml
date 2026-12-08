@@ -34,6 +34,10 @@
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - "{{ autokuma_data_dir }}:/data"
     labels: "{{ autokuma_labels }}"
+    # Resolve Kuma's name to Caddy without DNS: when Kuma is down AutoKuma retries
+    # nonstop, and the lookups trip Pi-hole's rate limit for the whole LAN (homelab-ac0b).
+    etc_hosts:
+      uptime-kuma.tlesh.xyz: "{{ hostvars['caddy.tlesh.xyz'].ansible_host }}"
     env:
       AUTOKUMA__KUMA__URL: "{{ autokuma_kuma_url }}"
       AUTOKUMA__KUMA__USERNAME: "{{ lookup('env', 'AUTOKUMA_USERNAME') }}"
