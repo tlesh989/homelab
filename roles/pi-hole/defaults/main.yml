@@ -37,6 +37,7 @@ pihole_local_hosts:
   - "192.168.233.21 tailscale.tlesh.xyz"
   - "192.168.233.22 claude-code.tlesh.xyz"
   - "192.168.233.24 arr.tlesh.xyz"
+  - "192.168.233.25 flint.tlesh.xyz"
   - "192.168.233.18 tdarr-node.tlesh.xyz"
   - "192.168.233.10 kaz.tlesh.xyz"
   - "192.168.233.23 homeassistant.tlesh.xyz"

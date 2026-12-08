@@ -33,12 +33,117 @@
 # tailscale (apt-source cleanup must precede package installs), claude_code
 # (connects as a human user, no become), truenas/unifi (API/local connection).
 - name: base configuration for standard servers
-  hosts: lxc:kaz:barlo:!claude_code:!tailscale
+  hosts: lxc:kaz:barlo:flint:!claude_code:!tailscale
   become: true
   roles:
     - role: ansible_user
     - role: packages
     - role: geerlingguy.security
+
+# Raspberry Pi 3 B+ off the Proxmox cluster (homelab-cs7s). Root stays on the SD card;
+# the USB HDD holds service data at /data. Runs before any Docker play so /data is
+# mounted before a service writes to it.
+- name: setup flint (Raspberry Pi)
+  hosts: flint
+  become: true
+  # A later failure must not drop the queued reboot: the Wi-Fi overlay only applies at boot.
+  force_handlers: true
+  vars:
+    # By WWN, not /dev/sda: any USB disk plugged in can take that name.
+    # Replacing the HDD: set this to its /dev/disk/by-id/wwn-* path, run once with -e flint_init_disk=true.
+    flint_data_disk: /dev/disk/by-id/wwn-0x50014ee2013fe953
+    flint_data_part: "{{ flint_data_disk }}-part1"
+  tasks:
+    # Wired only: Wi-Fi had joined the Guest SSID, bridging Guest and Default.
+    - name: Disable the onboard Wi-Fi radio
+      ansible.builtin.lineinfile:
+        path: /boot/firmware/config.txt
+        line: dtoverlay=disable-wifi
+      notify: Reboot flint
+
+    # Keep the journal in RAM to spare the SD card (stands in for log2ram, which needs a third-party repo).
+    - name: Keep the systemd journal in RAM
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/volatile.conf
+        content: |
+          [Journal]
+          Storage=volatile
+          RuntimeMaxUse=64M
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart journald
+
+    - name: Check the data HDD is attached
+      ansible.builtin.stat:
+        path: "{{ flint_data_disk }}"
+      register: flint_data_disk_stat
+
+    - name: Stop if the data HDD is missing
+      ansible.builtin.assert:
+        that: flint_data_disk_stat.stat.exists
+        fail_msg: "{{ flint_data_disk }} not found: attach the data HDD."
+
+    - name: Check for the data filesystem
+      ansible.builtin.command: blkid -s LABEL -o value {{ flint_data_part }}
+      register: flint_data_label
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Require approval before formatting the data HDD
+      ansible.builtin.assert:
+        that: flint_data_label.stdout == 'data' or (flint_init_disk | default(false) | bool)
+        fail_msg: "{{ flint_data_part }} has no 'data' filesystem. Re-run with -e flint_init_disk=true to wipe and format it."
+
+    # One-time wipe of the old partitions; skipped once the HDD holds a filesystem labelled "data".
+    - name: Wipe the USB HDD
+      ansible.builtin.command: wipefs -a {{ flint_data_disk }}
+      when: flint_data_label.stdout != 'data'
+      changed_when: true
+
+    - name: Partition the USB HDD
+      community.general.parted:
+        device: "{{ flint_data_disk }}"
+        number: 1
+        label: gpt
+        state: present
+      # Only on the approved format path: on a disk that already holds "data", a GPT request
+      # against another partition table would replace it.
+      when: flint_data_label.stdout != 'data'
+
+    # udev recreates the -part1 link asynchronously after parted.
+    - name: Wait for the data partition
+      ansible.builtin.wait_for:
+        path: "{{ flint_data_part }}"
+        timeout: 10
+      when: not ansible_check_mode and flint_data_label.stdout != 'data'
+
+    - name: Create the data filesystem
+      community.general.filesystem:
+        dev: "{{ flint_data_part }}"
+        fstype: ext4
+        opts: -L data
+        # The new partition starts where the old vfat one did, so its signature survives wipefs.
+        force: "{{ flint_data_label.stdout != 'data' }}"
+
+    # nofail: a missing or browned-out HDD must not stop the Pi from booting.
+    - name: Mount the data filesystem
+      ansible.posix.mount:
+        path: /data
+        src: "{{ flint_data_part }}"
+        fstype: ext4
+        opts: defaults,noatime,nofail,x-systemd.device-timeout=10s
+        state: mounted
+
+  handlers:
+    - name: Restart journald
+      ansible.builtin.systemd_service:
+        name: systemd-journald
+        state: restarted
+
+    - name: Reboot flint
+      ansible.builtin.reboot:
 
 - name: setup proxmox hosts
   hosts: proxmox

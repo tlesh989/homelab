@@ -32,10 +32,10 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .22 | claude-code | Claude Code LXC | Terraform-managed (on tika, vm_id 125); reclaimed from decommissioned glance LXC |
 | .23 | home-assistant | Home Assistant OS VM | Terraform-managed (on bupu, vm_id 123); DHCP reservation (MAC: bc:24:11:12:30:01); pinned to bupu for USB radio passthrough |
 | .24 | arr | arr stack LXC | Terraform-managed (on bupu, vm_id 106); also .220.24 on Storage |
+| .25 | flint | Raspberry Pi 3 B+ | DHCP reservation (MAC: b8:27:eb:75:3a:e3) — sw-24 port 7, off-cluster host; Wi-Fi disabled; USB HDD at /data |
 | .32 | USW Pro Max 16 PoE | UniFi core switch | Static IP set on device |
 | .33 | sw-24 | UniFi switch (US 24) | Static IP set on device |
 | .34 | Xbox Switch | UniFi switch (Flex Mini) | Static IP set on device |
-| .35 | raspberry-pi | Raspberry Pi 3 | DHCP reservation (MAC: b8:27:eb:75:3a:e3) — old unused HA install, to be retired |
 | .36 | USW Flex Mini | UniFi switch | Static IP set on device |
 | .37 | U7 Pro XG | UniFi AP | Static IP set on device |
 | .38 | chimney-ap | UniFi AC Mesh AP | Static IP set on device |
@@ -251,8 +251,8 @@ device in UniFi. Uplink: SFP 2 → USW Pro Max 16 PoE SFP+ 2.
 
 | Ports | Group | Port setting | Devices |
 |-------|-------|--------------|---------|
-| 1–8 | General wired | Default (controller default) | Spare — wall drops, wired PCs |
-| 9–10 | Home services | Default | 9 homeassistant (Pi), 10 Tablo (`t4g`) |
+| 1–8 | General wired | Default (controller default) | 7 flint (Pi); rest spare — wall drops, wired PCs |
+| 9–10 | Home services | Default | 9 spare, 10 Tablo (`t4g`) |
 | 11–18 | Homelab | Default; node ports custom (see Guest section) | 11 ansalon, 12 jetkvm, 13 solinari, 14 sturm, 15 tika, 16 bupu, 17–18 spare |
 | 19–20 | IoT | Native IoT, tagged blocked | 19 spare, 20 Wyze base station |
 | 21–24 | Guest | Native Guest, tagged blocked | 21 PS4, 22 PS5, 23 Onkyo, 24 spare |
