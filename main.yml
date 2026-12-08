@@ -157,6 +157,16 @@
         mode: "0644"
       notify: Reload systemd
 
+    # Apply the drop-in (and any pending reboot) before Docker can start.
+    - name: Flush handlers before installing Docker
+      ansible.builtin.meta: flush_handlers
+
+    # Here, not in a later play: the dozzle play reaches flint (via uptime-kuma) before
+    # uptime_kuma installs Docker, and `roles:` would run before the /data mount.
+    - name: Install Docker
+      ansible.builtin.include_role:
+        name: geerlingguy.docker
+
   handlers:
     - name: Restart journald
       ansible.builtin.systemd_service:

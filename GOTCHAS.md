@@ -105,7 +105,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   `main.yml --limit uptime-kuma`. (#497)
 - **AutoKuma logs `Creating new ...` for monitors that already exist after moving Kuma to a new host**
   → AutoKuma's ID mapping lives in `autokuma_data_dir` (`/opt/autokuma`), not in Kuma's DB → stop Kuma and
-  AutoKuma on the source host, copy both `uptime_kuma_data_path` and `/opt/autokuma`, then deploy the new host
+  AutoKuma on both hosts, copy both `uptime_kuma_data_path` and `/opt/autokuma`, then deploy the new host
   from those copies. Copying a live SQLite database can restore it torn. (homelab-xytz)
 
 ## Networking / UniFi
@@ -146,7 +146,8 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   Pi-hole is rate-limiting the gateway (`Rate-limiting 192.168.233.1` in `/var/log/pihole/FTL.log`,
   1000 queries/60s). AutoKuma retrying an unreachable Kuma floods lookups, and the REFUSED answers keep
   it failing → stop the `autokuma` containers until FTL logs `Ending rate-limitation`, then start
-  them. (homelab-xytz)
+  them only once Kuma answers; restarting while Kuma is down resumes the retries and the limit
+  returns. (homelab-xytz)
 
 ## Minecraft (Bedrock)
 
