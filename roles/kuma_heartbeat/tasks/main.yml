@@ -6,7 +6,11 @@
     that:
       - kuma_heartbeat_url | length > 0
       - kuma_heartbeat_token | length > 0
-    fail_msg: Set kuma_heartbeat_url and kuma_heartbeat_token (the token comes from Doppler).
+      # A trailing "/" means the Doppler lookup that ends the URL came back empty.
+      - kuma_heartbeat_extra_urls | select('search', '/$') | list | length == 0
+    fail_msg: >-
+      Set kuma_heartbeat_url and kuma_heartbeat_token, and the Doppler secret that ends each
+      kuma_heartbeat_extra_urls entry (e.g. HEALTHCHECKS_BARLO_UUID).
     quiet: true
 
 # A curl config file, so the token stays off curl's command line (visible in ps).
@@ -15,6 +19,11 @@
     dest: /etc/default/kuma-heartbeat
     content: |
       url = "{{ kuma_heartbeat_url }}/{{ kuma_heartbeat_token }}"
+      output = "/dev/null"
+      {% for extra_url in kuma_heartbeat_extra_urls %}
+      url = "{{ extra_url }}"
+      output = "/dev/null"
+      {% endfor %}
     mode: "0600"
   become: true
   no_log: true
@@ -28,7 +37,11 @@
 
       [Service]
       Type=oneshot
-      ExecStart=/usr/bin/curl -fsS -m 20 -o /dev/null -K /etc/default/kuma-heartbeat
+      {% if kuma_heartbeat_check_url | length > 0 %}
+      # Only ping while this URL answers, so silence also covers the checked service being down.
+      ExecStartPre=/usr/bin/curl -fsS -m 10 -o /dev/null {{ kuma_heartbeat_check_url }}
+      {% endif %}
+      ExecStart=/usr/bin/curl -fsS -m 20 -K /etc/default/kuma-heartbeat
     mode: "0644"
   become: true
   notify: Reload systemd
