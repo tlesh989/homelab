@@ -104,8 +104,9 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   them creates nothing until the role runs → after changing `autokuma_labels`, deploy
   `main.yml --limit uptime-kuma`. (#497)
 - **AutoKuma logs `Creating new ...` for monitors that already exist after moving Kuma to a new host**
-  → AutoKuma's ID mapping lives in `autokuma_data_dir` (`/opt/autokuma`), not in Kuma's DB → copy both
-  `uptime_kuma_data_path` and `/opt/autokuma` before the first deploy on the new host. (homelab-xytz)
+  → AutoKuma's ID mapping lives in `autokuma_data_dir` (`/opt/autokuma`), not in Kuma's DB → stop Kuma and
+  AutoKuma on the source host, copy both `uptime_kuma_data_path` and `/opt/autokuma`, then deploy the new host
+  from those copies. Copying a live SQLite database can restore it torn. (homelab-xytz)
 
 ## Networking / UniFi
 

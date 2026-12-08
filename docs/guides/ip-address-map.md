@@ -24,6 +24,7 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .12 | plex | Plex LXC | Media server (on sturm) |
 | .14 | flashforge-ad5x | Flashforge AD5X 3D printer | DHCP reservation (MAC: 24:a1:0d:b1:ce:d0) — UniFi fingerprints it as a Panasonic heat pump |
 | .15 | printer | Brother printer | DHCP reservation (MAC: 54:35:30:68:19:38) |
+| .16 | uptime-kuma (retiring) | Old Uptime Kuma LXC | Terraform-managed (on bupu, vm_id 116). Retired pending soak: Kuma moved to flint (.25); free once the LXC is destroyed |
 | .17 | caddy | Caddy reverse proxy LXC | Terraform-managed (on bupu, vm_id 117) |
 | .18 | tdarr-node | Tdarr transcode node LXC | Terraform-managed (on sturm, vm_id 118) — GPU/VAAPI transcode |
 | .19 | minecraft | Minecraft server LXC | Terraform-managed (on sturm, vm_id 119); MAC bc:24:11:13:00:01 |
