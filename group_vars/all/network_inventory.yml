@@ -156,13 +156,6 @@ network_inventory:
       managed_by: ansible
       dns: [arr.tlesh.xyz]
       notes: "*arr stack; VERIFY actual IP/assignment"
-    - name: macbook
-      ip: 192.168.233.25
-      mac:
-      assignment: dynamic-noted
-      managed_by: manual
-      dns: []
-      notes: "Personal device — do not assign to infrastructure"
     - name: drizzt
       ip: 192.168.233.241
       mac: "6c:6e:07:1e:39:74"
@@ -198,6 +191,13 @@ network_inventory:
       managed_by: manual
       dns: []
       notes: "Laptop — Wi-Fi (fixed private MAC); personal device pool (.240-.250)"
+    - name: flint
+      ip: 192.168.233.25
+      mac: "b8:27:eb:75:3a:e3"
+      assignment: reservation
+      managed_by: manual
+      dns: [flint.tlesh.xyz]
+      notes: "Raspberry Pi 3 B+ — off-cluster host (sw-24 port 7)"
     - name: GymRoku
       ip: 192.168.60.157
       mac:

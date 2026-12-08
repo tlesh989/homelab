@@ -251,7 +251,7 @@ device in UniFi. Uplink: SFP 2 → USW Pro Max 16 PoE SFP+ 2.
 
 | Ports | Group | Port setting | Devices |
 |-------|-------|--------------|---------|
-| 1–8 | General wired | Default (controller default) | Spare — wall drops, wired PCs |
+| 1–8 | General wired | Default (controller default) | 7 flint (Pi); rest spare — wall drops, wired PCs |
 | 9–10 | Home services | Default | 9 spare, 10 Tablo (`t4g`) |
 | 11–18 | Homelab | Default; node ports custom (see Guest section) | 11 ansalon, 12 jetkvm, 13 solinari, 14 sturm, 15 tika, 16 bupu, 17–18 spare |
 | 19–20 | IoT | Native IoT, tagged blocked | 19 spare, 20 Wyze base station |
