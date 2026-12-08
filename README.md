@@ -19,7 +19,7 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 |---------|------|-------------|
 | Plex | `sturm` (LXC) | Media server with VAAPI hardware transcoding |
 | Pi-hole | `sturm` (LXC) | Network-wide DNS ad blocking, Proxmox HA managed |
-| Uptime Kuma | `sturm` (LXC) | Service uptime monitoring and alerting |
+| Uptime Kuma | `flint` (Raspberry Pi) | Service uptime monitoring and alerting |
 | Tailscale | `tika` (LXC) | Subnet router for remote access |
 | Caddy | `tika` (LXC) | Reverse proxy with Cloudflare DNS-01 wildcard TLS |
 | Glance | `kaz` (Docker) | Homelab dashboard |

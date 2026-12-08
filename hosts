@@ -26,7 +26,8 @@ arr.tlesh.xyz ansible_host=192.168.233.24
 tdarr-node.tlesh.xyz ansible_host=192.168.233.18
 
 [uptime-kuma]
-uptime-kuma.tlesh.xyz ansible_host=192.168.233.16
+# Runs on flint so it can alert when the Proxmox cluster is down (homelab-xytz)
+flint.tlesh.xyz
 
 [truenas]
 ansalon ansible_host=192.168.233.6 ansible_connection=local ansible_become=false
@@ -71,7 +72,6 @@ tailscale
 plex
 pi-hole
 arr
-uptime-kuma
 caddy
 claude_code
 minecraft

@@ -136,11 +136,46 @@
         opts: defaults,noatime,nofail,x-systemd.device-timeout=10s
         state: mounted
 
+    # Kuma's data lives on /data: with the HDD missing, Docker must stay down rather than
+    # start Kuma on an empty directory on the SD card.
+    - name: Create the Docker drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/docker.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Make Docker wait for /data
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/docker.service.d/data-mount.conf
+        content: |
+          [Unit]
+          RequiresMountsFor=/data
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    # Apply the drop-in (and any pending reboot) before Docker can start.
+    - name: Flush handlers before installing Docker
+      ansible.builtin.meta: flush_handlers
+
+    # Here, not in a later play: the dozzle play reaches flint (via uptime-kuma) before
+    # uptime_kuma installs Docker, and `roles:` would run before the /data mount.
+    - name: Install Docker
+      ansible.builtin.include_role:
+        name: geerlingguy.docker
+
   handlers:
     - name: Restart journald
       ansible.builtin.systemd_service:
         name: systemd-journald
         state: restarted
+
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
 
     - name: Reboot flint
       ansible.builtin.reboot:

@@ -14,7 +14,7 @@ the Doppler secret `KNOWN_DEVICES`; this file is only the infrastructure invento
 | pi-hole | .3 | | DNS |
 | kaz | .10 | | Docker host |
 | plex | .12 | | |
-| uptime-kuma | .16 | | |
+| uptime-kuma | .25 (flint) | | |
 | caddy | .17 | | |
 | tdarr-node | .18 | | |
 | minecraft | .19 | | |

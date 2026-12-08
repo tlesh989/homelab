@@ -2,10 +2,14 @@
 uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 
+# On flint's USB HDD, not the SD card (Kuma's SQLite writes on every check).
+uptime_kuma_base_path: /data/uptime-kuma
+uptime_kuma_data_path: /data/uptime-kuma/data
+
 # This LXC resolves via 1.1.1.1, which has no records for the internal domain, so
 # AutoKuma can't reach Caddy. Talk to Uptime Kuma on this host's own IP instead;
 # the traffic never leaves the box.
-autokuma_kuma_url: "http://192.168.233.16:3001"
+autokuma_kuma_url: "http://192.168.233.25:3001"
 
 # Joins the tailnet so barlo (bakery) can push its heartbeat here and Kuma can poll it.
 # --accept-dns=false keeps this LXC's resolver as-is (see autokuma_kuma_url above).
