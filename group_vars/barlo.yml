@@ -49,11 +49,16 @@ bakery_status_groups:
     "68:55:d4:84:83:4b": "Epson printer (Wi-Fi)"
 # All Chromecasts gone = the TVs are off (store closed, no fixed hours); only some gone = a real problem.
 bakery_status_all_off_ok: [tvs]
+# Groups that get one monitor per device (in a Kuma group with this name), so one missing
+# reader doesn't turn the whole row red (homelab-f5yb).
+bakery_status_split:
+  card_readers: "Card readers"
+  tvs: "Chromecasts"
 
 # AutoKuma on barlo manages the monitors above in barlo's own Kuma (reached via the
 # default Docker bridge gateway). Each JSON check also fails if status.json is >5 min old.
 autokuma_kuma_url: "http://172.17.0.1:3001"
-autokuma_labels:
+bakery_autokuma_labels:
   kuma.internet.group.name: "Internet"
   kuma.internet-ping.ping.name: "Internet connection"
   kuma.internet-ping.ping.hostname: "1.1.1.1"
@@ -69,18 +74,6 @@ autokuma_labels:
   kuma.network-gear.json-query.json_path_operator: "=="
   kuma.network-gear.json-query.parent_name: "network"
   kuma.devices.group.name: "Cakery devices"
-  kuma.card-readers.json-query.name: "Card readers"
-  kuma.card-readers.json-query.url: "http://bakery-status/status.json"
-  kuma.card-readers.json-query.json_path: '($millis() - updated) < 300000 ? card_readers : "stale: status checker stopped"'
-  kuma.card-readers.json-query.expected_value: "ok"
-  kuma.card-readers.json-query.json_path_operator: "=="
-  kuma.card-readers.json-query.parent_name: "devices"
-  kuma.tvs.json-query.name: "TVs (casting)"
-  kuma.tvs.json-query.url: "http://bakery-status/status.json"
-  kuma.tvs.json-query.json_path: '($millis() - updated) < 300000 ? tvs : "stale: status checker stopped"'
-  kuma.tvs.json-query.expected_value: "ok"
-  kuma.tvs.json-query.json_path_operator: "=="
-  kuma.tvs.json-query.parent_name: "devices"
   kuma.sonos.json-query.name: "Sonos speakers"
   kuma.sonos.json-query.url: "http://bakery-status/status.json"
   kuma.sonos.json-query.json_path: '($millis() - updated) < 300000 ? sonos : "stale: status checker stopped"'
@@ -93,3 +86,19 @@ autokuma_labels:
   kuma.printers.json-query.expected_value: "ok"
   kuma.printers.json-query.json_path_operator: "=="
   kuma.printers.json-query.parent_name: "devices"
+# One monitor per device in each bakery_status_split group, generated so the MACs live in one place.
+bakery_split_labels: |
+  {% for group, title in bakery_status_split.items() %}
+  kuma.{{ group }}-group.group.name: "{{ title }}"
+  kuma.{{ group }}-group.group.parent_name: "devices"
+  {% for label in bakery_status_groups[group].values() %}
+  {% set id = label | regex_replace('[^A-Za-z0-9]+', '-') | lower %}
+  kuma.{{ id }}.json-query.name: "{{ label }}"
+  kuma.{{ id }}.json-query.url: "http://bakery-status/status.json"
+  kuma.{{ id }}.json-query.json_path: '($millis() - updated) < 300000 ? {{ group }}.`{{ label }}` : "stale: status checker stopped"'
+  kuma.{{ id }}.json-query.expected_value: "ok"
+  kuma.{{ id }}.json-query.json_path_operator: "=="
+  kuma.{{ id }}.json-query.parent_name: "{{ group }}-group"
+  {% endfor %}
+  {% endfor %}
+autokuma_labels: "{{ bakery_autokuma_labels | combine(bakery_split_labels | from_yaml) }}"

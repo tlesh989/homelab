@@ -1,1 +1,1 @@
-{{ {'api': bakery_status_unifi_api, 'api_key': bakery_status_unifi_api_key, 'cafile': bakery_status_path ~ '/udm.pem', 'groups': bakery_status_groups, 'all_off_ok': bakery_status_all_off_ok, 'out': bakery_status_path ~ '/www/status.json'} | to_nice_json }}
+{{ {'api': bakery_status_unifi_api, 'api_key': bakery_status_unifi_api_key, 'cafile': bakery_status_path ~ '/udm.pem', 'groups': bakery_status_groups, 'all_off_ok': bakery_status_all_off_ok, 'split': bakery_status_split | list, 'out': bakery_status_path ~ '/www/status.json'} | to_nice_json }}

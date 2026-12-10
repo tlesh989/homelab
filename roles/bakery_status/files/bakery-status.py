@@ -49,6 +49,12 @@ def group_status(expected, connected, all_off_ok=False):
     return f"{len(expected) - len(missing)} of {len(expected)} connected, missing: {', '.join(missing)}"
 
 
+def device_status(expected, connected, all_off_ok=False):
+    """Like group_status, but one value per device label, for groups with a monitor per device."""
+    all_off = all_off_ok and not any(mac.lower() in connected for mac in expected)
+    return {label: "ok" if all_off or mac.lower() in connected else "not connected" for mac, label in expected.items()}
+
+
 def gear_status(devices):
     offline = [d.get("name", "?") for d in devices if d.get("state") != "ONLINE"]
     if not devices:
@@ -57,13 +63,16 @@ def gear_status(devices):
 
 
 def build(cfg, devices, clients, error=UNREACHABLE):
+    split = cfg.get("split", [])
     if devices is None:
-        status = {name: error for name in cfg["groups"]}
+        status = {name: {label: error for label in exp.values()} if name in split else error
+                  for name, exp in cfg["groups"].items()}
         status["network"] = error
     else:
         connected = {c["macAddress"].lower() for c in clients if c.get("macAddress")}
         off_ok = cfg.get("all_off_ok", [])
-        status = {name: group_status(exp, connected, name in off_ok) for name, exp in cfg["groups"].items()}
+        status = {name: (device_status if name in split else group_status)(exp, connected, name in off_ok)
+                  for name, exp in cfg["groups"].items()}
         status["network"] = gear_status(devices)
     status["updated"] = int(time.time() * 1000)
     return status
@@ -85,6 +94,12 @@ def self_test():
     off = build({"groups": {"tvs": two, "pos": {"ee:ff": "Reader"}}, "all_off_ok": ["tvs"]}, [], [])
     assert off["tvs"] == "ok" and off["pos"].startswith("0 of 1")
     assert build({"groups": {"tvs": {}}}, None, None, FAILED)["tvs"] == FAILED
+    assert device_status(two, {"aa:bb"}) == {"CC1": "ok", "CC2": "not connected"}
+    assert device_status(two, set(), all_off_ok=True) == {"CC1": "ok", "CC2": "ok"}
+    assert device_status(two, {"aa:bb"}, all_off_ok=True) == {"CC1": "ok", "CC2": "not connected"}
+    split = {"groups": {"pos": {"ee:ff": "Reader"}}, "split": ["pos"]}
+    assert build(split, [{"name": "AP", "state": "ONLINE"}], [])["pos"] == {"Reader": "not connected"}
+    assert build(split, None, None)["pos"] == {"Reader": UNREACHABLE}
     try:
         fetch_all("http://unused", "k", "devices", time.monotonic())
         raise AssertionError("deadline not enforced")
