@@ -24,9 +24,11 @@ bakery's devices are working, without asking Tommy to check UniFi. Epic: homelab
 barlo can't ping devices on the other bakery networks (they are firewalled from MCC), and no device
 has a fixed IP, so devices are checked through UniFi. `bakery-status` (systemd timer, every minute)
 asks the UniFi Integration API and writes `/opt/bakery-status/www/status.json`: one value per group,
-`ok` or what is wrong (e.g. `4 of 5 connected, missing: Chromecast b5:80`). Kuma's JSON checks compare each
-value to `ok`. The TVs check reads `ok` when all five Chromecasts are gone (the TVs are switched off) and
-fails only when some are missing. All checks also fail with `stale: status checker stopped` if the file is over 5 minutes
+`ok` or what is wrong (e.g. `4 of 5 connected, missing: Sonos 2e:72`). Card readers and Chromecasts
+(`bakery_status_split`) get one value per device instead, `ok` or `not connected`, and one Kuma monitor
+each, so one missing reader doesn't turn the whole row red. Kuma's JSON checks compare each value to
+`ok`. Every Chromecast reads `ok` when all five are gone (the TVs are switched off); only some missing
+is a fault. All checks also fail with `stale: status checker stopped` if the file is over 5 minutes
 old. Monitors are AutoKuma labels in `group_vars/barlo.yml`; the script is `roles/bakery_status`.
 
 Kuma's public page shows only red or green, not the reason (it blanks check messages for
@@ -45,7 +47,9 @@ from a machine on the bakery network or tailnet, then deploy barlo.
 
 Edit `bakery_status_groups` in `group_vars/barlo.yml` (MAC → device label), then deploy
 barlo. Find MACs with `env -u UNIFI_API_KEY unifly -p dream-machine-special-edition clients list --all`.
-Adding a new *group* also needs a matching AutoKuma label set (copy an existing `json-query` block).
+Adding a new *group* also needs a matching AutoKuma label set (copy an existing `json-query` block),
+or list it in `bakery_status_split` for one monitor per device. New per-device monitors must also be
+added to the status page (below).
 
 ## Build the status page (one time, by hand)
 
@@ -57,6 +61,8 @@ layout lives in Kuma's database, not the repo. To rebuild it, sign in to barlo's
 2. Add three groups and their monitors:
    - **Internet**: Internet connection
    - **Wi-Fi and network**: Bakery router; Wi-Fi access points and switch
-   - **Bakery devices**: Card readers; TVs (casting); Sonos speakers; Printers
+   - **Card readers**: each `Card reader …` monitor
+   - **Chromecasts**: each `Chromecast …` monitor
+   - **Devices**: Sonos speakers; Printers
 3. Description, e.g.: "Green means working. If something is red for more than 10 minutes, text Tommy."
 4. **Save**. Check `http://<barlo>/` redirects to the page.
