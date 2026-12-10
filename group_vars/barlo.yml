@@ -3,9 +3,9 @@ uptime_kuma_timezone: America/Detroit
 tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 # barlo is only reachable over Tailscale. Hosts not on the tailnet (the claude-code LXC) reach
 # it by jumping through flint, which is; the home subnet router .21 only routes tailnet -> LAN.
+# Literal (no templating): the bootstrap play reads it via hostvars, where nested lookups fail.
 ansible_ssh_common_args: >-
-  -o ProxyCommand="ssh -W %h:%p -i {{ ansible_ssh_private_key_file }} -o BatchMode=yes
-  {{ ansible_user }}@{{ hostvars['flint.tlesh.xyz'].ansible_host }}"
+  -o ProxyCommand="ssh -W %h:%p -i ~/.ssh/ansible_ed25519 -o BatchMode=yes ansible@192.168.233.25"
 uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 
