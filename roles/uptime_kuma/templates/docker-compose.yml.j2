@@ -26,6 +26,7 @@ services:
       kuma.wildcard-cert.http.name: "Wildcard cert (caddy)"
       kuma.wildcard-cert.http.url: "https://uptime-kuma.tlesh.xyz"
       kuma.wildcard-cert.http.expiry_notification: "true"
+      kuma.wildcard-cert.http.notification_id_list: '{"1": true}'
 {% endif %}
     restart: unless-stopped
 
