@@ -15,3 +15,5 @@ bakery_status_unifi_api_key: ""
 bakery_status_groups: {}
 # Groups that read ok when every device is missing (switched off), red only when some are.
 bakery_status_all_off_ok: []
+# Groups written as {device label: status} for one Kuma monitor per device: {group: Kuma group name}.
+bakery_status_split: {}
