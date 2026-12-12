@@ -1,8 +1,28 @@
 # Uptime Kuma Monitors Runbook
 
 Uptime Kuma runs on flint (http://192.168.233.25:3001). Every monitor is defined in the repo and
-created by AutoKuma; only the two notifications below are made by hand. If the data volume is lost,
-recreate the admin user and the notifications (in this order, so they get IDs 1 and 2), then deploy:
+created by AutoKuma; only the two notifications below are made by hand.
+
+## Rebuilding after Kuma's data is lost
+
+Each AutoKuma host keeps its own map of AutoKuma ID → Kuma monitor ID in `/opt/autokuma/autokuma.db`,
+which survives losing Kuma's volume. A fresh Kuma reuses monitor IDs from 1, so a stale map makes
+AutoKuma instances adopt and overwrite each other's new monitors. Restore Kuma's data and every
+`/opt/autokuma` from the same backup, or reset the maps:
+
+1. Stop AutoKuma and delete its map on every host that reports to this Kuma (every AutoKuma play in
+   `main.yml` except barlo, which has its own Kuma). A host that is down now must get the same reset
+   before its next deploy:
+
+   ```bash
+   doppler run -- ansible 'kaz:arr:tdarr_node:uptime-kuma' -b -m shell \
+     -a 'docker stop autokuma && rm -rf /opt/autokuma/autokuma.db'
+   ```
+
+   Leave `static-monitors/` alone; the role rewrites it anyway.
+2. Recreate the admin user and the notifications (in this order, so they get IDs 1 and 2).
+3. Deploy both commands below. A stopped AutoKuma stays stopped (`unless-stopped`) until its host is
+   deployed:
 
 ```bash
 doppler run -- ansible-playbook main.yml --limit uptime-kuma   # static monitors + flint labels
