@@ -46,7 +46,7 @@ for host in $hosts; do
   if timeout -k 30 1800 doppler run -- ansible-playbook -b -i hosts main.yml --limit "$host" >"$log" 2>&1; then
     deployed+="$host "
   else
-    failed="$host (exit $?, log $log)"$'\n'"$(tail -n 5 "$log")"
+    failed="$host (exit $?, log $log)"$'\n'"$(tail -n 5 "$log" | cut -c1-150)"
     break  # don't spread a broken deploy; the rest wait for next week or a manual run
   fi
 done
@@ -57,9 +57,10 @@ remaining=$(grep -E '^(DRIFT|ERROR) ' <<<"$after" | sed -E 's/^(DRIFT|ERROR) +//
 # 0 = clean, 1 = drift listed above; anything else means the re-check itself failed.
 if (( recheck_rc > 1 )) && [[ -z "$remaining" ]]; then remaining="unknown, re-check exited $recheck_rc"; fi
 
+# Log tail last: homelab-notify cuts at 1024 chars, so it is what gets trimmed.
 msg="Deployed: ${deployed:-none}"
-[[ -n "$failed" ]] && msg+=$'\n'"FAILED: $failed"
 msg+=$'\n'"Still drifted: ${remaining:-none}"
+[[ -n "$failed" ]] && msg+=$'\n'"FAILED: $failed"
 echo "$(date -Is) $msg"
 
 title="Homelab deploy"
