@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/claude-code). Weekly deploy of merged Renovate image bumps:
+# runs the playbook on each host whose running image tag differs from origin/main, one
+# host at a time, stopping at the first failure, and pushes the result to Pushover.
+# Silent when nothing drifted.
+set -euo pipefail
+export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+# Same worktree layout as homelab-drift: deploy what's merged, not an interactive branch.
+repo={{ claude_code_repo_dest }}
+tree="$repo/.worktrees/homelab-deploy"
+logs="/home/{{ claude_code_user }}/.local/state/homelab-deploy"
+export ANSIBLE_ROLES_PATH="$repo/galaxy_roles:$tree/roles"
+export ANSIBLE_COLLECTIONS_PATH="$repo/galaxy_collections:$tree/collections"
+mkdir -p "$logs"
+git -C "$repo" fetch -q origin main
+if [[ -d "$tree" ]]; then
+  git -C "$tree" checkout -q -f --detach origin/main
+else
+  git -C "$repo" worktree add -q --detach "$tree" origin/main
+fi
+cd "$tree"
+
+drift_rc=0
+before=$(timeout 600 scripts/check-image-drift.sh 2>&1) || drift_rc=$?
+# "DRIFT  <host>: ..." lines -> unique host names, in inventory order.
+hosts=$(awk '$1 == "DRIFT" { sub(/:$/, "", $2); if (!seen[$2]++) print $2 }' <<<"$before")
+
+if [[ -z "$hosts" ]]; then
+  # Exit 2 = a host could not be checked; homelab-drift reports that on Sunday.
+  # Anything else non-zero (crash, timeout 124) means drift was never measured.
+  if (( drift_rc != 0 && drift_rc != 2 )); then
+    homelab-notify "Homelab deploy: drift check failed" "exit $drift_rc"$'\n'"$before"
+  fi
+  echo "$(date -Is) nothing to deploy (drift check exit $drift_rc)"
+  exit 0
+fi
+
+deployed=""
+failed=""
+for host in $hosts; do
+  log="$logs/$host.log"
+  if timeout 1800 doppler run -- ansible-playbook -b -i hosts main.yml --limit "$host" >"$log" 2>&1; then
+    deployed+="$host "
+  else
+    failed="$host (exit $?, log $log)"
+    break  # don't spread a broken deploy; the rest wait for next week or a manual run
+  fi
+done
+
+after=$(timeout 600 scripts/check-image-drift.sh 2>&1) || true
+remaining=$(grep -E '^(DRIFT|ERROR) ' <<<"$after" | sed -E 's/^(DRIFT|ERROR) +//' || true)
+
+msg="Deployed: ${deployed:-none}"
+[[ -n "$failed" ]] && msg+=$'\n'"FAILED: $failed"
+msg+=$'\n'"Still drifted: ${remaining:-none}"
+echo "$(date -Is) $msg"
+
+title="Homelab deploy"
+[[ -n "$failed" ]] && title="Homelab deploy FAILED"
+homelab-notify "$title" "$msg"
+[[ -z "$failed" ]]
