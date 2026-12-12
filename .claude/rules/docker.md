@@ -25,7 +25,10 @@
 Every new service with a web UI requires all three:
 
 1. **Watchtower** — container auto-update coverage (verify it's on same Docker host)
-2. **Uptime Kuma** — add a monitor for the service URL
+2. **Uptime Kuma** — never hand-make it in the UI. Add AutoKuma `kuma.<id>.<type>.*` labels to the container
+   (`name`, `url`, `parent_name`, `notification_id_list: '{"1": true, "2": true}'` — without it the monitor
+   goes red silently). No container (node, NAS, VM, DNS)? Add an `autokuma_static_monitors` entry in
+   `group_vars/uptime-kuma.yml`. Prove it can go red. See `docs/runbooks/uptime-kuma-monitors.md`.
 3. **Glance** — add an entry to the dashboard
 
 ## Privilege Escalation
