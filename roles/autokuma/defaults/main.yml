@@ -19,3 +19,7 @@ autokuma_kuma_url: "https://uptime-kuma.tlesh.xyz"
 # parent_name only resolves against this instance's own database — a group
 # must be defined on the same host as the monitors that reference it.
 autokuma_labels: {}
+
+# Static monitors (AutoKuma ID -> monitor definition), written as JSON files. Set on one
+# host only: two AutoKuma instances with the same IDs would fight over the monitors.
+autokuma_static_monitors: {}
