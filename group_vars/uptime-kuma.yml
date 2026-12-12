@@ -45,3 +45,103 @@ kuma_heartbeat_url: "https://hc-ping.com"
 kuma_heartbeat_token: "{{ lookup('env', 'HEALTHCHECKS_FLINT_UUID') }}"
 # Ping only while Kuma answers, so a crashed Kuma (or Docker held down by a missing /data) alerts too.
 kuma_heartbeat_check_url: "http://127.0.0.1:{{ uptime_kuma_port }}/"
+
+# Monitors with no container to hang labels on (nodes, NAS, HAOS, DNS). The role writes each
+# entry to <autokuma_data_dir>/static-monitors/<key>.json; the key is the AutoKuma ID and
+# deleting an entry deletes the monitor. Only this host sets it, so one AutoKuma owns them.
+# 1 = Pushover, 2 = homelab-alert-listener (both UI-made, see docs/runbooks/uptime-kuma-monitors.md).
+autokuma_static_monitors:
+  core-services:
+    type: group
+    name: Core Services
+    notification_id_list: { "1": true, "2": true }
+  pi-hole:
+    type: port
+    name: Pi-hole
+    hostname: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
+    port: 53
+    parent_name: core-services
+    notification_id_list: { "1": true, "2": true }
+  plex:
+    type: http
+    name: Plex
+    url: "http://{{ hostvars['plex.tlesh.xyz'].ansible_host }}:32400/identity"
+    parent_name: core-services
+    notification_id_list: { "1": true, "2": true }
+  home-assistant:
+    type: http
+    name: Home Assistant
+    url: "http://192.168.233.23" # HAOS VM, not in inventory; UI on :80
+    parent_name: core-services
+    notification_id_list: { "1": true, "2": true }
+  infrastructure:
+    type: group
+    name: Infrastructure
+    notification_id_list: { "1": true, "2": true }
+  tika:
+    type: http
+    name: Tika
+    url: "https://{{ hostvars['tika.tlesh.xyz'].ansible_host }}:8006"
+    ignore_tls: true
+    parent_name: infrastructure
+    notification_id_list: { "1": true, "2": true }
+  bupu:
+    type: http
+    name: Bupu
+    url: "https://{{ hostvars['bupu.tlesh.xyz'].ansible_host }}:8006"
+    ignore_tls: true
+    parent_name: infrastructure
+    notification_id_list: { "1": true, "2": true }
+  sturm:
+    type: http
+    name: Sturm
+    url: "https://{{ hostvars['sturm.tlesh.xyz'].ansible_host }}:8006"
+    ignore_tls: true
+    parent_name: infrastructure
+    notification_id_list: { "1": true, "2": true }
+  truenas:
+    type: http
+    name: TrueNAS
+    url: "http://{{ hostvars['ansalon'].ansible_host }}"
+    parent_name: infrastructure
+    notification_id_list: { "1": true, "2": true }
+  dns-proxy:
+    type: group
+    name: DNS & Proxy
+    notification_id_list: { "1": true, "2": true }
+  dns-pihole:
+    type: dns
+    name: "DNS: Pi-hole"
+    hostname: glance.tlesh.xyz
+    dns_resolve_server: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
+    dns_resolve_type: A
+    port: 53
+    conditions: [{ "type": "expression", "variable": "record", "operator": "equals", "value": "{{ hostvars['caddy.tlesh.xyz'].ansible_host }}", "andOr": "and" }]
+    parent_name: dns-proxy
+    notification_id_list: { "1": true, "2": true }
+  dns-gateway:
+    type: dns
+    name: "DNS: Gateway"
+    hostname: glance.tlesh.xyz
+    dns_resolve_server: "{{ hostvars['unifi-gateway'].ansible_host }}"
+    dns_resolve_type: A
+    port: 53
+    conditions: [{ "type": "expression", "variable": "record", "operator": "equals", "value": "{{ hostvars['caddy.tlesh.xyz'].ansible_host }}", "andOr": "and" }]
+    parent_name: dns-proxy
+    notification_id_list: { "1": true, "2": true }
+  dns-pihole-upstream:
+    type: dns
+    name: "DNS: Pi-hole upstream"
+    hostname: example.com
+    dns_resolve_server: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
+    dns_resolve_type: A
+    port: 53
+    parent_name: dns-proxy
+    notification_id_list: { "1": true, "2": true }
+  glance-caddy:
+    type: http
+    name: Glance (Caddy)
+    url: https://glance.tlesh.xyz
+    expiry_notification: true
+    parent_name: dns-proxy
+    notification_id_list: { "1": true, "2": true }
