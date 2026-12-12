@@ -381,15 +381,11 @@ Bazarr will then automatically search for and download subtitles for all existin
 
 ---
 
-## Step 11 — Uptime Kuma: Add Lidarr Monitor
+## Step 11 — Uptime Kuma
 
-Uptime Kuma uses an unofficial WebSocket API that can't be automated from Ansible, so this is a one-time manual step.
-
-1. Open Uptime Kuma at `http://uptime-kuma.tlesh.xyz:3001`
-2. **Add Monitor → HTTP(s):**
-   - Name: `Lidarr`
-   - URL: `http://arr.tlesh.xyz:8686`
-   - Heartbeat interval: 60s
+Nothing to do by hand. Every arr service's monitor comes from AutoKuma labels in
+`roles/arr/templates/docker-compose.yml.j2` (group "Arr Stack" in `group_vars/arr.yml`); deploying the
+role creates them. See `docs/runbooks/uptime-kuma-monitors.md`.
 
 ---
 
