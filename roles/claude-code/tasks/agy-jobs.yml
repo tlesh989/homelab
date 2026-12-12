@@ -26,6 +26,7 @@
     - pr-triage
     - homelab-vulnscan
     - homelab-config-backup # not agy: plain cron job beside the others
+    - homelab-deploy # not agy: weekly playbook run for hosts with image drift
   register: claude_code_agy_scripts
 
 # homelab-vulnscan caps each scan with systemd-run --user, which needs the user manager up at 05:00 with nobody logged in.
@@ -50,6 +51,7 @@
     - { name: homelab-weekly, weekday: "0", hour: "8", minute: "0" }
     - { name: homelab-vulnscan, weekday: "*", hour: "5", minute: "0" }
     - { name: homelab-config-backup, weekday: "*", hour: "2", minute: "0" }
+    - { name: homelab-deploy, weekday: "2", hour: "10", minute: "0" }
   loop_control:
     label: "{{ item.name }}"
 
