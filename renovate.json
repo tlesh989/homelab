@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:best-practices"
   ],
   "baseBranchPatterns": [
     "main"
@@ -12,6 +12,11 @@
   "platformAutomerge": true,
   "automerge": true,
   "osvVulnerabilityAlerts": true,
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null
+  },
   "customDatasources": {
     "minecraft-bds": {
       "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/Bedrock-OSS/BDS-Versions/main/versions.json",
@@ -50,6 +55,13 @@
         "ghcr.io/bigboot/autokuma"
       ],
       "versioning": "semver"
+    },
+    {
+      "description": "Keep Docker images on tags only: the role-defaults regex manager has no digest capture, and Watchtower follows tags. Undoes docker:pinDigests from config:best-practices",
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": false
     },
     {
       "description": "Beets is pinned to a linuxserver -lsNNN tag; docker versioning treats the suffix as fixed and would never offer a newer build",
@@ -92,13 +104,15 @@
       "groupName": "ansible-galaxy minor/patch"
     },
     {
-      "description": "Group minor and patch updates for GitHub Actions",
+      "description": "Group minor, patch and digest updates for GitHub Actions",
       "matchManagers": [
         "github-actions"
       ],
       "matchUpdateTypes": [
         "minor",
-        "patch"
+        "patch",
+        "digest",
+        "pinDigest"
       ],
       "groupName": "github-actions minor/patch"
     },
