@@ -2,7 +2,8 @@
 # Managed by Ansible (roles/claude-code). Weekly deploy of merged Renovate image bumps:
 # runs the playbook on each host whose running image tag differs from origin/main, one
 # host at a time, stopping at the first failure, and pushes the result to Pushover.
-# Silent when nothing drifted.
+# Silent when nothing drifted. --limit runs the host's whole play, so any other change
+# merged for that host since the last run goes out too.
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
 # Same worktree layout as homelab-drift: deploy what's merged, not an interactive branch.
@@ -12,11 +13,14 @@ logs="/home/{{ claude_code_user }}/.local/state/homelab-deploy"
 export ANSIBLE_ROLES_PATH="$repo/galaxy_roles:$tree/roles"
 export ANSIBLE_COLLECTIONS_PATH="$repo/galaxy_collections:$tree/collections"
 mkdir -p "$logs"
-git -C "$repo" fetch -q origin main
-if [[ -d "$tree" ]]; then
-  git -C "$tree" checkout -q -f --detach origin/main
-else
-  git -C "$repo" worktree add -q --detach "$tree" origin/main
+if ! { git -C "$repo" fetch -q origin main &&
+  if [[ -d "$tree" ]]; then
+    git -C "$tree" checkout -q -f --detach origin/main
+  else
+    git -C "$repo" worktree add -q --detach "$tree" origin/main
+  fi; }; then
+  homelab-notify "Homelab deploy FAILED" "could not update the origin/main worktree; nothing deployed"
+  exit 1
 fi
 cd "$tree"
 
@@ -39,16 +43,19 @@ deployed=""
 failed=""
 for host in $hosts; do
   log="$logs/$host.log"
-  if timeout 1800 doppler run -- ansible-playbook -b -i hosts main.yml --limit "$host" >"$log" 2>&1; then
+  if timeout -k 30 1800 doppler run -- ansible-playbook -b -i hosts main.yml --limit "$host" >"$log" 2>&1; then
     deployed+="$host "
   else
-    failed="$host (exit $?, log $log)"
+    failed="$host (exit $?, log $log)"$'\n'"$(tail -n 5 "$log")"
     break  # don't spread a broken deploy; the rest wait for next week or a manual run
   fi
 done
 
-after=$(timeout 600 scripts/check-image-drift.sh 2>&1) || true
+recheck_rc=0
+after=$(timeout 600 scripts/check-image-drift.sh 2>&1) || recheck_rc=$?
 remaining=$(grep -E '^(DRIFT|ERROR) ' <<<"$after" | sed -E 's/^(DRIFT|ERROR) +//' || true)
+# 0 = clean, 1 = drift listed above; anything else means the re-check itself failed.
+if (( recheck_rc > 1 )) && [[ -z "$remaining" ]]; then remaining="unknown, re-check exited $recheck_rc"; fi
 
 msg="Deployed: ${deployed:-none}"
 [[ -n "$failed" ]] && msg+=$'\n'"FAILED: $failed"
