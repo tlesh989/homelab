@@ -45,7 +45,7 @@ grep -n ':latest' <docker-compose-files>
 ```
 
 - Pass: no matches.
-- Fail: list every matching line as `<file>:<line>: <content>`. Per project policy, all images must be pinned to an explicit version tag.
+- Warn: list every matching line as `<file>:<line>: <content>`. Per `.claude/rules/docker.md`, `:latest` is acceptable only where the registry publishes no versioned tags — confirm that for each match. A warning does not fail the preflight.
 
 If no Docker Compose files changed: mark check as **SKIP**.
 
@@ -99,7 +99,7 @@ After all checks complete, output exactly this format:
 | Check | Status | Detail |
 |-------|--------|--------|
 | ansible-lint | ✅ PASS / ❌ FAIL / ⏭ SKIP | <summary or violation count> |
-| :latest tags | ✅ PASS / ❌ FAIL / ⏭ SKIP | <summary or file:line list> |
+| :latest tags | ✅ PASS / ⚠️ WARN / ⏭ SKIP | <summary or file:line list> |
 | copy/template mode | ✅ PASS / ❌ FAIL / ⏭ SKIP | <summary or file list> |
 | pre-commit | ✅ PASS / ❌ FAIL / ⏭ SKIP | <summary or hook list> |
 

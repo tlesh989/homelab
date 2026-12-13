@@ -21,12 +21,6 @@ task ci     # CI check (no Doppler)
 
 - **Resource Labels**: Use `snake_case` (e.g., `proxmox_nfs`).
 - **Infrastructure IDs**: Use `kebab-case` (e.g., `storage_id = "proxmox-nfs"`).
-- **Naming Prefixes**: Use standard abbreviations:
-  - `sa-` (Service Account)
-  - `sneg-` (Serverless NEG)
-  - `lb-` (Load Balancer)
-  - `vpc-` (VPC)
-  - `db-` (Database)
 - **State**: S3 backend on RustFS (ansalon, `terraform-state` bucket, lockfile locking). Off the cluster on purpose — see `docs/runbooks/terraform-state.md`. Run Terraform through `task`, which maps Doppler secrets to `TF_VAR_*` and the RustFS keys.
 - **Secrets**: Source all secrets from **Doppler**. Never use `.tfvars` or hardcode values.
 - **Documentation**: All variables and outputs MUST have `description` fields.
