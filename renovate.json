@@ -47,6 +47,13 @@
       "automerge": false
     },
     {
+      "description": "Bedrock clients auto-update and refuse older servers, so ship new BDS versions immediately; the custom datasource also has no release timestamps to age against",
+      "matchDatasources": [
+        "custom.minecraft-bds"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "autokuma is pinned to an -rc tag; docker versioning treats '-rc.2' as a compatibility suffix and would never offer the stable release",
       "matchDatasources": [
         "docker"
