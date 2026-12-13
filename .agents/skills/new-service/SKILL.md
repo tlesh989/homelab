@@ -32,11 +32,18 @@ When the user runs `/new-service <name>`, scaffold a complete new homelab servic
 
 5. **Create `group_vars/<name>.yml`** stub with a comment placeholder.
 
-6. **Remind the user** to:
+6. **Add the Uptime Kuma monitor as AutoKuma labels** on the service's container (copy the
+   `kuma.freshrss.http.*` block in `roles/freshrss/tasks/main.yml`), adding
+   `notification_id_list: '{"1": true, "2": true}'`. Never create it in the Kuma UI. For something with
+   no container, add an `autokuma_static_monitors` entry in `group_vars/uptime-kuma.yml` instead.
+   See `docs/runbooks/uptime-kuma-monitors.md`.
+
+7. **Remind the user** to:
    - Add `task <name>` entry to `Taskfile.yml` (copy structure from an existing task)
    - Include the new role in `main.yml` under the appropriate hosts
    - Add Doppler secrets if needed
    - Run `task check` after wiring everything up
+   - After deploying, prove the Kuma monitor can go red (point it at a dead port, then revert)
 
 ## Conventions
 

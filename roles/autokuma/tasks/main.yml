@@ -12,6 +12,41 @@
     mode: "0755"
   become: true
 
+- name: Create AutoKuma static monitor directory
+  ansible.builtin.file:
+    path: "{{ autokuma_data_dir }}/static-monitors"
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: Write AutoKuma static monitor files
+  ansible.builtin.copy:
+    dest: "{{ autokuma_data_dir }}/static-monitors/{{ item.key }}.json"
+    content: "{{ item.value | to_nice_json }}\n"
+    mode: "0644"
+  loop: "{{ autokuma_static_monitors | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  become: true
+
+- name: Find AutoKuma static monitor files
+  ansible.builtin.find:
+    paths: "{{ autokuma_data_dir }}/static-monitors"
+    patterns: "*.json"
+  register: autokuma_static_files
+  become: true
+
+# A file with no entry would keep its monitor alive after the entry is deleted.
+- name: Remove static monitor files with no entry
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ autokuma_static_files.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  become: true
+  when: (item.path | basename | splitext | first) not in autokuma_static_monitors
+
 - name: Assert AutoKuma credentials are set
   ansible.builtin.assert:
     that:
@@ -42,6 +77,8 @@
       AUTOKUMA__KUMA__URL: "{{ autokuma_kuma_url }}"
       AUTOKUMA__KUMA__USERNAME: "{{ lookup('env', 'AUTOKUMA_USERNAME') }}"
       AUTOKUMA__KUMA__PASSWORD: "{{ lookup('env', 'AUTOKUMA_PASSWORD') }}"
+      # Inside the /data mount; empty on hosts that define no autokuma_static_monitors.
+      AUTOKUMA__STATIC_MONITORS: /data/static-monitors
     security_opts: "{{ ['apparmor:unconfined'] if 'lxc' in group_names else [] }}"
   become: true
   no_log: true
