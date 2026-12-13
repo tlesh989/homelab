@@ -35,6 +35,8 @@ options:
     default: false
 """
 
+import time
+
 from ansible.module_utils.basic import AnsibleModule
 
 
@@ -78,15 +80,24 @@ def main():
 
     uri = f"wss://{host}/api/current"
 
-    try:
-        with Client(uri=uri, verify_ssl=validate_certs) as c:
-            if not c.call('auth.login_with_api_key', api_key):
-                module.fail_json(msg="TrueNAS authentication failed: invalid API key")
-            # Job methods (e.g. app.create) return a job id at once; job=True
-            # waits for the job and raises if it fails.
-            result = c.call(method, *params, job=module.params["job"])
-    except Exception as e:
-        module.fail_json(msg=f"TrueNAS API call '{method}' failed: {e}")
+    # Each task opens a new session and logs in, so a long role run trips TrueNAS's
+    # per-client rate limit ([EBUSY] Rate Limit Exceeded). The limit rejects a call
+    # before it runs, so waiting and retrying is safe even for create methods.
+    # ponytail: fixed 30 s waits, 3 retries; reuse one session per play if runs grow.
+    for attempt in range(4):
+        try:
+            with Client(uri=uri, verify_ssl=validate_certs) as c:
+                if not c.call('auth.login_with_api_key', api_key):
+                    module.fail_json(msg="TrueNAS authentication failed: invalid API key")
+                # Job methods (e.g. app.create) return a job id at once; job=True
+                # waits for the job and raises if it fails.
+                result = c.call(method, *params, job=module.params["job"])
+            break
+        except Exception as e:
+            if "Rate Limit Exceeded" in str(e) and attempt < 3:
+                time.sleep(30)
+                continue
+            module.fail_json(msg=f"TrueNAS API call '{method}' failed: {e}")
 
     module.exit_json(changed=False, result=result)
 

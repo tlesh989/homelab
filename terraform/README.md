@@ -24,14 +24,12 @@ network state (Bedrock stayed non-joinable over NetherNet until its LXC was rebo
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | ~> 1.17.0 |
-| <a name="requirement_doppler"></a> [doppler](#requirement\_doppler) | 1.24.0 |
 | <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.125.1 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_doppler"></a> [doppler](#provider\_doppler) | 1.24.0 |
 | <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.125.1 |
 
 ## Modules
@@ -60,13 +58,18 @@ No modules.
 | [proxmox_virtual_environment_container.uptime_kuma](https://registry.terraform.io/providers/bpg/proxmox/0.125.1/docs/resources/virtual_environment_container) | resource |
 | [proxmox_virtual_environment_vm.home_assistant](https://registry.terraform.io/providers/bpg/proxmox/0.125.1/docs/resources/virtual_environment_vm) | resource |
 | [proxmox_virtual_environment_vm.kaz](https://registry.terraform.io/providers/bpg/proxmox/0.125.1/docs/resources/virtual_environment_vm) | resource |
-| [doppler_secrets.this](https://registry.terraform.io/providers/DopplerHQ/doppler/1.24.0/docs/data-sources/secrets) | data source |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_ansible_ssh_private_key"></a> [ansible\_ssh\_private\_key](#input\_ansible\_ssh\_private\_key) | Private key of the ansible user, for the provider's SSH-backed operations (Doppler ANSIBLE\_SSH\_PRIVATE\_KEY). | `string` | n/a | yes |
+| <a name="input_ansible_ssh_public_key"></a> [ansible\_ssh\_public\_key](#input\_ansible\_ssh\_public\_key) | Public key of the ansible user (Doppler ANSIBLE\_SSH\_PUBLIC\_KEY). | `string` | n/a | yes |
 | <a name="input_default_node_name"></a> [default\_node\_name](#input\_default\_node\_name) | The default Proxmox node to deploy resources on. | `string` | `"bupu"` | no |
+| <a name="input_pm_api_password"></a> [pm\_api\_password](#input\_pm\_api\_password) | Proxmox API password (Doppler PM\_API\_PASSWORD). | `string` | n/a | yes |
+| <a name="input_pm_api_user"></a> [pm\_api\_user](#input\_pm\_api\_user) | Proxmox API user (Doppler PM\_API\_USER). Must be root@pam for raw USB host passthrough. | `string` | n/a | yes |
+| <a name="input_root_password"></a> [root\_password](#input\_root\_password) | Root password set on new LXCs (Doppler ROOT\_PASSWORD). | `string` | n/a | yes |
+| <a name="input_ssh_public_key"></a> [ssh\_public\_key](#input\_ssh\_public\_key) | Admin SSH public key installed in LXCs (Doppler SSH\_PUBLIC\_KEY). | `string` | n/a | yes |
 
 ## Outputs
 

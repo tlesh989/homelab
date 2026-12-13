@@ -33,9 +33,9 @@ resource "proxmox_virtual_environment_container" "uptime_kuma" {
     }
 
     user_account {
-      keys = [nonsensitive(data.doppler_secrets.this.map.SSH_PUBLIC_KEY)]
+      keys = [var.ssh_public_key]
       # initialization[0].user_account is in ignore_changes — only applied at initial creation.
-      password = data.doppler_secrets.this.map.ROOT_PASSWORD
+      password = var.root_password
     }
   }
 

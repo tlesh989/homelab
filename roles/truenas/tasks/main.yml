@@ -36,3 +36,6 @@
   when:
     - lookup('env', 'BESZEL_KEY') | length > 0
     - lookup('env', 'BESZEL_TOKEN') | length > 0
+
+- name: Deploy RustFS (Terraform state S3) as a custom app
+  ansible.builtin.include_tasks: rustfs.yml

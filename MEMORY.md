@@ -5,7 +5,7 @@ This file tracks architectural decisions, legacy transitions, and core tradeoffs
 ## Core Architecture
 
 - **Hypervisor**: Proxmox VE.
-- **Provisioning**: Terraform (bpg/proxmox provider) with state in Terraform Cloud.
+- **Provisioning**: Terraform (bpg/proxmox provider) with state in an S3 backend (RustFS on TrueNAS, since 2026-12-13; was HCP Terraform until its Dec 2026 breach).
 - **Configuration**: Ansible (master-playbook pattern).
 - **Secrets**: Doppler is the single provider for all environments.
 
