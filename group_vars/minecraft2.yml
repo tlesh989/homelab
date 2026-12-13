@@ -19,4 +19,5 @@ minecraft_egress_allow:
 # acknowledge per roles/minecraft/templates/minecraft-egress-check.sh.j2.
 kuma_heartbeat_url: "https://hc-ping.com"
 kuma_heartbeat_token: "{{ lookup('env', 'HEALTHCHECKS_MINECRAFT2_UUID') }}"
-kuma_heartbeat_check_cmd: /usr/local/bin/minecraft-egress-check
+# The check only exists while the filter does; without it the heartbeat stays a plain dead-man's switch.
+kuma_heartbeat_check_cmd: "{{ '/usr/local/bin/minecraft-egress-check' if minecraft_egress_filter | bool else '' }}"

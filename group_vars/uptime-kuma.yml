@@ -73,7 +73,7 @@ autokuma_static_monitors:
     type: port
     name: Minecraft2
     hostname: "{{ hostvars['minecraft2.tlesh.xyz'].ansible_host }}"
-    port: 19132 # Caddy TLS front; Internal may open game connections to minecraft2
+    port: 19131 # Bedrock itself, behind Caddy's TLS front on 19132; Internal may open game connections
     parent_name: core-services
     notification_id_list: { "1": true, "2": true }
   plex:

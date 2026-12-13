@@ -42,7 +42,8 @@ Details that are easy to miss:
   cross VLANs). Internal may open SSH and game connections to it ("Internal to Minecraft2"), which is how
   Ansible and the acme cert push reach it. The nftables outbound filter inside the container
   (`minecraft_egress_filter`) stops it opening connections to Guest devices or anything else private.
-  Anything it rejects is recorded (`nft list set inet egress blocked4`) and holds back minecraft2's
+  Anything it rejects is recorded (`nft list set inet egress blocked4` and `blocked6`, the first 256
+  addresses each; the reject counters keep the full count) and holds back minecraft2's
   healthchecks.io heartbeat, so an attempt alerts within minutes; `systemctl reload nftables` acknowledges.
   It is a tripwire, not a lock: root inside the container could reload or flush the filter itself, which
   is why the Guest zone, not this filter, is what keeps minecraft2 away from Internal.

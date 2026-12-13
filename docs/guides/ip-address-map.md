@@ -235,7 +235,7 @@ same for POS Wi-Fi; MCC and MCC_POS share the zone, whose default blocks traffic
 
 | Zone | Networks | Policy |
 |------|----------|--------|
-| Internal | Default (.233), Storage (.220) | Full access between zones; to Guest only minecraft2 `.60.20` ("Internal to Minecraft2": TCP 22, 19132; UDP 19131, 19132, 30000-30009) |
+| Internal | Default (.233), Storage (.220) | Full access between zones; to Guest only minecraft2 `.60.20` ("Internal to Minecraft2": ports 22, 19131, 19132, 30000-30009, any protocol) |
 | IoT | IoT (.40) | Internet allowed; blocked from Internal except Plex (`.12` TCP 32400, "IoT to Plex") and Tablo (`.129` TCP 80, 443, 8885, 8887, 18080, "IoT to Tablo"); Internal can initiate to IoT; gateway admin ports blocked (22, 80, 443, 8080, 8443, 6789) |
 | Guest | Guest (.60) | Internet + gateway DNS/DHCP/mDNS allowed; gateway admin ports blocked; blocked from Internal and IoT except Minecraft `.19`, printer `.15`, 3D printer `.14`, Plex `.12` and Tablo `.129` ("Guest to Tablo", same ports as IoT) |
 | External | WAN | Default deny inbound, except the two port forwards to minecraft2 (`192.168.60.20` on Guest: TCP 19132, UDP 30000-30009). Inbound is limited to US source addresses (Region Blocking). Direct Remote Connection to the console is off |
