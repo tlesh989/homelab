@@ -9,7 +9,11 @@
       - lookup('env', 'RUSTFS_ACCESS_KEY') | length > 0
       - lookup('env', 'RUSTFS_SECRET_KEY') | length > 0
       - lookup('env', 'RUSTFS_TLS_KEY') | length > 0
-    fail_msg: Set RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY and RUSTFS_TLS_KEY in Doppler.
+      # Compose would interpolate a $ and silently change the credential.
+      - "'$' not in lookup('env', 'RUSTFS_ACCESS_KEY') ~ lookup('env', 'RUSTFS_SECRET_KEY')"
+    fail_msg: >-
+      Set RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY and RUSTFS_TLS_KEY in Doppler, with no '$' in the keys
+      (Compose would interpolate it).
     quiet: true
 
 - name: Get existing datasets
@@ -68,9 +72,10 @@
         options:
           recursive: true
     validate_certs: "{{ truenas_validate_certs }}"
+  # mode is st_mode (type bits included); % 512 keeps the permission bits. 488 = 0o750.
   when: >-
-    [_truenas_rustfs_stat.result.uid, _truenas_rustfs_stat.result.gid]
-    != [truenas_rustfs_uid | int, truenas_rustfs_uid | int]
+    [_truenas_rustfs_stat.result.uid, _truenas_rustfs_stat.result.gid, _truenas_rustfs_stat.result.mode % 512]
+    != [truenas_rustfs_uid | int, truenas_rustfs_uid | int, 488]
   changed_when: true
 
 - name: Deploy RustFS app
