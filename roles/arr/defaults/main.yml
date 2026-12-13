@@ -12,7 +12,7 @@ arr_tdarr_server_version: "3.11.00"
 # renovate: datasource=docker depName=lscr.io/linuxserver/lidarr
 arr_lidarr_version: "8.1.2135"
 # renovate: datasource=docker depName=lscr.io/linuxserver/beets
-arr_beets_version: "2.14.1-ls362"
+arr_beets_version: "2.15.0-ls365"
 
 # Storage paths
 arr_downloads_path: /data/downloads
