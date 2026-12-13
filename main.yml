@@ -348,6 +348,7 @@
     - role: users
     - role: geerlingguy.ntp
     - role: minecraft
+    - role: kuma_heartbeat
 
 - name: setup pi-hole server
   hosts: pi-hole

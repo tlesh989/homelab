@@ -28,3 +28,9 @@
       ansible.builtin.file:
         path: /etc/nftables.conf
         state: absent
+
+- name: Remove outbound filter check
+  ansible.builtin.file:
+    path: /usr/local/bin/minecraft-egress-check
+    state: absent
+  become: true

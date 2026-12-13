@@ -22,3 +22,13 @@
     enabled: true
     state: started
   become: true
+
+# Fails while the filter has rejected anything; group vars gate the heartbeat on it.
+- name: Install outbound filter check
+  ansible.builtin.template:
+    src: minecraft-egress-check.sh.j2
+    dest: /usr/local/bin/minecraft-egress-check
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
