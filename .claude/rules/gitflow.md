@@ -12,7 +12,7 @@
 
 1. Create a feature branch from `main`.
 2. Review existing patterns and list your plan.
-3. Obtain explicit approval before editing.
+3. Ask before applying infra changes (`terraform apply`, a deploy without `--limit`) or anything that leaves this machine; local edits on a feature branch proceed.
 4. Verify your branch.
 5. **PR Review**: CodeRabbit reviews the PR automatically on GitHub after `/ship` opens it — no local CLI run (conserves the free-plan review quota). Fetch and address its comments with `/fix-pr`.
    - **Skip trivial PRs**: add the `skip-review` label (`gh pr create --label skip-review`) to any simple, straightforward PR (typo/docs, version or value bump, small config tweak). CodeRabbit ignores labelled PRs; Renovate PRs are ignored automatically.

@@ -11,17 +11,17 @@ Your job is to identify differences between the **declared state** (code in this
 
 ## Step 1: Terraform Drift
 
-Run a Terraform plan to detect infrastructure drift:
+Run a Terraform plan through `task`, which supplies the Doppler secrets and the RustFS state-backend keys:
 
 ```bash
-cd terraform && doppler run -- terraform plan -detailed-exitcode 2>&1
+cd terraform && task plan 2>&1
 ```
 
-Interpret exit codes:
+Interpret the output:
 
-- `0` — no drift
-- `1` — error (report it)
-- `2` — drift detected (summarize changes)
+- `No changes.` — no drift
+- a non-zero exit — error (report it)
+- `Plan: N to add, N to change, N to destroy` — drift detected (summarize changes)
 
 Focus on: unexpected destroys, resource replacements, or unexpected modifications.
 
@@ -43,7 +43,7 @@ Verify running containers match what Terraform declares:
 doppler run -- ansible proxmox -m shell -a "pct list" -i hosts 2>&1
 ```
 
-Cross-reference against: `terraform/plex.tf`, `terraform/pi-hole.tf`, `terraform/glance.tf`, `terraform/tailscale.tf`.
+Cross-reference against the LXC/VM definitions in `terraform/*.tf`.
 
 ## Output Format
 

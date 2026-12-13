@@ -55,8 +55,8 @@ Run diagnostics on a specified host or service to identify issues.
 | Target | Host Group | Service |
 |--------|-----------|---------|
 | `plex` | `plex` | `plexmediaserver` |
-| `glance` | `glance` | `glance` |
-| `pihole` | `pihole` | `pihole-FTL` |
+| `glance` | `kaz` | `glance` (Docker container — `docker ps`/`docker logs`, not systemctl) |
+| `pi-hole` | `pi-hole` | `pihole-FTL` |
 | `tailscale` | `tailscale` | `tailscaled` |
 | `tika` / `bupu` / `sturm` | `proxmox` | — |
 

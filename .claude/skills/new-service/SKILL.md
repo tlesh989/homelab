@@ -17,7 +17,7 @@ When the user runs `/new-service <name>`, scaffold a complete new homelab servic
 
 1. **Confirm** with the user: service name, target Proxmox node (bupu/sturm/tika), IP address, and VM ID.
 
-2. **Create `terraform/<name>.tf`** — model after `terraform/glance.tf`:
+2. **Create `terraform/<name>.tf`** — model after an existing LXC such as `terraform/caddy.tf`:
    - Resource labels in `snake_case` (e.g. `proxmox_lxc_<name>`)
    - IDs and storage references in `kebab-case`
    - Mandatory `description` on all variables and outputs
