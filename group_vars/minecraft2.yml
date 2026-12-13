@@ -12,3 +12,11 @@ minecraft_tls_port: 19132
 minecraft_egress_filter: true
 minecraft_egress_allow:
   - { dest: "192.168.233.10", proto: tcp, port: 8090 }
+
+# Dead-man's switch and break-in alarm: pings healthchecks.io every minute, but only while the
+# outbound filter has rejected nothing. Silence means minecraft2 is down or tried to reach a
+# private address; the "Minecraft2" Kuma port monitor tells the two apart. Investigate and
+# acknowledge per roles/minecraft/templates/minecraft-egress-check.sh.j2.
+kuma_heartbeat_url: "https://hc-ping.com"
+kuma_heartbeat_token: "{{ lookup('env', 'HEALTHCHECKS_MINECRAFT2_UUID') }}"
+kuma_heartbeat_check_cmd: /usr/local/bin/minecraft-egress-check

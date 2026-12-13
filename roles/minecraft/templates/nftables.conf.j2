@@ -7,6 +7,10 @@
 destroy table inet egress
 
 table inet egress {
+  # Private addresses this host tried to reach (first 256). Read: nft list set inet egress blocked4
+  set blocked4 { type ipv4_addr; flags dynamic; size 256; }
+  set blocked6 { type ipv6_addr; flags dynamic; size 256; }
+
   chain output {
     type filter hook output priority filter; policy accept;
     oifname "lo" accept
@@ -17,6 +21,9 @@ table inet egress {
     ip daddr {{ rule.dest }} {{ rule.proto }} dport {{ rule.port }} accept
 {% endfor %}
     meta l4proto ipv6-icmp accept
+    # Record and reject in separate rules: a full set aborts its rule, which must not skip the reject.
+    ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } add @blocked4 { ip daddr }
+    ip6 daddr { fc00::/7, fe80::/10 } add @blocked6 { ip6 daddr }
     ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } counter reject with icmpx admin-prohibited
     ip6 daddr { fc00::/7, fe80::/10 } counter reject with icmpx admin-prohibited
   }

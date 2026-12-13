@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Fails while the outbound filter has rejected anything since it was loaded, which holds
+# back the healthchecks.io heartbeat so the silence alerts (ExecStartPre of kuma-heartbeat).
+# Investigate: nft list set inet egress blocked4 (and blocked6)
+# Acknowledge: systemctl reload nftables (reloads the ruleset, zeroing counters and sets)
+set -euo pipefail
+
+ruleset=$(nft list table inet egress)
+[[ ! $ruleset =~ counter\ packets\ [1-9] ]]

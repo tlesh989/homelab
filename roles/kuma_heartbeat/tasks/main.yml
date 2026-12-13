@@ -41,6 +41,9 @@
       # Only ping while this URL answers, so silence also covers the checked service being down.
       ExecStartPre=/usr/bin/curl -fsS -m 10 -o /dev/null {{ kuma_heartbeat_check_url }}
       {% endif %}
+      {% if kuma_heartbeat_check_cmd | length > 0 %}
+      ExecStartPre={{ kuma_heartbeat_check_cmd }}
+      {% endif %}
       ExecStart=/usr/bin/curl -fsS -m 20 -K /etc/default/kuma-heartbeat
     mode: "0644"
   become: true
