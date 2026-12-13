@@ -24,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Fetch version-cache.json
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ./version-cache.json
           key: version-cache.json-${{ github.run_id }}
@@ -37,7 +37,7 @@ jobs:
       - name: Test ACL
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         id: test-acl
-        uses: tailscale/gitops-acl-action@v1
+        uses: tailscale/gitops-acl-action@5a4a17f5708e9bf96f4ee915a95e9f83c2eebe1a # v1
         with:
           policy-file: tailscale/policy.hujson
           api-key: ${{ secrets.TS_API_KEY }}
@@ -47,7 +47,7 @@ jobs:
       - name: Deploy ACL
         if: github.event_name == 'push' && github.ref_name == 'main'
         id: deploy-acl
-        uses: tailscale/gitops-acl-action@v1
+        uses: tailscale/gitops-acl-action@5a4a17f5708e9bf96f4ee915a95e9f83c2eebe1a # v1
         with:
           policy-file: tailscale/policy.hujson
           api-key: ${{ secrets.TS_API_KEY }}
