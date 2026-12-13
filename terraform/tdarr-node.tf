@@ -53,8 +53,8 @@ resource "proxmox_virtual_environment_container" "tdarr_node" {
     }
 
     user_account {
-      keys     = [nonsensitive(data.doppler_secrets.this.map.SSH_PUBLIC_KEY)]
-      password = data.doppler_secrets.this.map.ROOT_PASSWORD
+      keys     = [var.ssh_public_key]
+      password = var.root_password
     }
   }
 

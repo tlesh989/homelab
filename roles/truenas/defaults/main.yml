@@ -42,6 +42,16 @@ truenas_beszel_hub_hostname: "kaz.tlesh.xyz"
 truenas_beszel_hub_port: 8090
 truenas_beszel_agent_port: 45876
 
+# RustFS S3 server for Terraform state (see rustfs.yml). Off the Proxmox cluster on purpose:
+# Terraform must reach its state while the cluster is down. TLS cert is files/rustfs.crt;
+# its key and the S3 root keys come from Doppler (RUSTFS_TLS_KEY, RUSTFS_ACCESS_KEY/SECRET_KEY).
+truenas_rustfs_app_name: "rustfs"
+truenas_rustfs_image: "rustfs/rustfs:1.0.7"
+truenas_rustfs_dataset: "wayreth/data/s3" # under wayreth/data, so its nightly snapshots cover it
+truenas_rustfs_uid: 10001 # the image's rustfs user
+truenas_rustfs_port: 9000
+truenas_rustfs_console_port: 9001
+
 # iSCSI CHAP authentication (homelab-1it).
 # DANGER: enabling CHAP on a target that backs live Proxmox VM disks (pve-iscsi
 # LVM) will break those disks unless the Proxmox initiators are configured with

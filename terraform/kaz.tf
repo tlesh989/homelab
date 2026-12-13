@@ -50,8 +50,8 @@ resource "proxmox_virtual_environment_vm" "kaz" {
     }
 
     user_account {
-      keys     = [nonsensitive(data.doppler_secrets.this.map.ANSIBLE_SSH_PUBLIC_KEY)]
-      password = data.doppler_secrets.this.map.ROOT_PASSWORD
+      keys     = [var.ansible_ssh_public_key]
+      password = var.root_password
       username = "root"
     }
   }

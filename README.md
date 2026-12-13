@@ -32,7 +32,7 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 
 ## Tech Stack
 
-- **Provisioning**: [Terraform](https://www.terraform.io/) with [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider; state in Terraform Cloud
+- **Provisioning**: [Terraform](https://www.terraform.io/) with [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider; state in S3 (RustFS on TrueNAS)
 - **Configuration**: [Ansible](https://docs.ansible.com/) with custom roles (installed via mise's `pipx:` backend)
 - **Tooling**: [mise](https://mise.jdx.dev/) pins tool versions (terraform, task, direnv, gh, bun, uv, ansible-core, ansible-lint)
 - **Secrets**: [Doppler](https://www.doppler.com/) — all secrets injected at runtime, nothing stored locally

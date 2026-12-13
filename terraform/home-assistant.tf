@@ -61,6 +61,12 @@ resource "proxmox_virtual_environment_vm" "home_assistant" {
     type = "l26"
   }
 
+  # Aeotec Z-Stick Gen5 (ZW090-A) plugged into bupu; by vendor:product ID so any USB port works.
+  # A raw host ID needs root@pam (PM_API_USER); other users need a hardware mapping instead.
+  usb {
+    host = "0658:0200"
+  }
+
   lifecycle {
     ignore_changes = [
       disk[0].file_id,

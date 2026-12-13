@@ -1,6 +1,11 @@
 ---
 # tasks file for truenas
 
+# First: it must deploy while the cluster is down (Terraform state lives here), and
+# iscsi_lvm.yml needs sturm and ends the play when the iSCSI LUN isn't visible.
+- name: Deploy RustFS (Terraform state S3) as a custom app
+  ansible.builtin.include_tasks: rustfs.yml
+
 - name: Configure TrueNAS iSCSI
   ansible.builtin.include_tasks: iscsi.yml
 

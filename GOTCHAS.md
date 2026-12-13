@@ -166,6 +166,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **`/api/v2.0/smart/*` returns 404** → SCALE 25.10 removed SMART from REST → use the UI or `midclt`.
   iSCSI target groups are set with `PUT /iscsi/target/id/{id}` (`groups` array); there is no
   `/iscsi/targetgroup`.
+- **`truenas_api` fails mid-role with `[EBUSY] Rate Limit Exceeded`** → every task opens a new
+  session and logs in, and a full truenas role run exceeds TrueNAS's per-client limit → the module
+  now waits 30 s and retries (3 times); the limit rejects calls before they run, so creates are safe
+  to retry. If runs keep growing, reuse one session per play. (homelab-kuzy)
 
 ## Synology (DSM)
 
@@ -176,6 +180,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   `/var/packages/Tailscale/target/bin/tailscale update --yes`.
 
 ## Tooling
+
+- **`terraform init -backend=false` still calls `app.terraform.io` (and hangs while HCP is down)** →
+  the old `cloud` backend is recorded in `terraform/.terraform/terraform.tfstate` → move `.terraform/`
+  aside and re-init. Needed once per clone after the move to the S3 backend. (homelab-kuzy)
 
 - **Claude Code hook doesn't block** → PreToolUse must `exit 2` (not 1); input arrives as JSON on
   stdin (no `$CLAUDE_TOOL_INPUT_*`); matchers match tool names, not paths. Never allow `Bash(bash:*)`,

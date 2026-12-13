@@ -59,7 +59,7 @@ rule "terraform_module_version" {
 # }
 
 rule "terraform_workspace_remote" {
-  enabled = true  # Ensure remote backend is configured (HCP Terraform)
+  enabled = true  # Flags terraform.workspace with a remote backend
 }
 
 rule "terraform_unused_required_providers" {

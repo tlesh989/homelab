@@ -27,7 +27,7 @@ task ci     # CI check (no Doppler)
   - `lb-` (Load Balancer)
   - `vpc-` (VPC)
   - `db-` (Database)
-- **State**: Managed in Terraform Cloud (`tlesh-net` org).
+- **State**: S3 backend on RustFS (ansalon, `terraform-state` bucket, lockfile locking). Off the cluster on purpose — see `docs/runbooks/terraform-state.md`. Run Terraform through `task`, which maps Doppler secrets to `TF_VAR_*` and the RustFS keys.
 - **Secrets**: Source all secrets from **Doppler**. Never use `.tfvars` or hardcode values.
 - **Documentation**: All variables and outputs MUST have `description` fields.
 - **Versions**: Terraform CLI version is pinned in `mise.toml` (source of truth) and mirrored in `versions.tf`'s `required_version` (`~> <minor>.0`, e.g. `~> 1.16.0`). CI installs terraform from `mise.toml` (jdx/mise-action), so there is no separate CI pin. Renovate updates both in one "terraform cli" PR (`renovate.json`); never bump one alone. Pin all provider versions in `versions.tf`.

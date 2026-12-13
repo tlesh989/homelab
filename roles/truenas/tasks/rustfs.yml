@@ -1,0 +1,167 @@
+---
+# tasks file for truenas — RustFS S3 server holding Terraform state (homelab-kuzy).
+# A custom app like beszel_agent.yml, but updated in place when its compose changes
+# (image bump, new cert), since nothing else (Watchtower) reaches TrueNAS apps.
+
+- name: Assert RustFS secrets are set
+  ansible.builtin.assert:
+    that:
+      - lookup('env', 'RUSTFS_ACCESS_KEY') | length > 0
+      - lookup('env', 'RUSTFS_SECRET_KEY') | length > 0
+      - lookup('env', 'RUSTFS_TLS_KEY') | length > 0
+      # Compose would interpolate a $ and silently change the credential.
+      - "'$' not in lookup('env', 'RUSTFS_ACCESS_KEY') ~ lookup('env', 'RUSTFS_SECRET_KEY')"
+    fail_msg: >-
+      Set RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY and RUSTFS_TLS_KEY in Doppler, with no '$' in the keys
+      (Compose would interpolate it).
+    quiet: true
+
+- name: Get existing datasets
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: pool.dataset.query
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_datasets
+  changed_when: false
+  no_log: true
+
+# POSIX ACL so setperm can set a plain owner and mode.
+- name: Create RustFS dataset
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: pool.dataset.create
+    params:
+      - name: "{{ truenas_rustfs_dataset }}"
+        type: "FILESYSTEM"
+        acltype: "POSIX"
+        aclmode: "DISCARD"
+        comments: "RustFS S3 (Terraform state)"
+    validate_certs: "{{ truenas_validate_certs }}"
+  when: >-
+    _truenas_datasets.result
+    | selectattr('name', 'equalto', truenas_rustfs_dataset)
+    | list | length == 0
+  changed_when: true
+  no_log: true
+
+- name: Get RustFS dataset owner
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: filesystem.stat
+    params:
+      - "/mnt/{{ truenas_rustfs_dataset }}"
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_rustfs_stat
+  changed_when: false
+
+# The container runs as the image's rustfs user and must own its data.
+- name: Give the RustFS user its dataset
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: filesystem.setperm
+    job: true
+    params:
+      - path: "/mnt/{{ truenas_rustfs_dataset }}"
+        uid: "{{ truenas_rustfs_uid | int }}"
+        gid: "{{ truenas_rustfs_uid | int }}"
+        mode: "750"
+        options:
+          recursive: true
+    validate_certs: "{{ truenas_validate_certs }}"
+  # mode is st_mode (type bits included); % 512 keeps the permission bits. 488 = 0o750.
+  when: >-
+    [_truenas_rustfs_stat.result.uid, _truenas_rustfs_stat.result.gid, _truenas_rustfs_stat.result.mode % 512]
+    != [truenas_rustfs_uid | int, truenas_rustfs_uid | int, 488]
+  changed_when: true
+
+- name: Deploy RustFS app
+  vars:
+    _rustfs_compose:
+      services:
+        rustfs:
+          image: "{{ truenas_rustfs_image }}"
+          restart: unless-stopped
+          ports:
+            - "{{ truenas_rustfs_port }}:9000"
+            - "{{ truenas_rustfs_console_port }}:9001"
+          volumes:
+            - "/mnt/{{ truenas_rustfs_dataset }}:/data"
+          environment:
+            RUSTFS_VOLUMES: /data
+            RUSTFS_ADDRESS: ":9000"
+            RUSTFS_CONSOLE_ADDRESS: ":9001"
+            RUSTFS_CONSOLE_ENABLE: "true"
+            RUSTFS_ACCESS_KEY: "{{ lookup('env', 'RUSTFS_ACCESS_KEY') }}"
+            RUSTFS_SECRET_KEY: "{{ lookup('env', 'RUSTFS_SECRET_KEY') }}"
+            RUSTFS_TLS_PATH: /opt/tls
+          # Inline configs: ansalon has no SSH, so the cert can't be copied onto the host.
+          configs:
+            - source: tls_cert
+              target: /opt/tls/rustfs_cert.pem
+            - source: tls_key
+              target: /opt/tls/rustfs_key.pem
+              uid: "{{ truenas_rustfs_uid | string }}"
+              mode: 256 # 0400, in decimal so YAML and compose agree
+      configs:
+        tls_cert:
+          content: "{{ lookup('file', 'rustfs.crt') }}\n"
+        tls_key:
+          content: "{{ lookup('env', 'RUSTFS_TLS_KEY') }}\n"
+  block:
+    - name: Get existing TrueNAS apps
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.query
+        validate_certs: "{{ truenas_validate_certs }}"
+      register: _truenas_apps
+      changed_when: false
+      no_log: true
+
+    - name: Create RustFS custom app
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.create
+        job: true
+        params:
+          - app_name: "{{ truenas_rustfs_app_name }}"
+            custom_app: true
+            custom_compose_config_string: "{{ _rustfs_compose | to_nice_yaml }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      when: >-
+        _truenas_apps.result
+        | selectattr('name', 'equalto', truenas_rustfs_app_name)
+        | list | length == 0
+      changed_when: true
+      no_log: true
+
+    - name: Get RustFS app compose
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.config
+        params:
+          - "{{ truenas_rustfs_app_name }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      register: _truenas_rustfs_config
+      changed_when: false
+      no_log: true
+
+    - name: Update RustFS app when its compose changed
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.update
+        job: true
+        params:
+          - "{{ truenas_rustfs_app_name }}"
+          - custom_compose_config_string: "{{ _rustfs_compose | to_nice_yaml }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      when: _truenas_rustfs_config.result != _rustfs_compose
+      changed_when: true
+      no_log: true

@@ -27,8 +27,10 @@ images=$(timeout 600 scripts/check-image-drift.sh 2>&1) || images+=$'\n'"exit $?
 report=$(
   echo "## terraform plan (exit 0 = no changes, 2 = changes)"
   plan_rc=0
-  plan=$(cd terraform && timeout 900 doppler run -- sh -c 'export TF_TOKEN_app_terraform_io=$TF_TOKEN
-    terraform init -input=false -no-color >/dev/null && terraform plan -detailed-exitcode -input=false -no-color' 2>&1) || plan_rc=$?
+  # Same wrapper as terraform/Taskfile.yml: secrets as TF_VAR_*, RustFS keys for the S3 backend.
+  plan=$(cd terraform && timeout 900 doppler run --name-transformer tf-var -- sh -c '
+    export AWS_ACCESS_KEY_ID="$TF_VAR_rustfs_access_key" AWS_SECRET_ACCESS_KEY="$TF_VAR_rustfs_secret_key"
+    terraform init -reconfigure -input=false -no-color >/dev/null && terraform plan -detailed-exitcode -input=false -no-color' 2>&1) || plan_rc=$?
   grep -E '^\s*[#~+-]|Plan:|No changes|Error' <<<"$plan" || true
   echo "exit $plan_rc"
 
