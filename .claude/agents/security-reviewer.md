@@ -14,7 +14,7 @@ Review the provided changes for security issues.
 - No plaintext secrets, tokens, or passwords anywhere in code or variables
 - All sensitive values must be Doppler-injected — look for `{{ lookup('env', ...) }}` or Doppler-run patterns
 - Flag any value matching: API keys, base64 blobs, passwords in `= "..."` assignments, or `token =` in Terraform
-- `.envrc`, `.vault_pass`, `*.tfvars` must never be committed — flag if referenced or staged
+- `.vault_pass` and `*.tfvars` must never be committed — flag if referenced or staged (`.envrc` is tracked on purpose; flag it only if it gains a secret value)
 
 ## Ansible: Privilege Escalation
 

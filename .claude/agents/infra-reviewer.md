@@ -30,7 +30,7 @@ Review the provided infrastructure changes against these standards:
 ## General Checks
 
 - 2-space indentation, max 120 char line length
-- No direct references to deprecated/removed infrastructure (unifi is gone)
+- No direct references to deprecated/removed infrastructure (check `hosts` and `terraform/` for what still exists)
 - Changes follow workflow — no instructions to commit directly to main
 
 ## Output Format
