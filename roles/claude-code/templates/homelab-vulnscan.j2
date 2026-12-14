@@ -12,7 +12,7 @@ state_dir="$HOME/.local/state"
 mkdir -p "$state_dir"
 seen="$state_dir/homelab-vulnscan.seen"  # one "image CVE package" key per line
 touch "$seen"
-tmp=$(mktemp -d -p /var/tmp)  # disk, not the /tmp tmpfs that counts against the container's RAM
+tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # Docker Hub login for Trivy only: a throwaway config scoped to Docker Hub, so the token never
@@ -49,12 +49,15 @@ systemd-run --user --scope --quiet true 2>/dev/null \
 ok=" "  # images whose scan completed
 while read -r img; do
   name=${img%@*}
+  # Trivy's scratch goes in tmpfs, where the scope's MemoryMax bounds it; an OOM-killed scan leaves
+  # it behind, so empty it before every scan or the leftovers pile up in RAM (2026-12-09: 1.2G).
+  rm -rf "$tmp/scratch" && mkdir "$tmp/scratch"
   # A scan counts only when Trivy exits 0 and returns a real report; anything else is a failure.
   # The scope caps one scan so a runaway one is OOM-killed alone: on 2026-12-04 a scan outlived its
   # timeout by an hour while the 2G container ran out of memory and thrashed for 13h. -k so a scan
   # that does not exit on TERM is killed.
   if json=$(systemd-run --user --scope --quiet -p MemoryMax=800M -p MemorySwapMax=0 \
-        env TMPDIR="$tmp" timeout -k 30 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
+        env TMPDIR="$tmp/scratch" timeout -k 30 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
         --format json --quiet "$img" 2>"$tmp/err" </dev/null) \
       && rows=$(jq -r --arg img "$name" 'if .SchemaVersion then [.Results[]?.Vulnerabilities[]? |
         "\($img) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix yet")"]

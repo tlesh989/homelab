@@ -5,7 +5,11 @@ set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
 cd {{ claude_code_repo_dest }}
 
-staging=$(mktemp -d -p /var/tmp)  # disk: the tarballs would otherwise sit in the RAM-backed /tmp
+# Disk, not the RAM-backed /tmp. A SIGKILLed run skips its trap, so sweep its leftovers: runs are
+# capped at 1h (timeout 3600), so a staging dir untouched for 6h belongs to no live run.
+find /var/tmp -mindepth 1 -maxdepth 1 -name 'homelab-config-backup.*' -mmin +360 -exec rm -rf {} + \
+  || echo "warning: could not sweep old staging dirs in /var/tmp" >&2  # never block the backup
+staging=$(mktemp -d -p /var/tmp homelab-config-backup.XXXXXX)
 trap 'rm -rf "$staging"' EXIT
 rc=0
 CONFIG_BACKUP_STAGING=$staging timeout 3600 doppler run -- ansible-playbook playbooks/config-backup.yml \
