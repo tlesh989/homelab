@@ -12,7 +12,7 @@ state_dir="$HOME/.local/state"
 mkdir -p "$state_dir"
 seen="$state_dir/homelab-vulnscan.seen"  # one "image CVE package" key per line
 touch "$seen"
-tmp=$(mktemp -d)
+tmp=$(mktemp -d -p /var/tmp)  # disk, not the /tmp tmpfs that counts against the container's RAM
 trap 'rm -rf "$tmp"' EXIT
 
 # Docker Hub login for Trivy only: a throwaway config scoped to Docker Hub, so the token never
@@ -54,7 +54,7 @@ while read -r img; do
   # timeout by an hour while the 2G container ran out of memory and thrashed for 13h. -k so a scan
   # that does not exit on TERM is killed.
   if json=$(systemd-run --user --scope --quiet -p MemoryMax=800M -p MemorySwapMax=0 \
-        timeout -k 30 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
+        env TMPDIR="$tmp" timeout -k 30 900 trivy image --image-src remote --scanners vuln --severity CRITICAL \
         --format json --quiet "$img" 2>"$tmp/err" </dev/null) \
       && rows=$(jq -r --arg img "$name" 'if .SchemaVersion then [.Results[]?.Vulnerabilities[]? |
         "\($img) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix yet")"]

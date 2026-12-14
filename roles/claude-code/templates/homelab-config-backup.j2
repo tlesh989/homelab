@@ -5,7 +5,7 @@ set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
 cd {{ claude_code_repo_dest }}
 
-staging=$(mktemp -d)
+staging=$(mktemp -d -p /var/tmp)  # disk: the tarballs would otherwise sit in the RAM-backed /tmp
 trap 'rm -rf "$staging"' EXIT
 rc=0
 CONFIG_BACKUP_STAGING=$staging timeout 3600 doppler run -- ansible-playbook playbooks/config-backup.yml \
