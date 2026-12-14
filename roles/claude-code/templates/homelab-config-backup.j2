@@ -9,7 +9,10 @@ cd {{ claude_code_repo_dest }}
 # capped at 1h (timeout 3600), so a staging dir untouched for 6h belongs to no live run.
 find /var/tmp -mindepth 1 -maxdepth 1 -name 'homelab-config-backup.*' -mmin +360 -exec rm -rf {} + \
   || echo "warning: could not sweep old staging dirs in /var/tmp" >&2  # never block the backup
-staging=$(mktemp -d -p /var/tmp homelab-config-backup.XXXXXX)
+staging=$(mktemp -d -p /var/tmp homelab-config-backup.XXXXXX) || {
+  homelab-notify "Config backup failed" "Could not create a staging dir in /var/tmp (disk full?)"
+  exit 1
+}
 trap 'rm -rf "$staging"' EXIT
 rc=0
 CONFIG_BACKUP_STAGING=$staging timeout 3600 doppler run -- ansible-playbook playbooks/config-backup.yml \
