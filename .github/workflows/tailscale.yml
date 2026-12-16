@@ -42,7 +42,7 @@ jobs:
           policy-file: tailscale/policy.hujson
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           audience: ${{ secrets.TS_OAUTH_AUDIENCE }}
-          tailnet: ${{ secrets.TS_TAILNET }}
+          tailnet: "-" # the tailnet the login belongs to
           action: test
 
       - name: Deploy ACL
@@ -53,5 +53,5 @@ jobs:
           policy-file: tailscale/policy.hujson
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           audience: ${{ secrets.TS_OAUTH_AUDIENCE }}
-          tailnet: ${{ secrets.TS_TAILNET }}
+          tailnet: "-" # the tailnet the login belongs to
           action: apply
