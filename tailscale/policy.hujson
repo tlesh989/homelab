@@ -20,14 +20,7 @@
 		"flint": "100.86.91.7", // runs Uptime Kuma
 	},
 
-	// Auto-approve each site's LAN route and exit node, only from that site's routers.
-	"autoApprovers": {
-		"routes": {
-			"192.168.233.0/24": ["tag:server"],
-			"192.168.101.0/24": ["tag:mcc"],
-		},
-		"exitNode": ["tag:server", "tag:mcc"],
-	},
+	// No autoApprovers: approve a new route or exit node by hand in the admin console.
 
 	"nodeAttrs": [
 		{
