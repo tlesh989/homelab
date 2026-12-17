@@ -48,7 +48,7 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 - **Current state** (IPs, VLANs, SSIDs, devices, host roles): `docs/guides/ip-address-map.md`, `hosts`,
   `terraform/*.tf`, `group_vars/`. If it's not there, check live (`doppler run -- unifly ...`,
   `pvesh get /cluster/resources --type vm`) and add it to the doc. VM/LXC node placement migrates — always check live.
-- **History and open work**: Linear (team `HOM`). Before starting a task, search Linear for prior issues and how they
+- **History and open work**: Linear (team `TLE`). Before starting a task, search Linear for prior issues and how they
   were solved. Close issues with a comment that says what changed and which PR. Pre-2026-11-17 history is in the
   retired beads archive (`~/beads-archive.jsonl` on the main dev machine).
 - **Conventions**: `.claude/rules/`. Agent memory holds only preferences and lessons not written elsewhere —
@@ -58,12 +58,12 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 
 ## Issue Tracking
 
-Linear, team `HOM`, through the Linear MCP server. Labels: `bug`, `feature`, `task`, `chore`, plus `agy-alert`
+Linear, team `TLE`, through the Linear MCP server. Labels: `bug`, `feature`, `task`, `chore`, plus `agy-alert`
 and `vulnscan`, which the claude-code LXC files automatically (`homelab-linear`). The free plan caps the workspace
 at 250 issues: delete old closed ones as it nears that.
 
 - Search before starting; move the issue to In Progress when you take it.
-- Reference the issue (`HOM-123`) in the PR body; Linear links the PR.
+- Reference the issue (`TLE-123`) in the PR body; Linear links the PR.
 
 ## Skills Available
 

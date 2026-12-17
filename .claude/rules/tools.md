@@ -5,5 +5,5 @@
 - **Secrets**: Use `doppler run -- <command>`. NO local vaults.
 - **Docs**: Proactively use Context7 for SDK/API references.
 - **Shell**: Use `gh` for GitHub, prefix tools with `rtk` where applicable. Run `task` for operations.
-- **Issues**: Linear (team `HOM`) for task tracking. See `AGENTS.md`.
+- **Issues**: Linear (team `TLE`) for task tracking. See `AGENTS.md`.
 - **Claude**: Project config in `.claude/settings.json`. Hooks handle safety/linting invisibly.
