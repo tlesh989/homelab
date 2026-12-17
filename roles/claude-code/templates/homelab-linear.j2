@@ -28,7 +28,7 @@ case ${1:-} in
                  issueLabels(filter: { name: { eq: $l } }) { nodes { id } } }' \
       "$(jq -n --arg k '{{ claude_code_linear_team }}' --arg l "$2" '{k: $k, l: $l}')")
     input=$(jq -n --argjson ids "$ids" --argjson p "$3" --arg t "$4" --arg d "$5" \
-      '{teamId: $ids.teams.nodes[0].id, labelIds: [$ids.issueLabels.nodes[0].id // empty], priority: $p, title: $t, description: $d}')
+      --arg l "$2" '{teamId: $ids.teams.nodes[0].id, labelIds: [$ids.issueLabels.nodes[0].id // error("no label \($l)")], priority: $p, title: $t, description: $d}')
     gql 'mutation($i: IssueCreateInput!) { issueCreate(input: $i) { issue { identifier } } }' "{\"i\": $input}" \
       | jq -er '.issueCreate.issue.identifier' ;;
   comment)

@@ -58,7 +58,7 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 
 ## Issue Tracking
 
-Linear, team `TLE`, through the Linear MCP server. Labels: `bug`, `feature`, `task`, `chore`, plus `agy-alert`
+Linear, team `TLE`, through the Linear MCP server. Labels: `Bug`, `Feature`, `task`, `chore`, plus `agy-alert`
 and `vulnscan`, which the claude-code LXC files automatically (`homelab-linear`). The free plan caps the workspace
 at 250 issues: delete old closed ones as it nears that.
 
