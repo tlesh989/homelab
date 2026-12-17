@@ -1,6 +1,6 @@
 # Agent Instructions
 
-Personal homelab IaC: Terraform (Proxmox LXC/VM provisioning) + Ansible (configuration). Secrets via Doppler. Issue tracking via **bd** (beads).
+Personal homelab IaC: Terraform (Proxmox LXC/VM provisioning) + Ansible (configuration). Secrets via Doppler. Issue tracking via **Linear**.
 
 ## Core Principles
 
@@ -48,23 +48,22 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 - **Current state** (IPs, VLANs, SSIDs, devices, host roles): `docs/guides/ip-address-map.md`, `hosts`,
   `terraform/*.tf`, `group_vars/`. If it's not there, check live (`doppler run -- unifly ...`,
   `pvesh get /cluster/resources --type vm`) and add it to the doc. VM/LXC node placement migrates — always check live.
-- **History and open work**: beads. Before starting a task, `bd search <topic>` for prior issues and how they were solved.
-  Close issues with a reason that says what changed and which PR.
+- **History and open work**: Linear (team `HOM`). Before starting a task, search Linear for prior issues and how they
+  were solved. Close issues with a comment that says what changed and which PR. Pre-2026-11-17 history is in the
+  retired beads archive (`~/beads-archive.jsonl` on the main dev machine).
 - **Conventions**: `.claude/rules/`. Agent memory holds only preferences and lessons not written elsewhere —
   when a memory and the repo disagree, the repo wins; fix or delete the memory.
-- **Memory stores**: project facts → `bd remember` (overrides bd prime's blanket "no MEMORY.md");
+- **Memory stores**: project facts → the repo (`GOTCHAS.md` or the doc they belong to);
   Claude auto-memory (`MEMORY.md`) → personal preferences and machine-specific notes only.
 
 ## Issue Tracking
 
-```bash
-bd search <topic>              # Prior work on a topic — check before starting
-bd onboard                     # Initial setup
-bd ready --json                # Find work
-bd update <id> --claim         # Claim atomically
-bd close <id> --reason "Done"  # Complete
-bd dolt push && git push       # MUST push before ending session
-```
+Linear, team `HOM`, through the Linear MCP server. Labels: `bug`, `feature`, `task`, `chore`, plus `agy-alert`
+and `vulnscan`, which the claude-code LXC files automatically (`homelab-linear`). The free plan caps the workspace
+at 250 issues: delete old closed ones as it nears that.
+
+- Search before starting; move the issue to In Progress when you take it.
+- Reference the issue (`HOM-123`) in the PR body; Linear links the PR.
 
 ## Skills Available
 
@@ -90,7 +89,7 @@ apt-get -y             # Auto-confirm
 2. **Review**: CodeRabbit reviews the PR automatically on GitHub — no local run. Address its comments with `/fix-pr`.
 3. **Commit**: Use `feat:`, `fix:`, or `chore:` prefixes.
 4. **Land the plane**:
-   1. File remaining work: `bd create "title" --json`
-   2. Close completed work: `bd close <id> --reason "Done" --json`
-   3. Push: `git pull --rebase && bd dolt push && git push`
+   1. File remaining work as Linear issues.
+   2. Close completed work: mark the Linear issue Done with a comment naming the PR.
+   3. Push: `git pull --rebase && git push`
    4. Verify push succeeded — resolve conflicts if any. Work is NOT complete until `git push` succeeds.

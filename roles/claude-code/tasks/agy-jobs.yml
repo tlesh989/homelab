@@ -18,6 +18,7 @@
   loop:
     - agy-print
     - homelab-notify
+    - homelab-linear
     - homelab-collect
     - homelab-alert
     - homelab-alert-listener

@@ -4,3 +4,4 @@ claude_code_repo_dest: /home/{{ claude_code_user }}/homelab
 claude_code_antigravity_name: claude-code
 claude_code_alert_port: 8765 # Uptime Kuma webhook -> homelab-alert-listener
 claude_code_skills_dest: /home/{{ claude_code_user }}/skills
+claude_code_linear_team: HOM # Linear team key that homelab-alert and homelab-vulnscan file issues in
