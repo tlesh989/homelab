@@ -369,7 +369,7 @@
     - role: autokuma
     - role: kuma_heartbeat
 
-- name: Configure claude-code LXC
+- name: Configure dalamar LXC (claude-code role)
   hosts: claude_code
   gather_facts: true
   roles:

@@ -3,7 +3,7 @@
 # state Ansible can't recreate is kept: one tar.gz per host per night in proxmox-nfs/configs/<host>/
 # on wayreth, kept 7 daily + 4 weekly (Sundays). TrueNAS cloud sync mirrors it to Google Drive.
 # Home Assistant (HAOS VM) stays on the vzdump job instead.
-# Run by homelab-config-backup on claude-code. Restore: tar -xzf <date>.tar.gz -C <root>.
+# Run by homelab-config-backup on dalamar. Restore: tar -xzf <date>.tar.gz -C <root>.
 # ponytail: live copy, so a SQLite DB caught mid-write can restore torn; arr and plex also keep
 # their own consistent DB backups inside the archived paths.
 

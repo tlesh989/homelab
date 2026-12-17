@@ -36,7 +36,7 @@ task ping                 # Verify host connectivity
 doppler run -- <cmd>      # Run any command with secrets
 ```
 
-Tool versions are pinned in `mise.toml` and shared across dev machines and the claude-code LXC — run `mise install`
+Tool versions are pinned in `mise.toml` and shared across dev machines and the dalamar LXC — run `mise install`
 after cloning. `task` remains the task runner (Taskfile.yml); mise only manages tool versions.
 Ansible itself is installed via mise's `pipx:` backend (needs `uv`, also mise-managed) —
 there is no separate apt/pip install step for ansible.
@@ -59,7 +59,7 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 ## Issue Tracking
 
 Linear, team `TLE`, through the Linear MCP server. Labels: `Bug`, `Feature`, `task`, `chore`, plus `agy-alert`
-and `vulnscan`, which the claude-code LXC files automatically (`homelab-linear`). The free plan caps the workspace
+and `vulnscan`, which the dalamar LXC files automatically (`homelab-linear`). The free plan caps the workspace
 at 250 issues: as it nears that, archive old closed issues, and delete the oldest only if archived ones still count.
 
 - Search before starting; move the issue to In Progress when you take it.

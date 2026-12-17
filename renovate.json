@@ -146,7 +146,7 @@
       "groupName": "mise minor/patch"
     },
     {
-      "description": "unifly >=0.12.0 linux binaries need GLIBC_2.43; Ubuntu 24.04 (claude-code LXC, CI runners) has 2.39. Lift once upstream ships an older-glibc or musl build",
+      "description": "unifly >=0.12.0 linux binaries need GLIBC_2.43; Ubuntu 24.04 (dalamar LXC, CI runners) has 2.39. Lift once upstream ships an older-glibc or musl build",
       "matchPackageNames": [
         "/unifly/"
       ],

@@ -142,13 +142,13 @@ network_inventory:
       managed_by: ansible
       dns: [tailscale.tlesh.xyz]
       notes: "Subnet router (on tika)"
-    - name: claude-code
+    - name: dalamar
       ip: 192.168.233.22
       mac:
       assignment: static
       managed_by: terraform
       dns: []
-      notes: "Claude Code LXC (on tika, vm_id 125); reclaimed from decommissioned glance LXC"
+      notes: "Agent LXC, claude-code role (on tika, vm_id 125); reclaimed from decommissioned glance LXC"
     - name: arr
       ip: 192.168.233.24
       mac:
