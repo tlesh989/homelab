@@ -188,9 +188,6 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **Claude Code hook doesn't block** → PreToolUse must `exit 2` (not 1); input arrives as JSON on
   stdin (no `$CLAUDE_TOOL_INPUT_*`); matchers match tool names, not paths. Never allow `Bash(bash:*)`,
   because `bash -c` bypasses every deny rule.
-- **`bd` refuses pending schema migrations after an upgrade** → migrate on **one** clone only
-  (`bd export --all -o <backup> && bd migrate --force && bd dolt push`); other clones `bd dolt pull`.
-  Migrating on two clones forks the schema.
 - **`unifly: GLIBC_2.43 not found`** → unifly 0.12.0+ release binaries need glibc 2.43; Ubuntu 24.04
   has 2.39 → pinned to 0.11.0, capped in `renovate.json`. Lift once upstream ships a compatible
   build. (homelab-lhs)
@@ -205,6 +202,14 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   startup noise (print mode signs in silently a moment later, even in good runs). The real failure is
   silence after `Print mode: starting` until the job's `timeout` kills it: agy hangs intermittently
   and recovers on the next run. `homelab-drift` falls back to the raw image drift. (homelab-x70m)
+- **`agy -p` prints `jetski: no output produced ...` and exits 0** → a tool it wanted was denied. Workspace
+  reads are auto-allowed; shell commands and reads outside the workspace need `permissions.allow` rules
+  (`--settings '{"permissions":{"allow":["command(ls*)"]}}'`; bare `command` is invalid). Wrap calls in
+  `agy-print`. Put all input in the prompt and say not to run commands; never grant `read_file(*)` to jobs
+  that read untrusted PR text.
+- **TrueNAS `wayreth` drive fails** → the RAIDZ1 mixes 2× WD40EFAX (WD Red, SMR) with 2× ST4000VN008
+  (IronWolf, CMR). Replace with a CMR drive (IronWolf or WD Red Plus), never SMR: SMR resilvers take
+  days under ZFS and stress the remaining disks. (homelab-6pn)
 - **SSH `Permission denied (publickey)` to a host that has your key** → the 1Password agent offers every
   key in the vault and sshd stops after `MaxAuthTries` (6) before reaching the right one → limit keys in
   `~/.config/1Password/ssh/agent.toml`, or `IdentityFile <pubkey>` + `IdentitiesOnly yes` per host.

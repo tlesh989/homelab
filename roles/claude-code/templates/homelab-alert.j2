@@ -4,7 +4,7 @@
 # health over Ansible and asks the Antigravity CLI (plan mode, read-only) for the likely cause.
 # agy only picks a fix; this script validates it and runs it when it is a safe restart
 # (a stopped/unhealthy container or a failed systemd unit). Anything else, or a restart that
-# didn't help, becomes a beads issue with agy's proposed fix. Pushover gets the outcome.
+# didn't help, becomes a Linear issue with agy's proposed fix. Pushover gets the outcome.
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"
 cd {{ claude_code_repo_dest }}
@@ -127,21 +127,18 @@ fi
 
 if (( fixed != 0 )); then
   title="Alert: $1"
-  # --title is a substring match, so compare exact titles; a failed lookup still files the issue.
-  open=$(bd list --status open,in_progress --label agy-alert --title "$title" --limit 0 --json 2>/dev/null \
-    | jq --arg t "$title" '[.[] | select(.title == $t)] | length' 2>/dev/null) || open=""
-  [[ -n $open ]] || result="${result:+$result }Beads issue lookup failed."
-  if [[ $open != [1-9]* ]]; then
-    id=$(bd create --title "$title" --type bug --priority 2 --labels agy-alert --silent \
-      --description "Kuma: $2
+  # A failed lookup still files the issue.
+  open=$(homelab-linear find agy-alert "$title" 2>/dev/null) || { open=""; result="${result:+$result }Linear issue lookup failed."; }
+  if [[ -z $open ]]; then
+    id=$(homelab-linear create agy-alert 3 "$title" "Kuma: $2
 
 $summary
 
 Proposed fix (agy):
 $proposal
 ${result:+
-$result}") && bd dolt push >/dev/null 2>&1 || true
-    result="${result:+$result }Filed ${id:-a beads issue (failed)}."
+$result}" 2>/dev/null) || id=""
+    result="${result:+$result }Filed ${id:-a Linear issue (failed)}."
   fi
 fi
 

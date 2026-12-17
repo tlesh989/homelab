@@ -59,4 +59,4 @@ HOMELAB HEALTH — <date>
 🟢 OK        — one line per section
 ```
 
-Keep it ranked and terse. Finish by offering to file `bd create` issues for the 🔴/🟡 items — do not create them unprompted. Offer to add confirmed-good unknown clients to `KNOWN_DEVICES` in Doppler.
+Keep it ranked and terse. Finish by offering to file Linear issues for the 🔴/🟡 items — do not create them unprompted. Offer to add confirmed-good unknown clients to `KNOWN_DEVICES` in Doppler.

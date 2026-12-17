@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/claude-code). Files issues in Linear for homelab-alert and homelab-vulnscan.
+# Usage: homelab-linear find <label> <title>    prints the open issue with exactly that title and label, or nothing
+#        homelab-linear create <label> <priority> <title> <description>    prints the new issue (priority 1 urgent .. 4 low)
+#        homelab-linear comment <issue> <body>
+# Any API failure exits non-zero, so callers can tell "none found" from "lookup failed".
+set -euo pipefail
+export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+cd {{ claude_code_repo_dest }}
+
+# gql <query> <variables json>: prints the response's data. The key goes in through a file, not argv.
+gql() {
+  local key
+  key=$(timeout 30 doppler secrets get LINEAR_API_KEY --plain)
+  jq -n --arg q "$1" --argjson v "$2" '{query: $q, variables: $v}' \
+    | timeout 60 curl -fsS https://api.linear.app/graphql -H 'Content-Type: application/json' \
+        -H @<(printf 'Authorization: %s\n' "$key") --data-binary @- \
+    | jq -e 'if .errors then error(.errors[0].message) else .data end'
+}
+
+case ${1:-} in
+  find)
+    gql 'query($t: String!, $l: String!) { issues(first: 1, filter: { title: { eq: $t }, labels: { name: { eq: $l } },
+           state: { type: { nin: ["completed", "canceled"] } } }) { nodes { identifier } } }' \
+      "$(jq -n --arg l "$2" --arg t "$3" '{l: $l, t: $t}')" | jq -r '.issues.nodes[0].identifier // empty' ;;
+  create)
+    # The label plus Bug (both scripts file bugs), from the team's or the workspace's labels.
+    ids=$(gql 'query($k: String!, $l: [String!]) { teams(filter: { key: { eq: $k } }) { nodes { id } }
+                 issueLabels(filter: { name: { in: $l }, or: [ { team: { key: { eq: $k } } }, { team: { null: true } } ] }) {
+                   nodes { id name } } }' \
+      "$(jq -n --arg k '{{ claude_code_linear_team }}' --arg l "$2" '{k: $k, l: [$l, "Bug"]}')")
+    input=$(jq -n --argjson ids "$ids" --argjson p "$3" --arg t "$4" --arg d "$5" --arg l "$2" '
+      ([$ids.issueLabels.nodes[] | select(.name == $l) | .id][0] // error("no label \($l)")) as $own
+      | {teamId: $ids.teams.nodes[0].id, labelIds: ([$own] + [$ids.issueLabels.nodes[] | select(.name == "Bug") | .id][:1]),
+         priority: $p, title: $t, description: $d}')
+    gql 'mutation($i: IssueCreateInput!) { issueCreate(input: $i) { issue { identifier } } }' "{\"i\": $input}" \
+      | jq -er '.issueCreate.issue.identifier' ;;
+  comment)
+    gql 'mutation($i: String!, $b: String!) { commentCreate(input: { issueId: $i, body: $b }) { success } }' \
+      "$(jq -n --arg i "$2" --arg b "$3" '{i: $i, b: $b}')" | jq -e '.commentCreate.success' >/dev/null ;;
+  *) echo "usage: homelab-linear find|create|comment ..." >&2; exit 2 ;;
+esac

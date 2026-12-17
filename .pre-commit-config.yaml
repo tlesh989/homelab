@@ -155,30 +155,6 @@ repos:
         language: script
         files: \.(yml|yaml)$
         stages: [pre-commit]
-      - id: beads-sync
-        name: beads-sync
-        entry: bash -c "command -v bd >/dev/null 2>&1 || exit 0; bd hooks run pre-commit"
-        language: system
-        stages: [pre-commit]
-        always_run: true
-      - id: beads-push
-        name: beads-push
-        entry: bash -c "command -v bd >/dev/null 2>&1 || exit 0; bd hooks run pre-push"
-        language: system
-        stages: [pre-push]
-        always_run: true
-      - id: beads-post-checkout
-        name: beads-post-checkout
-        entry: bash -c "command -v bd >/dev/null 2>&1 || exit 0; bd hooks run post-checkout"
-        language: system
-        stages: [post-checkout]
-        always_run: true
-      - id: beads-post-merge
-        name: beads-post-merge
-        entry: bash -c "command -v bd >/dev/null 2>&1 || exit 0; bd hooks run post-merge"
-        language: system
-        stages: [post-merge]
-        always_run: true
 
 ci:
   autoupdate_commit_msg: "chore(pre-commit): autoupdate"
