@@ -24,15 +24,19 @@ case ${1:-} in
            state: { type: { nin: ["completed", "canceled"] } } }) { nodes { identifier } } }' \
       "$(jq -n --arg l "$2" --arg t "$3" '{l: $l, t: $t}')" | jq -r '.issues.nodes[0].identifier // empty' ;;
   create)
-    ids=$(gql 'query($k: String!, $l: String!) { teams(filter: { key: { eq: $k } }) { nodes { id } }
-                 issueLabels(filter: { name: { eq: $l } }) { nodes { id } } }' \
-      "$(jq -n --arg k '{{ claude_code_linear_team }}' --arg l "$2" '{k: $k, l: $l}')")
-    input=$(jq -n --argjson ids "$ids" --argjson p "$3" --arg t "$4" --arg d "$5" \
-      --arg l "$2" '{teamId: $ids.teams.nodes[0].id, labelIds: [$ids.issueLabels.nodes[0].id // error("no label \($l)")], priority: $p, title: $t, description: $d}')
+    # The label plus Bug (both scripts file bugs), from the team's or the workspace's labels.
+    ids=$(gql 'query($k: String!, $l: [String!]) { teams(filter: { key: { eq: $k } }) { nodes { id } }
+                 issueLabels(filter: { name: { in: $l }, or: [ { team: { key: { eq: $k } } }, { team: { null: true } } ] }) {
+                   nodes { id name } } }' \
+      "$(jq -n --arg k '{{ claude_code_linear_team }}' --arg l "$2" '{k: $k, l: [$l, "Bug"]}')")
+    input=$(jq -n --argjson ids "$ids" --argjson p "$3" --arg t "$4" --arg d "$5" --arg l "$2" '
+      ([$ids.issueLabels.nodes[] | select(.name == $l) | .id][0] // error("no label \($l)")) as $own
+      | {teamId: $ids.teams.nodes[0].id, labelIds: ([$own] + [$ids.issueLabels.nodes[] | select(.name == "Bug") | .id][:1]),
+         priority: $p, title: $t, description: $d}')
     gql 'mutation($i: IssueCreateInput!) { issueCreate(input: $i) { issue { identifier } } }' "{\"i\": $input}" \
       | jq -er '.issueCreate.issue.identifier' ;;
   comment)
     gql 'mutation($i: String!, $b: String!) { commentCreate(input: { issueId: $i, body: $b }) { success } }' \
-      "$(jq -n --arg i "$2" --arg b "$3" '{i: $i, b: $b}')" >/dev/null ;;
+      "$(jq -n --arg i "$2" --arg b "$3" '{i: $i, b: $b}')" | jq -e '.commentCreate.success' >/dev/null ;;
   *) echo "usage: homelab-linear find|create|comment ..." >&2; exit 2 ;;
 esac

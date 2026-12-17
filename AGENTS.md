@@ -60,7 +60,7 @@ Each fact lives in one place. Check it before stating a fact — never answer fr
 
 Linear, team `TLE`, through the Linear MCP server. Labels: `Bug`, `Feature`, `task`, `chore`, plus `agy-alert`
 and `vulnscan`, which the claude-code LXC files automatically (`homelab-linear`). The free plan caps the workspace
-at 250 issues: delete old closed ones as it nears that.
+at 250 issues: as it nears that, archive old closed issues, and delete the oldest only if archived ones still count.
 
 - Search before starting; move the issue to In Progress when you take it.
 - Reference the issue (`TLE-123`) in the PR body; Linear links the PR.
