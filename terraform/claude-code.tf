@@ -15,7 +15,7 @@ resource "proxmox_virtual_environment_container" "claude_code" {
   }
 
   initialization {
-    hostname = "claude-code"
+    hostname = "dalamar"
 
     dns {
       domain  = "tlesh.xyz"
