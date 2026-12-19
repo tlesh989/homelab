@@ -65,7 +65,7 @@ jobs:
 
       # Same versions as dev machines; mise.toml is the only pin.
       - name: Install Terraform and Task from mise.toml
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
           install_args: terraform task
 
@@ -94,7 +94,7 @@ jobs:
 
       # Same versions as dev machines; mise.toml is the only pin. mise-action caches the installs.
       - name: Install Ansible, ansible-lint, yamllint, Python and Task from mise.toml
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
           install_args: python uv task pipx:ansible-core pipx:ansible-lint pipx:yamllint
 
