@@ -19,7 +19,7 @@ doppler = "3.77.1"
 node = "26.15.0"
 # 0.12.0+ needs GLIBC_2.43 (Ubuntu 24.04 has 2.39); capped in renovate.json
 "github:hyperb1iss/unifly" = "0.11.0"
-"npm:coderabbit" = { version = "0.9.9", allow_low_downloads = true, allow_builds = ["coderabbit"] }
+"npm:coderabbit" = { version = "1.0.0", allow_low_downloads = true, allow_builds = ["coderabbit"] }
 "aqua:aquasecurity/trivy" = "0.77.0"
 
 [env]
