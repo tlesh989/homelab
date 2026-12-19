@@ -2,7 +2,8 @@
 # renovate: datasource=docker depName=ghcr.io/bookorbit/bookorbit
 bookorbit_app_version: "3.12.0"
 # Floating major tag (pgvector track) — not an exact version, no renovate pin.
-bookorbit_postgres_version: "pg18"
+# Keep the Debian suffix: a new base changes glibc and needs a reindex (see GOTCHAS).
+bookorbit_postgres_version: "pg18-trixie"
 
 bookorbit_port: 8091
 bookorbit_host: "bookorbit.tlesh.xyz"

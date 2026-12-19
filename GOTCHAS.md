@@ -213,3 +213,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **SSH `Permission denied (publickey)` to a host that has your key** → the 1Password agent offers every
   key in the vault and sshd stops after `MaxAuthTries` (6) before reaching the right one → limit keys in
   `~/.config/1Password/ssh/agent.toml`, or `IdentityFile <pubkey>` + `IdentitiesOnly yes` per host.
+- **Postgres logs `database has a collation version mismatch` on every connection** → a floating image
+  tag moved to a new Debian release with a newer glibc, so text indexes may sort differently → in each
+  database run `REINDEX DATABASE <db>`, then `ALTER DATABASE <db> REFRESH COLLATION VERSION`; pin the
+  Debian suffix in the tag (`pg18-trixie`). (TLE-182)
