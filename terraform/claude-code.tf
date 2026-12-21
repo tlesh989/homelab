@@ -11,7 +11,7 @@ resource "proxmox_virtual_environment_container" "claude_code" {
 
   disk {
     datastore_id = "truenas-lvm"
-    size         = 20
+    size         = 32 # disk is in ignore_changes: grow it with `pct resize 125 rootfs <size>`
   }
 
   initialization {
