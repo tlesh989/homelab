@@ -7,9 +7,9 @@ cd {{ claude_code_repo_dest }}
 
 # This host can't SSH to itself, so it's excluded from the ad-hoc runs.
 {% raw %}
-echo "## Hosts: uptime/load, filesystems >=80%, failed systemd units"
+echo "## Hosts: uptime/load, filesystems >=80%, failed systemd units, kernels waiting for a reboot"
 timeout 300 doppler run -- ansible 'all:!truenas:!unifi:!claude_code' -m shell \
-  -a 'uptime; df -h -x tmpfs -x devtmpfs -x overlay | awk "NR==1 || \$5+0 >= 80"; systemctl --failed --no-legend' 2>&1 || echo "!! COLLECTION INCOMPLETE: ansible exited $? (unreachable host or timeout)"
+  -a 'uptime; df -h -x tmpfs -x devtmpfs -x overlay | awk "NR==1 || \$5+0 >= 80"; grep -qsE "^(linux-image|proxmox-kernel)" /var/run/reboot-required.pkgs && echo "NEW KERNEL WAITING FOR REBOOT (running $(uname -r))"; systemctl --failed --no-legend' 2>&1 || echo "!! COLLECTION INCOMPLETE: ansible exited $? (unreachable host or timeout)"
 echo "## Docker containers not running/healthy"
 timeout 300 doppler run -- ansible docker_hosts -b -m shell \
   -a "docker ps -a --format '{{ '{{' }}.Names{{ '}}' }} {{ '{{' }}.Status{{ '}}' }}' | grep -v ' Up .*(healthy)\$' | grep -v -E ' Up [^()]*\$' || true" 2>&1 || echo "!! COLLECTION INCOMPLETE: ansible exited $? (unreachable host or timeout)"

@@ -395,6 +395,35 @@
 - name: setup barlo remote site server
   hosts: barlo
   become: true
+  pre_tasks:
+    # sshd uses the first value it reads, and cloud-init's 50-cloud-init.conf says "yes" before
+    # sshd_config's "no" (geerlingguy.security) is reached (TLE-185). 00- sorts ahead of it.
+    - name: Refuse SSH password logins ahead of cloud-init's drop-in
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-no-passwords.conf
+        content: "PasswordAuthentication no\n"
+        owner: root
+        group: root
+        mode: "0644"
+        validate: sshd -t -f %s
+      notify: Reload sshd
+
+    - name: Read the effective sshd config
+      ansible.builtin.command: sshd -T
+      register: barlo_sshd
+      changed_when: false
+      check_mode: false
+
+    - name: Verify SSH password logins are refused
+      ansible.builtin.assert:
+        that: "'passwordauthentication no' in barlo_sshd.stdout_lines"
+        fail_msg: sshd still accepts passwords; check /etc/ssh/sshd_config.d/.
+      when: not ansible_check_mode
+  handlers:
+    - name: Reload sshd
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: reloaded
   roles:
     - role: users
     - role: geerlingguy.ntp

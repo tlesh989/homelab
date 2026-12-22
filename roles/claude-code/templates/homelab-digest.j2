@@ -12,7 +12,8 @@ report=$(homelab-collect)
 prompt="You are the nightly health check for a Proxmox homelab. Below is raw output from Ansible.
 Write a plain-text summary under 900 characters for a phone notification: first line is
 'OK' or the count of issues, then one short line per issue (host: problem: likely fix).
-Flag unreachable hosts, disks >=80%, failed units, and unhealthy/exited containers.
+Flag unreachable hosts, disks >=80%, failed units, unhealthy/exited containers,
+and kernels waiting for a reboot.
 Do not run commands or edit files.
 
 $report"
