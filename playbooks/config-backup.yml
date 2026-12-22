@@ -6,12 +6,15 @@
 # Run by homelab-config-backup on dalamar. Restore: tar -xzf <date>.tar.gz -C <root>.
 # ponytail: live copy, so a SQLite DB caught mid-write can restore torn; arr and plex also keep
 # their own consistent DB backups inside the archived paths.
+# BookOrbit's Postgres is dumped instead (a live copy of its files may not start). Restore into the running
+# container: docker exec -i bookorbit-db pg_restore -U bookorbit -d bookorbit --clean --if-exists < bookorbit.dump
 
 - name: Archive app state on each host
   hosts: arr:plex:pi-hole:kaz:uptime-kuma:minecraft:minecraft2
   become: true
   gather_facts: false
   vars:
+    _dir: /var/tmp/config-backup
     config_backup_sets:
       arr:
         root: /opt/arr/config
@@ -26,7 +29,8 @@
         exclude: ["./pihole-FTL.db*", "./gravity_old.db", "./macvendor.db", "./listsCache"]
       kaz:
         root: /opt
-        paths: ["bookorbit", "beszel", "wallos", "rustdesk"]
+        # The trailing -C picks up the Postgres dump written to the staging dir below.
+        paths: ["bookorbit/app", "beszel", "freshrss/data", "wallos", "rustdesk", "-C", "{{ _dir }}", "bookorbit.dump"]
       uptime-kuma:
         root: /data/uptime-kuma
         paths: ["."]
@@ -46,8 +50,6 @@
     # Staged in a private dir (no other local user can read the secrets in it, and no stale
     # file in sticky /var/tmp can block root next night); always removed.
     - name: Archive and fetch app state
-      vars:
-        _dir: /var/tmp/config-backup
       block:
         - name: Create the private staging dir
           ansible.builtin.file:
@@ -55,6 +57,18 @@
             state: directory
             owner: root
             mode: "0700"
+
+        # A failed dump must not cost the other apps their backup, so it is reported after the fetch.
+        # Inner timeout: stops a hung pg_dump. Outer: a hung docker exec, which would stall every host.
+        - name: Dump the BookOrbit database
+          ansible.builtin.shell:
+            cmd: >-
+              timeout 660 docker exec bookorbit-db sh -c 'timeout 600 pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"'
+              > {{ _dir }}/bookorbit.dump
+          register: _dump
+          changed_when: true
+          failed_when: false
+          when: "'kaz' in group_names"
 
         - name: Archive app state
           ansible.builtin.command:
@@ -80,6 +94,14 @@
             src: "{{ _dir }}/config-backup.tar.gz"
             dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}.tar.gz"
             flat: true
+
+        - name: Fail if the BookOrbit dump failed
+          ansible.builtin.assert:
+            that: _dump.rc == 0
+            fail_msg: "BookOrbit dump failed, tonight's bookorbit.dump is unusable: {{ _dump.stderr | default('') }}"
+          when:
+            - "'kaz' in group_names"
+            - not ansible_check_mode
       always:
         - name: Remove the staging dir
           ansible.builtin.file:
