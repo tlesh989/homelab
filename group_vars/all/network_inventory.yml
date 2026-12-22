@@ -156,13 +156,6 @@ network_inventory:
       managed_by: ansible
       dns: [arr.tlesh.xyz]
       notes: "*arr stack; VERIFY actual IP/assignment"
-    - name: drizzt
-      ip: 192.168.233.241
-      mac: "6c:6e:07:1e:39:74"
-      assignment: reservation
-      managed_by: manual
-      dns: []
-      notes: "Laptop — personal device pool (.240-.250)"
     - name: magius
       ip: 192.168.233.242
       mac: "d0:37:45:cf:ce:4c"
