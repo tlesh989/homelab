@@ -69,7 +69,6 @@
         regexp: "^(?!.*(?<!\\S)cgroup_enable=memory(?!\\S))(.*\\S)\\s*$"
         line: "\\1 cgroup_enable=memory"
         backrefs: true
-        backup: true
       notify: Reboot flint
 
     # Keep the journal in RAM to spare the SD card (stands in for log2ram, which needs a third-party repo).
