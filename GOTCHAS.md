@@ -127,6 +127,9 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   content filter is disabled** → the host (or its Docker `daemon.json`) uses `1.1.1.1` directly; only a
   filter's port-53 hijack was routing it into NextDNS, and from `127.0.0.1`, so always the default profile
   → point Terraform `dns.servers` and Docker DNS at the gateway first (`1.1.1.1` as fallback).
+- **A device's NextDNS MAC mapping does nothing while the device is on Guest** → the NextDNS CLI uses the
+  first matching rule, and the Guest subnet rule sat above the MAC rules → in `NEXTDNS_PROFILE_MAP`
+  (Doppler), put MAC rules above subnet rules, then run `task nextdns`.
 - **Recabling a Proxmox node to another sw-24 port brings back VLAN flooding into guests** → port
   settings stay with the port, not the device; a controller-default port trunks every VLAN → copy the
   node's custom setting (native Default, tagged Guest only) to the new port and reset the old one.
