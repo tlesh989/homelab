@@ -66,7 +66,7 @@
     - name: Enable container memory accounting
       ansible.builtin.lineinfile:
         path: /boot/firmware/cmdline.txt
-        regexp: "^(?!.*\\bcgroup_enable=memory\\b)(.*\\S)\\s*$"
+        regexp: "^(?!.*(?<!\\S)cgroup_enable=memory(?!\\S))(.*\\S)\\s*$"
         line: "\\1 cgroup_enable=memory"
         backrefs: true
         backup: true
