@@ -12,6 +12,8 @@ minecraft_tls_port: 19132
 minecraft_egress_filter: true
 minecraft_egress_allow:
   - { dest: "192.168.233.10", proto: tcp, port: 8090 }
+# By IP: minecraft2 uses public DNS, which does not know kaz's name.
+beszel_hub_hostname: "192.168.233.10"
 
 # Dead-man's switch and break-in alarm: pings healthchecks.io every minute, but only while the
 # outbound filter has rejected nothing. Silence means minecraft2 is down or tried to reach a

@@ -61,6 +61,17 @@
         line: dtoverlay=disable-wifi
       notify: Reboot flint
 
+    # The Pi firmware boots with cgroup_disable=memory, so Docker and Beszel see no container memory.
+    # The kernel reads one line only, so append to it.
+    - name: Enable container memory accounting
+      ansible.builtin.lineinfile:
+        path: /boot/firmware/cmdline.txt
+        regexp: "^(?!.*\\bcgroup_enable=memory\\b)(.*\\S)\\s*$"
+        line: "\\1 cgroup_enable=memory"
+        backrefs: true
+        backup: true
+      notify: Reboot flint
+
     # Keep the journal in RAM to spare the SD card (stands in for log2ram, which needs a third-party repo).
     - name: Keep the systemd journal in RAM
       ansible.builtin.copy:
