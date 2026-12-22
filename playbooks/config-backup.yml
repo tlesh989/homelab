@@ -58,7 +58,8 @@
             owner: root
             mode: "0700"
 
-        # A failed dump must not cost the other apps their backup, so it is reported after the fetch.
+        # A failed dump must not cost the other apps their backup, so it is reported after the fetch. That
+        # archive goes to configs/kaz-dump-failed/, so kaz/ is neither overwritten nor pruned (TLE-196).
         # Inner timeout: stops a hung pg_dump. Outer: a hung docker exec, which would stall every host.
         - name: Dump the BookOrbit database
           ansible.builtin.shell:
@@ -92,13 +93,13 @@
           become: false
           ansible.builtin.fetch:
             src: "{{ _dir }}/config-backup.tar.gz"
-            dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}.tar.gz"
+            dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}{{ '-dump-failed' if _dump.rc | default(0) != 0 else '' }}.tar.gz"
             flat: true
 
         - name: Fail if the BookOrbit dump failed
           ansible.builtin.assert:
             that: _dump.rc == 0
-            fail_msg: "BookOrbit dump failed, tonight's bookorbit.dump is unusable: {{ _dump.stderr | default('') }}"
+            fail_msg: "BookOrbit dump failed, so this archive went to kaz-dump-failed/: {{ _dump.stderr | default('') }}"
           when:
             - "'kaz' in group_names"
             - not ansible_check_mode
