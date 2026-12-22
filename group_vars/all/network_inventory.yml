@@ -262,10 +262,3 @@ network_inventory:
       managed_by: unifi
       dns: []
       notes: "UniFi AC Mesh AP"
-    - name: coltons-tablet
-      ip: 192.168.233.240
-      mac: "da:4d:62:21:d6:88"
-      assignment: reservation
-      managed_by: manual
-      dns: []
-      notes: "Tablet — personal device pool (.240-.250)"
