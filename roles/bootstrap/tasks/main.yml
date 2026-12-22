@@ -1,8 +1,9 @@
 ---
+# 10s, not 3: barlo's connection covers the jump through flint plus Tailscale, and a timeout drops it from the run.
 - name: Check if host is already bootstrapped
   ansible.builtin.command:
     cmd: >
-      ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no
+      ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no
       -i ~/.ssh/ansible_ed25519 {{ hostvars[inventory_hostname]['ansible_ssh_common_args'] | default('') }}
       {{ hostvars[inventory_hostname]['ansible_user'] | default('ansible', true) }}@{{ ansible_host | default(inventory_hostname) }} true
   delegate_to: localhost
