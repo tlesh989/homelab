@@ -32,5 +32,6 @@
       kuma.freshrss.http.name: "FreshRSS"
       kuma.freshrss.http.url: "http://{{ ansible_host }}:{{ freshrss_port }}"
       kuma.freshrss.http.parent_name: "apps"
+      kuma.freshrss.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   when: not ansible_check_mode

@@ -14,6 +14,7 @@ arr_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 # Uptime Kuma group for arr monitors (referenced via parent_name: "arr")
 autokuma_labels:
   kuma.arr.group.name: "Arr Stack"
+  kuma.arr.group.notification_id_list: '{"1": true, "2": true}'
 
 # Pin container DNS upstreams. Docker's embedded resolver otherwise copies the
 # host's /etc/resolv.conf at container start, and Tailscale on this LXC

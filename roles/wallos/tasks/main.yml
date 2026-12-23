@@ -36,6 +36,7 @@
       kuma.wallos.http.name: "Wallos"
       kuma.wallos.http.url: "http://{{ ansible_host }}:{{ wallos_port }}"
       kuma.wallos.http.parent_name: "apps"
+      kuma.wallos.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   when:
     - not ansible_check_mode

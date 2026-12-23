@@ -45,6 +45,7 @@ services:
       kuma.qbittorrent.http.name: "qBittorrent"
       kuma.qbittorrent.http.url: "http://{{ ansible_host }}:{{ arr_qbittorrent_port }}"
       kuma.qbittorrent.http.parent_name: "arr"
+      kuma.qbittorrent.http.notification_id_list: '{"1": true, "2": true}'
     depends_on:
       - gluetun
     restart: unless-stopped
@@ -68,6 +69,7 @@ services:
       kuma.sonarr.http.name: "Sonarr"
       kuma.sonarr.http.url: "http://{{ ansible_host }}:{{ arr_sonarr_port }}"
       kuma.sonarr.http.parent_name: "arr"
+      kuma.sonarr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   radarr:
@@ -89,6 +91,7 @@ services:
       kuma.radarr.http.name: "Radarr"
       kuma.radarr.http.url: "http://{{ ansible_host }}:{{ arr_radarr_port }}"
       kuma.radarr.http.parent_name: "arr"
+      kuma.radarr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   prowlarr:
@@ -108,6 +111,7 @@ services:
       kuma.prowlarr.http.name: "Prowlarr"
       kuma.prowlarr.http.url: "http://{{ ansible_host }}:{{ arr_prowlarr_port }}"
       kuma.prowlarr.http.parent_name: "arr"
+      kuma.prowlarr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   bazarr:
@@ -128,6 +132,7 @@ services:
       kuma.bazarr.http.name: "Bazarr"
       kuma.bazarr.http.url: "http://{{ ansible_host }}:{{ arr_bazarr_port }}"
       kuma.bazarr.http.parent_name: "arr"
+      kuma.bazarr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   lidarr:
@@ -149,6 +154,7 @@ services:
       kuma.lidarr.http.name: "Lidarr"
       kuma.lidarr.http.url: "http://{{ ansible_host }}:{{ arr_lidarr_port }}"
       kuma.lidarr.http.parent_name: "arr"
+      kuma.lidarr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   beets:
@@ -169,6 +175,7 @@ services:
       kuma.beets.http.name: "Beets"
       kuma.beets.http.url: "http://{{ ansible_host }}:{{ arr_beets_port }}"
       kuma.beets.http.parent_name: "arr"
+      kuma.beets.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   filebot:
@@ -213,6 +220,7 @@ services:
       kuma.tdarr-server.http.name: "Tdarr"
       kuma.tdarr-server.http.url: "http://{{ ansible_host }}:{{ arr_tdarr_webui_port }}"
       kuma.tdarr-server.http.parent_name: "arr"
+      kuma.tdarr-server.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   seerr:
@@ -231,6 +239,7 @@ services:
       kuma.seerr.http.name: "Seerr"
       kuma.seerr.http.url: "http://{{ ansible_host }}:{{ arr_seerr_port }}"
       kuma.seerr.http.parent_name: "arr"
+      kuma.seerr.http.notification_id_list: '{"1": true, "2": true}'
     restart: unless-stopped
 
   flaresolverr:

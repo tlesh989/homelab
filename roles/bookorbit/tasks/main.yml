@@ -93,6 +93,7 @@
       kuma.bookorbit-app.http.name: "BookOrbit"
       kuma.bookorbit-app.http.url: "http://{{ ansible_host }}:{{ bookorbit_port }}"
       kuma.bookorbit-app.http.parent_name: "apps"
+      kuma.bookorbit-app.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   no_log: true
   when:
