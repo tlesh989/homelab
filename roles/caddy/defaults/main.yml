@@ -4,7 +4,6 @@ caddy_data_dir: /var/lib/caddy
 caddy_log_dir: /var/log/caddy
 caddy_acme_email: "thomas.lesh@gmail.com"
 caddy_domain: "tlesh.xyz"
-caddy_download_url: "https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com%2Fcaddy-dns%2Fcloudflare"
 
 # Cert is pushed here by acme.sh's deploy hook on pi-hole (roles/acme) — see
 # homelab-dt8 for why Caddy doesn't self-manage ACME via caddy-dns/cloudflare

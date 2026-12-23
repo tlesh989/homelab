@@ -1,0 +1,33 @@
+---
+# Caddy from its own apt repo, kept current by unattended-upgrades. Also used by roles/minecraft.
+- name: Add Caddy apt repo key
+  ansible.builtin.get_url:
+    url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key # nocheck
+    dest: /etc/apt/keyrings/caddy-stable.asc
+    mode: "0644"
+  become: true
+
+- name: Add Caddy apt repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/caddy-stable.list
+    content: |
+      deb [signed-by=/etc/apt/keyrings/caddy-stable.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main # nocheck
+    mode: "0644"
+  become: true
+
+- name: Enable unattended upgrades for the Caddy apt repo
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/52unattended-upgrades-caddy
+    content: |
+      // Append the Caddy repo to unattended-upgrades (:: syntax extends the list, does not replace)
+      Unattended-Upgrade::Origins-Pattern:: "origin=cloudsmith/caddy/stable";
+    mode: "0644"
+  become: true
+
+# latest, not present: also replaces Ubuntu's old package, and keeps our Caddyfile if the packaged one changes.
+- name: Install Caddy # noqa: package-latest
+  ansible.builtin.apt:
+    name: caddy
+    state: latest
+    update_cache: true
+  become: true
