@@ -7,3 +7,9 @@ dozzle_hub_port: 8025
 dozzle_hub_data_dir: /opt/dozzle/data
 # Port the remote dozzle agents listen on (matches dozzle_agent_port).
 dozzle_hub_agent_port: 7007
+# Login (TLE-192). Only the bcrypt hash is deployed; the password itself is DOZZLE_PASSWORD in Doppler.
+dozzle_hub_username: tommy
+dozzle_hub_password_hash: "{{ lookup('env', 'DOZZLE_PASSWORD_HASH') }}"
+# Private pair shared with dozzle_agent; agents refuse a hub without it.
+dozzle_hub_cert_pem: "{{ lookup('env', 'DOZZLE_CERT_PEM') }}"
+dozzle_hub_key_pem: "{{ lookup('env', 'DOZZLE_KEY_PEM') }}"

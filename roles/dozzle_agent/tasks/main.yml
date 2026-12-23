@@ -5,6 +5,15 @@
     state: present
   become: true
 
+- name: Ensure the private Dozzle certificate is set
+  ansible.builtin.assert:
+    that:
+      - dozzle_agent_cert_pem | length > 0
+      - dozzle_agent_key_pem | length > 0
+    fail_msg: Set DOZZLE_CERT_PEM and DOZZLE_KEY_PEM in Doppler (docs/runbooks/dozzle-secrets.md).
+    quiet: true
+  when: not (molecule_testing | default(false))
+
 - name: Deploy Dozzle agent container
   community.docker.docker_container:
     name: dozzle-agent
@@ -16,9 +25,16 @@
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     command: agent
+    env:
+      DOZZLE_CERT_PEM: "{{ dozzle_agent_cert_pem }}"
+      DOZZLE_KEY_PEM: "{{ dozzle_agent_key_pem }}"
+      # Refuse start/stop and shell from any hub.
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
     security_opts:
       - "apparmor:unconfined"
   become: true
+  no_log: true
   when:
     - not ansible_check_mode
     - not (molecule_testing | default(false))

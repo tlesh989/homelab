@@ -2,3 +2,7 @@
 # renovate: datasource=docker depName=amir20/dozzle
 dozzle_version: "v11.6.3"
 dozzle_agent_port: 7007
+# Private pair shared with dozzle_hub. Dozzle's built-in one is the same in every install, so with
+# it anyone who can reach the port can read this host's logs (TLE-192).
+dozzle_agent_cert_pem: "{{ lookup('env', 'DOZZLE_CERT_PEM') }}"
+dozzle_agent_key_pem: "{{ lookup('env', 'DOZZLE_KEY_PEM') }}"
