@@ -56,7 +56,7 @@
   ansible.builtin.shell:
     cmd: >-
       set -o pipefail &&
-      dkms status | grep -q "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}"
+      dkms status | grep "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" >/dev/null
     executable: /bin/bash
   register: ax88179b_dkms_check
   failed_when: false
@@ -91,42 +91,43 @@
         dest: "/usr/src/{{ ax88179b_dkms_name }}-{{ ax88179b_driver_version }}/dkms.conf"
         mode: "0644"
 
-    - name: Build and install DKMS module for all kernels
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          dkms status "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" 2>/dev/null \
-            | grep . >/dev/null \
-            || dkms add -m {{ ax88179b_dkms_name }} -v {{ ax88179b_driver_version }}
-          RUNNING_KVER=$(uname -r)
-          INSTALLED=0
-          for kver in /lib/modules/*/; do
-            kver="${kver%/}"
-            kver="${kver##*/}"
-            [ -d "/lib/modules/$kver/build" ] || continue
-            MODPATH="/lib/modules/$kver/updates/dkms/{{ ax88179b_module_name }}.ko"
-            if dkms status "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" \
-              2>/dev/null | grep installed >/dev/null; then
-              # dkms bookkeeping can go stale (e.g. a build interrupted by power loss
-              # leaves a prior kernel's .ko in place while status still says "installed") —
-              # verify the installed module actually matches this kernel before trusting it.
-              ACTUAL_VERMAGIC=$(modinfo -F vermagic "$MODPATH" 2>/dev/null | awk '{print $1}')
-              [ "$ACTUAL_VERMAGIC" = "$kver" ] && continue
-            fi
-            dkms build "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
-              2>/dev/null \
-              || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
-            dkms install "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
-              2>/dev/null \
-              || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
-            INSTALLED=$((INSTALLED + 1))
-          done
-          echo "installed=$INSTALLED"
-        executable: /bin/bash
-      register: _ax88179b_dkms_build
-      failed_when: _ax88179b_dkms_build.rc != 0
-      changed_when: "'installed=0' not in _ax88179b_dkms_build.stdout"
-      notify: Load ax_usb_nic module
+# Outside the block: it also repairs stale builds of an already registered driver.
+- name: Build and install DKMS module for all kernels
+  ansible.builtin.shell:
+    cmd: |
+      set -o pipefail
+      dkms status "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" 2>/dev/null \
+        | grep . >/dev/null \
+        || dkms add -m {{ ax88179b_dkms_name }} -v {{ ax88179b_driver_version }}
+      RUNNING_KVER=$(uname -r)
+      INSTALLED=0
+      for kver in /lib/modules/*/; do
+        kver="${kver%/}"
+        kver="${kver##*/}"
+        [ -d "/lib/modules/$kver/build" ] || continue
+        MODPATH="/lib/modules/$kver/updates/dkms/{{ ax88179b_module_name }}.ko"
+        if dkms status "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" \
+          2>/dev/null | grep installed >/dev/null; then
+          # dkms bookkeeping can go stale (e.g. a build interrupted by power loss
+          # leaves a prior kernel's .ko in place while status still says "installed") —
+          # verify the installed module actually matches this kernel before trusting it.
+          ACTUAL_VERMAGIC=$(modinfo -F vermagic "$MODPATH" 2>/dev/null | awk '{print $1}')
+          [ "$ACTUAL_VERMAGIC" = "$kver" ] && continue
+        fi
+        dkms build "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
+          2>/dev/null \
+          || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
+        dkms install "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
+          2>/dev/null \
+          || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
+        INSTALLED=$((INSTALLED + 1))
+      done
+      echo "installed=$INSTALLED"
+    executable: /bin/bash
+  register: _ax88179b_dkms_build
+  failed_when: _ax88179b_dkms_build.rc != 0
+  changed_when: "'installed=0' not in _ax88179b_dkms_build.stdout"
+  notify: Load ax_usb_nic module
 
 - name: Load ax_usb_nic at boot via /etc/modules
   ansible.builtin.lineinfile:
