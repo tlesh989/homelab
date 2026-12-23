@@ -10,8 +10,6 @@ export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }
 repo={{ claude_code_repo_dest }}
 tree="$repo/.worktrees/homelab-deploy"
 logs="/home/{{ claude_code_user }}/.local/state/homelab-deploy"
-export ANSIBLE_ROLES_PATH="$repo/galaxy_roles:$tree/roles"
-export ANSIBLE_COLLECTIONS_PATH="$repo/galaxy_collections:$tree/collections"
 mkdir -p "$logs"
 if ! { git -C "$repo" fetch -q origin main &&
   # .git, not just the dir: in a stray plain dir, git would act on the main clone and discard its work.
@@ -38,6 +36,13 @@ if [[ -z "$hosts" ]]; then
   fi
   echo "$(date -Is) nothing to deploy (drift check exit $drift_rc)"
   exit 0
+fi
+
+# Into this worktree (ansible.cfg paths follow $PWD), so a failed install can't break the main clone.
+# --force: without it a role that is already installed keeps its old version.
+if ! timeout 600 ansible-galaxy install -r requirements.yml --force >/dev/null; then
+  homelab-notify "Homelab deploy FAILED" "could not install the pinned Galaxy requirements; nothing deployed"
+  exit 1
 fi
 
 deployed=""

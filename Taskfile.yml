@@ -40,7 +40,7 @@ tasks:
   reqs:
     desc: Install Ansible Galaxy requirements
     cmds:
-      - ansible-galaxy install -r requirements.yml --force-with-deps --ignore-errors
+      - ansible-galaxy install -r requirements.yml --force-with-deps
 
   setup:
     desc: Write ansible SSH private key from Doppler to ~/.ssh/ansible_ed25519 (run once per machine)
