@@ -1,0 +1,20 @@
+---
+# Managed by Ansible: alert rules added in the Dozzle UI are overwritten on the next deploy.
+# Dozzle fills in ${...} when it sends. Alerts for a remote host are sent by that host's agent.
+subscriptions:
+  - id: 1
+    name: Container crashed or ran out of memory
+    enabled: true
+    dispatcherId: 1
+    logExpression: ""
+    containerExpression: "true"
+    # Normal stops and updates end with 0, 130, 137 or 143. A manual kill -9 is also 137, so it is not reported.
+    # Running out of memory has its own event.
+    eventExpression: name == "oom" || (name == "die" && !(attributes["exitCode"] in ["0", "130", "137", "143"]))
+    cooldown: 1800 # seconds per container, so a crash loop does not flood the phone
+dispatchers:
+  - id: 1
+    name: Pushover
+    type: webhook
+    url: https://api.pushover.net/1/messages.json?token=${PUSHOVER_API_TOKEN}&user=${PUSHOVER_USER_KEY}
+    template: '{"title": "{{ .Container.Name }} on {{ .Container.HostName }}", "message": "{{ .Detail }}"}'

@@ -6,3 +6,6 @@ dozzle_agent_port: 7007
 # it anyone who can reach the port can read this host's logs (TLE-192).
 dozzle_agent_cert_pem: "{{ lookup('env', 'DOZZLE_CERT_PEM') }}"
 dozzle_agent_key_pem: "{{ lookup('env', 'DOZZLE_KEY_PEM') }}"
+# Dozzle sends container alerts to Pushover (roles/dozzle_hub/files/notifications.yml).
+dozzle_agent_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
+dozzle_agent_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"

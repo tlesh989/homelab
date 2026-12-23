@@ -1,12 +1,16 @@
 ---
-- name: Ensure the Dozzle login and private certificate are set
+- name: Ensure the Dozzle login, private certificate and Pushover keys are set
   ansible.builtin.assert:
     that:
       - dozzle_hub_username | length > 0
       - dozzle_hub_password_hash is match('\$2')
       - dozzle_hub_cert_pem | length > 0
       - dozzle_hub_key_pem | length > 0
-    fail_msg: Set SSH_USER, DOZZLE_PASSWORD_HASH, DOZZLE_CERT_PEM and DOZZLE_KEY_PEM in Doppler (docs/runbooks/dozzle-secrets.md).
+      - dozzle_hub_pushover_api_token | length > 0
+      - dozzle_hub_pushover_user_key | length > 0
+    fail_msg: >-
+      Set SSH_USER, DOZZLE_PASSWORD_HASH, DOZZLE_CERT_PEM, DOZZLE_KEY_PEM, PUSHOVER_API_TOKEN and
+      PUSHOVER_USER_KEY in Doppler (docs/runbooks/dozzle-secrets.md).
     quiet: true
 
 - name: Install Docker Python SDK
@@ -36,11 +40,22 @@
   become: true
   no_log: true
 
+- name: Write the Dozzle alert rules
+  ansible.builtin.copy:
+    src: notifications.yml
+    dest: "{{ dozzle_hub_data_dir }}/notifications.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  register: dozzle_hub_alerts
+
 - name: Deploy Dozzle hub container
   community.docker.docker_container:
     name: dozzle
     image: "amir20/dozzle:{{ dozzle_hub_version }}"
     state: started
+    restart: "{{ dozzle_hub_alerts is changed }}" # alert rules are read only at startup
     restart_policy: unless-stopped
     ports:
       - "{{ dozzle_hub_port | string }}:8080"
@@ -55,6 +70,8 @@
            | join(',') }}
       DOZZLE_CERT_PEM: "{{ dozzle_hub_cert_pem }}"
       DOZZLE_KEY_PEM: "{{ dozzle_hub_key_pem }}"
+      PUSHOVER_API_TOKEN: "{{ dozzle_hub_pushover_api_token }}"
+      PUSHOVER_USER_KEY: "{{ dozzle_hub_pushover_user_key }}"
       DOZZLE_AUTH_PROVIDER: simple
       DOZZLE_AUTH_TTL: 720h # stay signed in for 30 days
     volumes:

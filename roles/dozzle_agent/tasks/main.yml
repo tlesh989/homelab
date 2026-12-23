@@ -5,12 +5,16 @@
     state: present
   become: true
 
-- name: Ensure the private Dozzle certificate is set
+- name: Ensure the private Dozzle certificate and Pushover keys are set
   ansible.builtin.assert:
     that:
       - dozzle_agent_cert_pem | length > 0
       - dozzle_agent_key_pem | length > 0
-    fail_msg: Set DOZZLE_CERT_PEM and DOZZLE_KEY_PEM in Doppler (docs/runbooks/dozzle-secrets.md).
+      - dozzle_agent_pushover_api_token | length > 0
+      - dozzle_agent_pushover_user_key | length > 0
+    fail_msg: >-
+      Set DOZZLE_CERT_PEM, DOZZLE_KEY_PEM, PUSHOVER_API_TOKEN and PUSHOVER_USER_KEY in Doppler
+      (docs/runbooks/dozzle-secrets.md).
     quiet: true
   when: not (molecule_testing | default(false))
 
@@ -24,10 +28,15 @@
       - "{{ dozzle_agent_port | string }}:7007"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      # Keeps the alert rules: the hub does not resend them when an agent is recreated.
+      - "dozzle-agent-data:/data"
     command: agent
     env:
       DOZZLE_CERT_PEM: "{{ dozzle_agent_cert_pem }}"
       DOZZLE_KEY_PEM: "{{ dozzle_agent_key_pem }}"
+      # The agent, not the hub, sends alerts for this host's containers.
+      PUSHOVER_API_TOKEN: "{{ dozzle_agent_pushover_api_token }}"
+      PUSHOVER_USER_KEY: "{{ dozzle_agent_pushover_user_key }}"
       # Refuse start/stop and shell from any hub.
       DOZZLE_ENABLE_ACTIONS: "false"
       DOZZLE_ENABLE_SHELL: "false"
