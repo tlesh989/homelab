@@ -59,6 +59,9 @@ repos:
       - id: terraform_validate
         args:
           - --hook-config=--retry-once-with-cleanup=true
+          # Own data dir: once terraform/.terraform is tied to the S3 backend, even init -backend=false
+          # needs its credentials, e.g. after a provider bump.
+          - --env-vars=TF_DATA_DIR=.terraform/pre-commit
         stages: [pre-commit]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
