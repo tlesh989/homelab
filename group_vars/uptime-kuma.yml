@@ -31,14 +31,13 @@ autokuma_labels:
   kuma.barlo-wan.push.parent_name: cakery
   kuma.barlo-wan.push.push_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
   kuma.barlo-wan.push.interval: "210"
-  # Fed by barlo's resource-alert timer every minute. 15 retries = the problem must last about
-  # 15 minutes; one healthy push resets the count.
+  # Fed by barlo's resource-alert timer every minute; it reports down once a problem has lasted
+  # 15 minutes. The long interval leaves short WAN outages to the monitor above.
   kuma.barlo-resources.push.name: "barlo resources"
   kuma.barlo-resources.push.notification_id_list: '{"1": true}'
   kuma.barlo-resources.push.parent_name: cakery
   kuma.barlo-resources.push.push_token: "{{ lookup('env', 'KUMA_PUSH_BARLO_RESOURCES') }}"
-  kuma.barlo-resources.push.interval: "210"
-  kuma.barlo-resources.push.max_retries: "15"
+  kuma.barlo-resources.push.interval: "1800"
   # SmokePing on barlo (PR #514), polled over Tailscale; 8080 is barlo's smokeping_port.
   kuma.barlo-smokeping.http.name: "SmokePing (barlo)"
   kuma.barlo-smokeping.http.notification_id_list: '{"1": true}'
