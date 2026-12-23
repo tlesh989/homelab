@@ -33,7 +33,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   (`update-notifier`, `update-manager`, `nm-connection-editor` keep them), would autoremove NetworkManager, and drops
   `libpam-sss`, whose `pam_sss` sits in `common-account` with `default=bad` → name those packages, `apt-mark manual
   network-manager`, run `pam-auth-update --package --remove sss` first and prove a fresh SSH login before the purge.
-  See the barlo play in `main.yml`. (homelab-o5cc.1)
+  The tasks are in git history. (TLE-193, homelab-o5cc.1)
 - **NFS mount missing in an LXC after reboot** → `x-systemd.automount` is unsupported (no autofs in LXC)
   and stops the plain mount being wanted by `remote-fs.target` → LXCs use `_netdev` only; copy
   `roles/plex` mount opts. VMs (kaz) may keep automount. Containers bind-mounting the path need a
