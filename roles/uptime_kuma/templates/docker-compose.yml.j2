@@ -5,7 +5,8 @@
 # (apparmor_parser requires policy admin privileges), causing the container to fail on startup.
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2
+    # slim: no Chromium or MariaDB, so no "Browser Engine" monitors.
+    image: louislam/uptime-kuma:2-slim
     container_name: uptime-kuma
     security_opt:
       - apparmor=unconfined
