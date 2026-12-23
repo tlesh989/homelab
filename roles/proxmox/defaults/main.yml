@@ -14,9 +14,6 @@ proxmox_remove_nag: true
 proxmox_disable_ha: true # default; can be overridden by group_vars/host_vars
 proxmox_ha_guests: [] # list of {type: vm|ct, vmid: N} to enroll in ha-manager
 
-# Ceph Management
-proxmox_ceph_enabled: false
-
 # Hardware-Specific Optimizations
 proxmox_zfs_arc_limit: true
 proxmox_zfs_arc_max: 0 # 0 means automatic (2GB for <16GB RAM, 4GB for 32GB+)
