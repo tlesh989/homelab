@@ -10,9 +10,6 @@ export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }
 # Under the repo (.worktrees/ is gitignored) so it inherits the repo's Doppler scope and mise trust.
 repo={{ claude_code_repo_dest }}
 tree="$repo/.worktrees/homelab-drift"
-# Galaxy roles/collections are gitignored, so use the main clone's copies.
-export ANSIBLE_ROLES_PATH="$repo/galaxy_roles:$tree/roles"
-export ANSIBLE_COLLECTIONS_PATH="$repo/galaxy_collections:$tree/collections"
 if ! { git -C "$repo" fetch -q origin main &&
   # .git, not just the dir: in a stray plain dir, git would act on the main clone and discard its work.
   if [[ -e "$tree/.git" ]]; then
@@ -24,6 +21,12 @@ if ! { git -C "$repo" fetch -q origin main &&
   exit 1
 fi
 cd "$tree"
+# Into this worktree (ansible.cfg paths follow $PWD), so a failed install can't break the main clone.
+# --force: without it a role that is already installed keeps its old version.
+if ! timeout 600 ansible-galaxy install -r requirements.yml --force >/dev/null; then
+  homelab-notify "Homelab weekly: drift FAILED" "could not install the pinned Galaxy requirements; drift not checked"
+  exit 1
+fi
 
 # Kept apart from the report so the notification can fall back to it if agy fails.
 images=$(timeout 600 scripts/check-image-drift.sh 2>&1) || images+=$'\n'"exit $?"
