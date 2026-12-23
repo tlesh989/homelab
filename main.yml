@@ -440,6 +440,7 @@
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
     - role: kuma_heartbeat
+    - role: resource_alert
     - role: uptime_kuma
     - role: autokuma
     - role: bakery_status
