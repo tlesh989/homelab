@@ -119,6 +119,8 @@
           INSTALLED=$((INSTALLED + 1))
         elif [ "$kver" = "$RUNNING_KVER" ]; then
           exit 1
+        else
+          echo "failed=$kver"
         fi
       done
       echo "installed=$INSTALLED"
@@ -127,6 +129,13 @@
   failed_when: _ax88179b_dkms_build.rc != 0
   changed_when: "'installed=0' not in _ax88179b_dkms_build.stdout"
   notify: Load ax_usb_nic module
+
+- name: Warn — driver build failed for a kernel that is not running
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: no {{ ax88179b_module_name }} driver for {{ _ax88179b_dkms_build.stdout | regex_findall('failed=(\S+)') | join(', ') }}.
+      Booting it may leave the storage network card down. Re-run with -v for the build error.
+  when: "'failed=' in (_ax88179b_dkms_build.stdout | default(''))"
 
 - name: Load ax_usb_nic at boot via /etc/modules
   ansible.builtin.lineinfile:
