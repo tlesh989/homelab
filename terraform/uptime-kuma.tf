@@ -3,6 +3,10 @@ resource "proxmox_virtual_environment_container" "uptime_kuma" {
   vm_id        = 116
   unprivileged = true
 
+  # Replaced by Uptime Kuma on flint (TLE-150). Kept off: two Kumas send every alert twice.
+  started       = false
+  start_on_boot = false
+
   features {
     nesting = true
   }
