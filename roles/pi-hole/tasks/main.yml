@@ -50,12 +50,20 @@
   changed_when: true
   notify: Restart pihole-FTL
 
+- name: Read current admin password hash
+  ansible.builtin.command:
+    cmd: pihole-FTL --config webserver.api.pwhash
+  register: _current_pwhash
+  changed_when: false
+  no_log: true
+
+# Not only on first install: without a password anyone on the network is an admin.
 - name: Set pi-hole admin password
   ansible.builtin.command:
-    cmd: pihole setpassword "{{ pihole_admin_password }}"
+    argv: [pihole, setpassword, "{{ pihole_admin_password }}"]
   no_log: true
   changed_when: true
-  when: not _pihole_installed.stat.exists
+  when: _current_pwhash.stdout | default('') | length == 0
 
 # Hosts deployed before this role stopped rewriting setupVars.conf may still
 # have it; `pihole -up` re-runs the v5 migration whenever the file exists.
