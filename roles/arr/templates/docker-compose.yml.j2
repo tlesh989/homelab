@@ -249,8 +249,7 @@ services:
       - apparmor=unconfined
     environment:
       TZ: "{{ arr_timezone }}"
-    ports:
-      - "{{ arr_flaresolverr_port }}:8191"
+    # No published port: Prowlarr reaches it at http://flaresolverr:8191, and it has no login.
     restart: unless-stopped
 
   watchtower:
