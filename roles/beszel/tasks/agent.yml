@@ -23,6 +23,7 @@
         mode: "0644"
 
     - name: Extract beszel-agent binary
+      when: not ansible_check_mode # check mode downloads nothing to extract
       ansible.builtin.unarchive:
         src: /tmp/beszel-agent.tar.gz
         dest: /usr/local/bin/

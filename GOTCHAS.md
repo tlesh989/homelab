@@ -75,7 +75,6 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   v5 migration whenever `/etc/pihole/setupVars.conf` exists, clobbering `dns.hosts`, webserver port, etc.
   (evidence: `/etc/pihole/migration_backup_v6/`) → never write setupVars.conf post-install; `task pi-hole`
   restores the settings. (homelab-q1q)
-- **`--check` dry-run fails in beszel** → `roles/beszel` isn't check-mode safe → `--start-at-task` past it.
 - **`couldn't resolve module/action 'ansible.posix...'` (or another collection)** → collections load
   only from `galaxy_collections/` (`collections_path` in `ansible.cfg`; the old plural key was silently
   ignored, so `~/.ansible/collections` masked undeclared ones) → declare it in `requirements.yml`,
