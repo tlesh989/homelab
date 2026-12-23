@@ -13,3 +13,6 @@ dozzle_hub_password_hash: "{{ lookup('env', 'DOZZLE_PASSWORD_HASH') }}"
 # Private pair shared with dozzle_agent; agents refuse a hub without it.
 dozzle_hub_cert_pem: "{{ lookup('env', 'DOZZLE_CERT_PEM') }}"
 dozzle_hub_key_pem: "{{ lookup('env', 'DOZZLE_KEY_PEM') }}"
+# Dozzle sends container alerts to Pushover (roles/dozzle_hub/files/notifications.yml).
+dozzle_hub_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
+dozzle_hub_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"

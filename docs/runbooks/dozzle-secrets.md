@@ -9,6 +9,7 @@ All of it comes from Doppler. Sign in at <https://dozzle.tlesh.xyz>, not kaz's p
 | `DOZZLE_PASSWORD` | The password to sign in with; not deployed |
 | `DOZZLE_PASSWORD_HASH` | Bcrypt hash of it, written to `users.yml` on kaz |
 | `DOZZLE_CERT_PEM`, `DOZZLE_KEY_PEM` | Certificate pair shared by the hub and every agent |
+| `PUSHOVER_API_TOKEN`, `PUSHOVER_USER_KEY` | Container alerts; shared with other services, needed on the hub and every agent |
 
 Both commands below save their two values in one step and stop before saving if anything fails, so
 Doppler never holds half a pair.
@@ -42,3 +43,7 @@ key=$(docker cp "$id:/k.pem" - | tar -xO)
 doppler secrets set --silent "DOZZLE_CERT_PEM=$cert" "DOZZLE_KEY_PEM=$key"
 ' && doppler run -- ansible-playbook main.yml --tags dozzle --limit kaz.tlesh.xyz,dozzle_agents
 ```
+
+## After rebuilding an agent host
+
+Its alert rules are gone and the hub may not resend them. On kaz, run `docker restart dozzle`.
