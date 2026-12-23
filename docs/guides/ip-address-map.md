@@ -224,7 +224,7 @@ same for POS Wi-Fi; MCC and MCC_POS share the zone, whose default blocks traffic
 | 192.168.100.1 | — | — | Spectrum cable modem (bridge mode) | Management IP, reached through the router WAN port; answers ping, no web UI. Keep 192.168.100.0/24 free on the LAN side |
 | 192.168.101.1 | — | — | UDM Pro SE (bakery console) | Gateway/DNS for .101 |
 | 192.168.101.10 | 100.93.255.46 | diskstation | Synology DS216+II (DSM) | DHCP (no reservation). Tailscale via manually installed SPK, updated by a weekly Task Scheduler job (`tailscale update --yes`, Sun 03:00); key expiry disabled. Doppler `DISKSTATION_*` |
-| 192.168.101.125 | 100.104.158.42 | barlo | Zimablade — bakery status page (:80, [guide](bakery-status-page.md)), Uptime Kuma, SmokePing (:8080, WAN loss/latency), Beszel agent | DHCP. Inventory uses the Tailscale IP |
+| 192.168.101.125 | 100.104.158.42 | barlo | Zimablade — bakery status page (:80, [guide](bakery-status-page.md)), Uptime Kuma, SmokePing (:8080, WAN loss/latency) | DHCP. Inventory uses the Tailscale IP |
 | — | 100.80.194.74 | marys-mac-mini | Mac mini | Advertises 192.168.101.0/24 subnet route |
 
 ---

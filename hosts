@@ -84,8 +84,8 @@ kaz.tlesh.xyz
 [beszel_agents:children]
 proxmox
 lxc
-barlo
 flint
+# barlo deliberately excluded: it doesn't accept Tailscale routes, so it can't reach the hub (TLE-201).
 # truenas deliberately excluded: ansalon uses ansible_connection=local, so the
 # binary/systemd agent.yml task would run on the Ansible controller itself.
 # Its Beszel agent is deployed as a TrueNAS SCALE custom app via the truenas
