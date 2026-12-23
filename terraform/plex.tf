@@ -54,7 +54,7 @@ resource "proxmox_virtual_environment_container" "plex" {
   }
 
   memory {
-    dedicated = 12288
+    dedicated = 4096
     swap      = 0
   }
 
