@@ -38,11 +38,11 @@
 		},
 
 		// 2) Home servers manage and monitor the bakery: SSH (Ansible jumps through flint),
-		// status page, SmokePing, Beszel agent.
+		// status page, SmokePing.
 		{
 			"src": ["tag:server"],
 			"dst": ["tag:mcc"],
-			"ip":  ["tcp:22", "tcp:80", "tcp:8080", "tcp:45876"],
+			"ip":  ["tcp:22", "tcp:80", "tcp:8080"],
 		},
 
 		// 3) The bakery pushes its WAN heartbeat to Uptime Kuma, and reaches nothing else at home.
@@ -64,7 +64,7 @@
 		},
 		{
 			"src":    "tag:server",
-			"accept": ["tag:mcc:22", "tag:mcc:80", "tag:mcc:8080", "tag:mcc:45876"],
+			"accept": ["tag:mcc:22", "tag:mcc:80", "tag:mcc:8080"],
 			"deny":   ["tag:mcc:443", "tag:castle:22"],
 		},
 		{
