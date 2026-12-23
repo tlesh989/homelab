@@ -71,6 +71,16 @@
       "pinDigests": false
     },
     {
+      "description": "The registry has a mislabelled 2021 tag, 8.1.2135 (really 0.8.1.2135), that sorts above every real release. Lift once Lidarr reaches v8",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "lscr.io/linuxserver/lidarr"
+      ],
+      "allowedVersions": "<8"
+    },
+    {
       "description": "Beets is pinned to a linuxserver -lsNNN tag; docker versioning treats the suffix as fixed and would never offer a newer build",
       "matchDatasources": [
         "docker"
