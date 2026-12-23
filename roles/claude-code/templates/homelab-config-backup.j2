@@ -3,7 +3,23 @@
 # the app state Ansible can't recreate to proxmox-nfs/configs on wayreth. Pushover on failure.
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
-cd {{ claude_code_repo_dest }}
+# Same worktree layout as homelab-drift: run what's merged, not an interactive branch.
+repo={{ claude_code_repo_dest }}
+tree="$repo/.worktrees/homelab-config-backup"
+# GitHub being down must not cost a night's backup: fall back to the last fetched origin/main.
+timeout 120 git -C "$repo" fetch -q origin main \
+  || echo "warning: git fetch failed, using the last fetched origin/main" >&2
+if ! {
+  # .git, not just the dir: in a stray plain dir, git would act on the main clone and discard its work.
+  if [[ -e "$tree/.git" ]]; then
+    git -C "$tree" checkout -q -f --detach origin/main
+  else
+    git -C "$repo" worktree add -q --detach "$tree" origin/main
+  fi; }; then
+  homelab-notify "Config backup failed" "Could not update the origin/main worktree; nothing backed up"
+  exit 1
+fi
+cd "$tree"
 
 # Disk, not the RAM-backed /tmp. A SIGKILLed run skips its trap, so sweep its leftovers: runs are
 # capped at 1h (timeout 3600), so a staging dir untouched for 6h belongs to no live run.
