@@ -114,13 +114,12 @@
           ACTUAL_VERMAGIC=$(modinfo -F vermagic "$MODPATH" 2>/dev/null | awk '{print $1}')
           [ "$ACTUAL_VERMAGIC" = "$kver" ] && continue
         fi
-        dkms build "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
-          2>/dev/null \
-          || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
-        dkms install "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
-          2>/dev/null \
-          || { [ "$kver" = "$RUNNING_KVER" ] && exit 1; true; }
-        INSTALLED=$((INSTALLED + 1))
+        if dkms build "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force \
+          && dkms install "{{ ax88179b_dkms_name }}/{{ ax88179b_driver_version }}" -k "$kver" --force; then
+          INSTALLED=$((INSTALLED + 1))
+        elif [ "$kver" = "$RUNNING_KVER" ]; then
+          exit 1
+        fi
       done
       echo "installed=$INSTALLED"
     executable: /bin/bash
