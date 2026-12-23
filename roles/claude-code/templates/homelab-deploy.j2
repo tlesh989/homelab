@@ -18,7 +18,7 @@ if ! { git -C "$repo" fetch -q origin main &&
   if [[ -e "$tree/.git" ]]; then
     git -C "$tree" checkout -q -f --detach origin/main
   else
-    git -C "$repo" worktree add -q --detach "$tree" origin/main
+    git -C "$repo" worktree add -q -f --detach "$tree" origin/main
   fi; }; then
   homelab-notify "Homelab deploy FAILED" "could not update the origin/main worktree; nothing deployed"
   exit 1
