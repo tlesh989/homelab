@@ -1,0 +1,5 @@
+---
+# Uptime Kuma push monitor this host reports to: base URL (…/api/push) and the monitor's
+# push token (from Doppler). Set both per host.
+resource_alert_url: ""
+resource_alert_token: ""

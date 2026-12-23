@@ -18,6 +18,10 @@ kuma_heartbeat_token: "{{ lookup('env', 'KUMA_PUSH_BARLO') }}"
 kuma_heartbeat_extra_urls:
   - "https://hc-ping.com/{{ lookup('env', 'HEALTHCHECKS_BARLO_UUID') }}"
 
+# High CPU, memory or disk use goes to the same Kuma as its own monitor. barlo can't reach Beszel (TLE-201).
+resource_alert_url: "{{ kuma_heartbeat_url }}"
+resource_alert_token: "{{ lookup('env', 'KUMA_PUSH_BARLO_RESOURCES') }}"
+
 # Jason's bakery status page (homelab-o5cc.2): Kuma on barlo, shown via Caddy on :80.
 # barlo can't ping devices on other bakery VLANs, so those come from UniFi (by MAC).
 # Local Integration API on the bakery UDM (works while the internet is down).
