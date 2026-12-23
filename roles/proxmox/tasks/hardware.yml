@@ -47,17 +47,6 @@
     - { name: "fs.file-max", value: "524288" }
     - { name: "net.core.somaxconn", value: "1024" }
 
-- name: Performance Governor for N100
-  when:
-    - ansible_facts.processor | list | intersect(['GenuineIntel']) | length > 0
-    - "'N100' in (ansible_facts.processor_vcpus_model | default(''))"
-  ansible.builtin.lineinfile:
-    path: /etc/default/cpufrequtils
-    line: 'GOVERNOR="performance"'
-    create: true
-    mode: "0644"
-  failed_when: false
-
 # i915 SR-IOV was never used: no guest took a virtual function, and its DKMS
 # module only built for the running kernel, which kept nodes pinned to an old
 # one. Remove what the old tasks installed; the stock i915 driver stays.

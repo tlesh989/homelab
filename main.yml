@@ -17,9 +17,6 @@
 - name: initial setup
   hosts: all
   tasks:
-    - name: linux/macos find current user home directory
-      ansible.builtin.set_fact:
-        my_home: "{{ lookup('env', 'HOME') }}"
     - name: gather facts
       ansible.builtin.setup:
         gather_subset:

@@ -50,24 +50,8 @@
   ansible.builtin.include_tasks: ha.yml
   when: not proxmox_disable_ha and proxmox_ha_guests | length > 0
 
-- name: Add sudo rule for ansible user to refresh pveproxy certificates
-  vars:
-    _sudo_rule: >-
-      {{ ansible_user }} ALL=(ALL) NOPASSWD:
-      /bin/mkdir -p /etc/pve/local,
-      /bin/mv /tmp/acme-fullchain.pem /etc/pve/local/pveproxy-ssl.pem,
-      /bin/mv /tmp/acme-privkey.pem /etc/pve/local/pveproxy-ssl.key,
-      /bin/chown root\:root /etc/pve/local/pveproxy-ssl.pem,
-      /bin/chown root\:root /etc/pve/local/pveproxy-ssl.key,
-      /bin/chmod 640 /etc/pve/local/pveproxy-ssl.pem,
-      /bin/chmod 640 /etc/pve/local/pveproxy-ssl.key,
-      /bin/systemctl restart pveproxy
-  ansible.builtin.lineinfile:
+- name: Remove legacy pveproxy cert sudoers rule
+  ansible.builtin.file:
     path: /etc/sudoers.d/92-pveproxy-cert-refresh
-    regexp: "^{{ ansible_user | regex_escape }} ALL="
-    line: "{{ _sudo_rule }}"
-    create: true
-    mode: "0440"
-    validate: visudo -cf %s
+    state: absent
   become: true
-  when: ansible_user is defined and ansible_user != "root"
