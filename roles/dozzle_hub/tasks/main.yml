@@ -81,6 +81,7 @@
       kuma.dozzle.http.name: "Dozzle"
       kuma.dozzle.http.url: "http://{{ ansible_host }}:{{ dozzle_hub_port }}/healthcheck" # answers without a login
       kuma.dozzle.http.parent_name: "monitoring"
+      kuma.dozzle.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   no_log: true
   when:

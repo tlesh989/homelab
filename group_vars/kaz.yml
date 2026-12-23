@@ -6,7 +6,9 @@ tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 # Uptime Kuma groups for kaz monitors (referenced via parent_name)
 autokuma_labels:
   kuma.apps.group.name: "Apps"
+  kuma.apps.group.notification_id_list: '{"1": true, "2": true}'
   kuma.monitoring.group.name: "Monitoring"
+  kuma.monitoring.group.notification_id_list: '{"1": true, "2": true}'
 
 # kaz is the only VM with its own kernel: reboot after unattended upgrades that need it
 # (after Watchtower's 03:00 run, before the 05:00 vulnscan). Owner decision, homelab-3dyh.
