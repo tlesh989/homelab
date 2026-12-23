@@ -5,6 +5,31 @@
     state: present
   become: true
 
+- name: Check whether the outbound filter ruleset will change
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0755"
+  become: true
+  check_mode: true
+  register: _minecraft_egress_ruleset
+  when: not (minecraft_egress_ack | bool)
+
+# Reloading zeroes the reject counters, which would cancel an alert that has not been sent yet.
+# Investigate first (see minecraft-egress-check.sh.j2), then deploy with -e minecraft_egress_ack=true.
+- name: Stop if a reload would clear a pending outbound alert # noqa: no-handler
+  ansible.builtin.shell: |
+    set -o pipefail
+    nft list table inet egress | grep 'counter packets [1-9]'
+  args:
+    executable: /bin/bash
+  become: true
+  check_mode: false
+  changed_when: false
+  register: _minecraft_egress_pending
+  failed_when: _minecraft_egress_pending.rc == 0
+  when: _minecraft_egress_ruleset is changed
+
 - name: Deploy outbound filter ruleset
   ansible.builtin.template:
     src: nftables.conf.j2
