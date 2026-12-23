@@ -57,20 +57,8 @@
     mode: "0440"
     validate: "visudo -cf %s"
 
-- name: Check if Caddy is installed
-  ansible.builtin.stat:
-    path: /usr/local/bin/caddy
-  register: _caddy_binary
-
-- name: Download Caddy with Cloudflare DNS plugin
-  ansible.builtin.get_url:
-    url: "{{ caddy_download_url }}"
-    dest: /usr/local/bin/caddy
-    mode: "0755"
-    owner: root
-    group: root
-  when: not _caddy_binary.stat.exists
-  notify: Restart caddy
+- name: Install Caddy from its apt repo
+  ansible.builtin.import_tasks: package.yml
 
 - name: Template Caddyfile
   ansible.builtin.template:
@@ -79,6 +67,7 @@
     owner: root
     group: caddy
     mode: "0640"
+    validate: "/usr/bin/caddy adapt --adapter caddyfile --config %s"
   notify: Restart caddy
 
 - name: Template Caddy systemd service
@@ -87,6 +76,11 @@
     dest: /etc/systemd/system/caddy.service
     mode: "0644"
   notify: Restart caddy
+
+- name: Remove the old hand-downloaded Caddy binary
+  ansible.builtin.file:
+    path: /usr/local/bin/caddy
+    state: absent
 
 - name: Enable and start Caddy
   ansible.builtin.systemd:

@@ -1,9 +1,8 @@
 ---
-- name: Install Caddy
-  ansible.builtin.package:
+- name: Install Caddy from its apt repo
+  ansible.builtin.include_role:
     name: caddy
-    state: present
-  become: true
+    tasks_from: package.yml
 
 - name: Create acme-deploy group
   ansible.builtin.group:
@@ -53,6 +52,7 @@
     owner: root
     group: caddy
     mode: "0640"
+    validate: "/usr/bin/caddy adapt --adapter caddyfile --config %s"
   become: true
   notify: restart caddy
 
