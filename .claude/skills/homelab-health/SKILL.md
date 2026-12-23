@@ -24,7 +24,7 @@ Report-only. Never changes hosts, config, or issues. Ends with a ranked report.
 1. **memory** — the TrueNAS-swap lesson. Thresholds: 🔴 any swap in use or OOM kill, or RAM used >90%; 🟡 RAM used >85% or allocation >2x peak need.
    ```bash
    doppler run -- ansible 'all:!truenas:!unifi' -i hosts -b -m shell -a "free -m | awk '/Mem|Swap/'; cat /proc/pressure/memory; dmesg 2>/dev/null | grep -ci 'out of memory' || true"   # || true: grep -c exits 1 on a count of 0
-   doppler run -- ansible proxmox -i hosts -m shell -a "pvesh get /cluster/resources --type vm --output-format json"   # allocated vs used per guest
+   doppler run -- ansible proxmox -i hosts -b -m shell -a "pvesh get /cluster/resources --type vm --output-format json"   # allocated vs used per guest
    ```
    Compare against `memory` in `terraform/` for each guest and suggest the new size. Beszel on kaz (`:8090`) has longer history if a spike is in question.
 2. **nodes** — per Proxmox node: RAM/swap, CPU, overcommit ratio (sum guest RAM / node RAM; 🟡 >1.0), storage fill (🟡 >80%, 🔴 >90%) for `truenas-lvm` and local, `systemctl --failed`, `pvecm status` quorum.
