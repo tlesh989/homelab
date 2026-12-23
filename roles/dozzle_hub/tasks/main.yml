@@ -2,10 +2,11 @@
 - name: Ensure the Dozzle login and private certificate are set
   ansible.builtin.assert:
     that:
+      - dozzle_hub_username | length > 0
       - dozzle_hub_password_hash is match('\$2')
       - dozzle_hub_cert_pem | length > 0
       - dozzle_hub_key_pem | length > 0
-    fail_msg: Set DOZZLE_PASSWORD_HASH, DOZZLE_CERT_PEM and DOZZLE_KEY_PEM in Doppler (docs/runbooks/dozzle-secrets.md).
+    fail_msg: Set SSH_USER, DOZZLE_PASSWORD_HASH, DOZZLE_CERT_PEM and DOZZLE_KEY_PEM in Doppler (docs/runbooks/dozzle-secrets.md).
     quiet: true
 
 - name: Install Docker Python SDK
