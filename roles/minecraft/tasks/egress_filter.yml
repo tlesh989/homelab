@@ -9,6 +9,8 @@
   ansible.builtin.template:
     src: nftables.conf.j2
     dest: /etc/nftables.conf
+    owner: root
+    group: root
     mode: "0755"
   become: true
   check_mode: true
@@ -42,6 +44,10 @@
     validate: nft -c -f %s
   become: true
   notify: reload nftables
+
+# Reload now, not at the end of the play: a reject in between would be cleared unseen.
+- name: Apply the outbound filter ruleset
+  ansible.builtin.meta: flush_handlers
 
 - name: Enable nftables service
   ansible.builtin.systemd:
