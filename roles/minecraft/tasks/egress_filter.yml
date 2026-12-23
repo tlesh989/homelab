@@ -19,15 +19,17 @@
 # Investigate first (see minecraft-egress-check.sh.j2), then deploy with -e minecraft_egress_ack=true.
 - name: Stop if a reload would clear a pending outbound alert # noqa: no-handler
   ansible.builtin.shell: |
-    set -o pipefail
-    nft list table inet egress | grep 'counter packets [1-9]'
+    set -euo pipefail
+    command -v nft >/dev/null || exit 0 # dry run on a new host
+    tables=$(nft list tables)
+    grep -qx 'table inet egress' <<<"$tables" || exit 0
+    ruleset=$(nft list table inet egress)
+    [[ ! $ruleset =~ counter\ packets\ [1-9] ]]
   args:
     executable: /bin/bash
   become: true
   check_mode: false
   changed_when: false
-  register: _minecraft_egress_pending
-  failed_when: _minecraft_egress_pending.rc == 0
   when: _minecraft_egress_ruleset is changed
 
 - name: Deploy outbound filter ruleset
