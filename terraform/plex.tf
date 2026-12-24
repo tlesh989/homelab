@@ -7,11 +7,6 @@ resource "proxmox_virtual_environment_container" "plex" {
     nesting = true
   }
 
-  mount_point {
-    path   = "/media/plex"
-    volume = "/mnt/plex-media"
-  }
-
   cpu {
     architecture = "amd64"
     cores        = 3
@@ -75,7 +70,7 @@ resource "proxmox_virtual_environment_container" "plex" {
   }
 
   operating_system {
-    template_file_id = proxmox_download_file.ubuntu_24_04_lxc_template.id
+    template_file_id = proxmox_download_file.ubuntu_26_04_lxc_template.id
     type             = "ubuntu"
   }
 
