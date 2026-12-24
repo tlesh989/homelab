@@ -1,6 +1,8 @@
 ---
 tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
-tailscale_args: "--advertise-exit-node --advertise-routes=192.168.233.0/24 --accept-routes"
+# flint advertises the same route as a standby. Never accept routes here: this node would then
+# send its own LAN traffic through flint whenever flint is the active router (TLE-148).
+tailscale_args: "--advertise-exit-node --advertise-routes=192.168.233.0/24 --accept-routes=false"
 
 # LXC has no CAP_SYS_TIME; ntpsec cannot start and the host clock is shared.
 ntp_enabled: false

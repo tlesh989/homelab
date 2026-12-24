@@ -81,6 +81,14 @@
         mode: "0644"
       notify: Restart journald
 
+    # flint is the standby Tailscale subnet router. Docker turns this on too, but only while it runs.
+    - name: Enable IP forwarding
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: 1
+        state: present
+        sysctl_set: true
+
     - name: Check the data HDD is attached
       ansible.builtin.stat:
         path: "{{ flint_data_disk }}"

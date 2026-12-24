@@ -14,7 +14,8 @@ autokuma_kuma_url: "http://192.168.233.25:3001"
 # Joins the tailnet so barlo (bakery) can push its heartbeat here and Kuma can poll it.
 # --accept-dns=false keeps this host's resolver as-is (see autokuma_kuma_url above).
 tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
-tailscale_args: "--accept-dns=false"
+# Standby subnet router: takes over the LAN route if .21 (on the cluster) goes offline (TLE-148).
+tailscale_args: "--accept-dns=false --advertise-routes=192.168.233.0/24"
 
 # Push monitor fed by tika's pve-storage-push timer (storage VLAN + iSCSI session health).
 # interval 210s tolerates two missed one-minute pushes (plus run time).
