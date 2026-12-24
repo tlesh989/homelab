@@ -14,7 +14,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   Check the live node (`pvesh get /cluster/resources --type vm`), set `node_name`, then
   `terraform state rm` + `terraform import <resource> <node>/<vmid>`. (#304)
 - **`tailscaled` won't start in an LXC** → no `/dev/net/tun` → add `device_passthrough { path = "/dev/net/tun" }`
-  to the LXC's Terraform (works unprivileged; apply restarts it — see `terraform/uptime-kuma.tf`). Older LXCs
+  to the LXC's Terraform (works unprivileged; apply restarts it). Older LXCs
   use raw lines in `/etc/pve/lxc/<vmid>.conf`, then `pct shutdown` + `pct start`:
 
   ```text

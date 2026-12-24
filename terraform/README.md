@@ -55,7 +55,6 @@ No modules.
 | [proxmox_virtual_environment_container.plex](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_container) | resource |
 | [proxmox_virtual_environment_container.tailscale](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_container) | resource |
 | [proxmox_virtual_environment_container.tdarr_node](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_container) | resource |
-| [proxmox_virtual_environment_container.uptime_kuma](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_container) | resource |
 | [proxmox_virtual_environment_vm.home_assistant](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_vm) | resource |
 | [proxmox_virtual_environment_vm.kaz](https://registry.terraform.io/providers/bpg/proxmox/0.127.0/docs/resources/virtual_environment_vm) | resource |
 
