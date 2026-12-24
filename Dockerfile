@@ -2,6 +2,8 @@
 FROM ghcr.io/astral-sh/uv:debian-slim AS base
 
 # Install Node.js, npm, and build tools
+# Debian drops old package versions, so pinning them breaks later builds.
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
   nodejs \
   npm \
@@ -9,7 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code globally
+# Install Claude Code globally; unpinned, so each build gets the current release
+# hadolint ignore=DL3016
 RUN npm install -g @anthropic-ai/claude-code
 
 # Create a non-root user for security
