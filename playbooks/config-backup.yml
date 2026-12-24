@@ -123,6 +123,22 @@
       ansible.builtin.command: mountpoint -q /mnt/pve/proxmox-nfs
       changed_when: false
 
+    # A fetch that dies part-way leaves a cut-off file. Stored, it would pass for tonight's backup
+    # and let the prune below delete good ones.
+    - name: Drop broken archives
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          shopt -s nullglob
+          for f in {{ _staging | quote }}/*.tar.gz; do
+            gzip -t "$f" || { rm -f "$f"; basename "$f" .tar.gz; }
+          done
+        executable: /bin/bash
+      register: _dropped
+      changed_when: _dropped.stdout | length > 0
+      delegate_to: localhost
+      become: false
+
     - name: Create a configs/<host> folder per archive
       ansible.builtin.file:
         path: "{{ _dest }}/{{ item | basename | regex_replace('\\.tar\\.gz$', '') }}"
@@ -154,3 +170,9 @@
         executable: /bin/bash
       register: _prune
       changed_when: "'pruned' in _prune.stdout"
+
+    # fail, not assert: homelab-config-backup alerts with the first 160 characters of the "fatal:" line.
+    - name: Fail if an archive was broken
+      ansible.builtin.fail:
+        msg: "Cut off, not backed up: {{ _dropped.stdout_lines | join(' ') }}"
+      when: _dropped.stdout | default('') | length > 0
