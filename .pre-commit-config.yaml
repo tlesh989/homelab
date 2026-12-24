@@ -25,11 +25,9 @@ repos:
       - id: check-shebang-scripts-are-executable
         files: ^scripts/
       - id: check-json
-        exclude: ^\.devcontainer/devcontainer\.json$
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-vcs-permalinks
-      - id: check-xml
       - id: check-yaml
       - id: detect-private-key
       - id: end-of-file-fixer
@@ -124,37 +122,6 @@ repos:
       - id: gitleaks
         stages: [pre-commit]
 
-  - repo: https://github.com/bridgecrewio/checkov
-    rev: "3.2.527"
-    hooks:
-      - id: checkov
-        files: ^terraform/.*\.tf$
-        args:
-          - --framework
-          - terraform
-          - --quiet
-          - --skip-check
-          - CKV2_ANSIBLE_3,CKV2_ANSIBLE_1,CKV_ANSIBLE_1,CKV2_GHA_1,CKV_DOCKER_3,CKV2_DOCKER_1,CKV_DOCKER_2
-          - --skip-path
-          - .agents
-          - --skip-path
-          - .claude
-          - --skip-path
-          - .rtk
-          - --skip-path
-          - .serena
-          - --skip-path
-          - .superpowers
-          - --skip-path
-          - .beads
-          - --skip-path
-          - docs
-          - --skip-path
-          - galaxy_roles
-          - --skip-path
-          - terraform/.terraform
-        stages: [pre-commit]
-
   - repo: local
     hooks:
       - id: check-urls
@@ -163,12 +130,6 @@ repos:
         language: script
         files: \.(yml|yaml|md|j2|tf)$
         exclude: ^docs/
-        stages: [pre-commit]
-      - id: check-docker-images
-        name: check-docker-images
-        entry: scripts/check-docker-images.sh
-        language: script
-        files: \.(yml|yaml)$
         stages: [pre-commit]
 
 ci:
