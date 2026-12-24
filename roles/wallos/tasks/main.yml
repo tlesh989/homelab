@@ -38,6 +38,4 @@
       kuma.wallos.http.parent_name: "apps"
       kuma.wallos.http.notification_id_list: '{"1": true, "2": true}'
   become: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode

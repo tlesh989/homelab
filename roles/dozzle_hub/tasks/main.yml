@@ -84,6 +84,4 @@
       kuma.dozzle.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   no_log: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode

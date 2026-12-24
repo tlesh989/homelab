@@ -16,7 +16,6 @@
       Set DOZZLE_CERT_PEM, DOZZLE_KEY_PEM, PUSHOVER_API_TOKEN and PUSHOVER_USER_KEY in Doppler
       (docs/runbooks/dozzle-secrets.md).
     quiet: true
-  when: not (molecule_testing | default(false))
 
 - name: Deploy Dozzle agent container
   community.docker.docker_container:
@@ -44,6 +43,4 @@
       - "apparmor:unconfined"
   become: true
   no_log: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode

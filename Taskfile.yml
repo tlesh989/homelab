@@ -211,19 +211,6 @@ tasks:
       - task: ansible
         vars: { PLAYBOOK: "main.yml", LIMIT: "barlo", CLI_ARGS: "{{.CLI_ARGS}}" }
 
-  molecule-test:
-    desc: "Run Molecule default scenario for a role. Usage: task molecule-test ROLE=<role>"
-    cmds:
-      - cd roles/{{.ROLE}} && molecule test -s default
-
-  molecule-test-all:
-    desc: "Run Molecule default scenario for roles with tests (cloudflare_ddns, minecraft)"
-    cmds:
-      - task: molecule-test
-        vars: { ROLE: cloudflare_ddns }
-      - task: molecule-test
-        vars: { ROLE: minecraft }
-
   ping:
     desc: Test connectivity to all hosts
     cmds:
