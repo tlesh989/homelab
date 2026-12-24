@@ -88,6 +88,7 @@
         value: 1
         state: present
         sysctl_set: true
+        sysctl_file: /etc/sysctl.d/99-tailscale.conf # Debian 13 ignores /etc/sysctl.conf at boot
 
     - name: Check the data HDD is attached
       ansible.builtin.stat:

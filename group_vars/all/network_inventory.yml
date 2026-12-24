@@ -134,7 +134,7 @@ network_inventory:
       assignment: reservation
       managed_by: ansible
       dns: [tailscale.tlesh.xyz]
-      notes: "Subnet router (on tika)"
+      notes: "Subnet router (on tika); flint (.25) is the standby"
     - name: dalamar
       ip: 192.168.233.22
       mac:
@@ -183,7 +183,7 @@ network_inventory:
       assignment: reservation
       managed_by: manual
       dns: [flint.tlesh.xyz]
-      notes: "Raspberry Pi 3 B+ — off-cluster host (sw-24 port 7); runs Uptime Kuma, fronted by Caddy (.17)"
+      notes: "Raspberry Pi 3 B+ — off-cluster host (sw-24 port 7); runs Uptime Kuma, fronted by Caddy (.17); standby Tailscale subnet router"
     - name: GymRoku
       ip: 192.168.60.157
       mac:
