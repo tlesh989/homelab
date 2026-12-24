@@ -131,7 +131,7 @@
           set -euo pipefail
           shopt -s nullglob
           for f in {{ _staging }}/*.tar.gz; do
-            gzip -t "$f" 2>/dev/null || { rm -f "$f"; echo "dropped $(basename "$f")"; }
+            gzip -t "$f" || { rm -f "$f"; echo "dropped $(basename "$f")"; }
           done
         executable: /bin/bash
       register: _dropped
@@ -171,7 +171,8 @@
       register: _prune
       changed_when: "'pruned' in _prune.stdout"
 
+    # fail, not assert: homelab-config-backup alerts with this task's one-line "fatal:" output.
     - name: Fail if an archive was broken
-      ansible.builtin.assert:
-        that: _dropped.stdout | default('') | length == 0
-        fail_msg: "Not backed up tonight, archive was cut off: {{ _dropped.stdout_lines | default([]) | join(', ') }}"
+      ansible.builtin.fail:
+        msg: "Not backed up tonight, archive was cut off: {{ _dropped.stdout_lines | join(', ') }}"
+      when: _dropped.stdout | default('') | length > 0
