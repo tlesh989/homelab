@@ -107,13 +107,6 @@ network_inventory:
       managed_by: terraform
       dns: [tdarr-node.tlesh.xyz]
       notes: "Tdarr transcode node, GPU/VAAPI (on sturm, vm_id 118)"
-    - name: uptime-kuma-lxc
-      ip: 192.168.233.16
-      mac:
-      assignment: static
-      managed_by: ansible
-      dns: []
-      notes: "Old Kuma LXC (bupu, vm_id 116), retired pending soak; Kuma now runs on flint (.25). Remove with terraform/uptime-kuma.tf"
     - name: caddy
       ip: 192.168.233.17
       mac:

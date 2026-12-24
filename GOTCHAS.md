@@ -14,7 +14,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   Check the live node (`pvesh get /cluster/resources --type vm`), set `node_name`, then
   `terraform state rm` + `terraform import <resource> <node>/<vmid>`. (#304)
 - **`tailscaled` won't start in an LXC** → no `/dev/net/tun` → add `device_passthrough { path = "/dev/net/tun" }`
-  to the LXC's Terraform (works unprivileged; apply restarts it — see `terraform/uptime-kuma.tf`). Older LXCs
+  to the LXC's Terraform (works unprivileged; apply restarts it). Older LXCs
   use raw lines in `/etc/pve/lxc/<vmid>.conf`, then `pct shutdown` + `pct start`:
 
   ```text
@@ -25,7 +25,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **`--accept-routes` on a remote-site node can cut it off** → another tailnet node advertises the
   node's own LAN (Mary's Mac mini advertises the bakery's 192.168.101.0/24), and Linux Tailscale routes
   table 52 ahead of `main`, so LAN/gateway traffic goes into Tailscale → don't accept routes on barlo;
-  put the home end on the tailnet instead (Kuma LXC). (homelab-yl5e)
+  put the home end on the tailnet instead (Kuma on flint). (homelab-yl5e)
 - **A health check that can't fail** → `systemctl is-active a b c` exits 0 if *any* unit is active, and
   `! grep ...` never trips `set -e` → loop with `systemctl is-active --quiet "$u" || exit 1` and use
   `if grep ...; then exit 1; fi`. Test the failing case before trusting it. (homelab-o5cc.1)
