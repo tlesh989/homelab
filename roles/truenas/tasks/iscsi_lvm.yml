@@ -21,7 +21,7 @@
   ansible.builtin.debug:
     msg: >-
       iSCSI device not found on {{ truenas_lvm_primary_node }}.
-      Run 'task proxmox' first to register iSCSI backend, then re-run 'task truenas'.
+      Run 'mise run proxmox' first to register iSCSI backend, then re-run 'mise run truenas'.
   when: _truenas_iscsi_device.stdout == ""
 
 - name: End play if iSCSI LUN not available

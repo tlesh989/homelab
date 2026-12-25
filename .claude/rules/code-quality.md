@@ -52,8 +52,8 @@ Format:
 
 Example:
 ```
-1. Add `truenas_verify_tls` default → verify: task lint passes
-2. Wire env var into docker-compose template → verify: task syntax passes
+1. Add `truenas_verify_tls` default → verify: mise run lint passes
+2. Wire env var into docker-compose template → verify: mise run syntax passes
 3. Deploy to kaz → verify: exporter scrapes without SSL error
 ```
 

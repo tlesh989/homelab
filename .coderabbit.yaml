@@ -175,11 +175,11 @@ reviews:
         - Workflows touching infrastructure (Terraform/Ansible) must require manual approval for `main`.
         - Flag `permissions: write-all` — use least-privilege permissions instead.
 
-    # ── Taskfile ──────────────────────────────────────────────────────────
-    - path: "Taskfile.yml"
+    # ── mise tasks ────────────────────────────────────────────────────────
+    - path: "mise.toml"
       instructions: |
-        Taskfile review:
-        - Each task must have `desc:` set.
+        mise tasks review:
+        - Each task must have `description` set.
         - Tasks invoking Ansible or Terraform should run through Doppler: `doppler run -- <cmd>`.
         - Destructive tasks (destroy, reset) must include a confirmation prompt or `--force` guard.
 

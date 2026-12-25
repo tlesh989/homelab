@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Managed by Ansible (roles/claude-code). Weekly drift summary: terraform plan,
-# ansible-playbook --check --diff (changed/failed tasks only) and task drift (image
+# ansible-playbook --check --diff (changed/failed tasks only) and mise run drift (image
 # tags), summarized by the Antigravity CLI (plan mode, read-only) and pushed to Pushover.
 # Every task check mode still runs (check_mode: false) is a read-only lookup.
 set -euo pipefail
@@ -34,7 +34,7 @@ images=$(timeout 600 scripts/check-image-drift.sh 2>&1) || images+=$'\n'"exit $?
 report=$(
   echo "## terraform plan (exit 0 = no changes, 2 = changes)"
   plan_rc=0
-  # Same wrapper as terraform/Taskfile.yml: secrets as TF_VAR_*, RustFS keys for the S3 backend.
+  # Same wrapper as scripts/terraform.sh: secrets as TF_VAR_*, RustFS keys for the S3 backend.
   plan=$(cd terraform && timeout 900 doppler run --name-transformer tf-var -- sh -c '
     export AWS_ACCESS_KEY_ID="$TF_VAR_rustfs_access_key" AWS_SECRET_ACCESS_KEY="$TF_VAR_rustfs_secret_key"
     terraform init -reconfigure -input=false -no-color >/dev/null && terraform plan -detailed-exitcode -input=false -no-color' 2>&1) || plan_rc=$?
@@ -49,7 +49,7 @@ report=$(
   # Exit bits 2/4/8 = failed/unreachable hosts/break-play (the recap shows which); any other bit is a crash or timeout (124)
   if (( check_rc & ~14 )); then echo "!! CHECK INCOMPLETE: ansible-playbook exited $check_rc"; fi
 
-  echo "## task drift (running image tag vs Renovate pin)"
+  echo "## mise run drift (running image tag vs Renovate pin)"
   echo "$images"
 )
 
@@ -59,8 +59,8 @@ image-tag drift script. Write plain text under 1000 characters for a phone notif
 First line: 'No drift' or the count of drifted items. Then one line per item:
 host or resource: what differs: one of
 - deploy: running image tags behind the repo pins (merged Renovate bumps). One line per host,
-  listing old->new tags and ending with the command to apply, 'task <host>' (Proxmox nodes
-  bupu/sturm/tika: 'task proxmox'). List these first.
+  listing old->new tags and ending with the command to apply, 'mise run <host>' (Proxmox nodes
+  bupu/sturm/tika: 'mise run proxmox'). List these first.
 - blocking: live state contradicts the repo, apply would change something real.
 - advisory: cosmetic or expected check-mode noise.
 Check mode reports some tasks as changed every run (commands without changed_when, package
@@ -74,7 +74,7 @@ status=0
 if [[ -z "$summary" ]]; then
   # agy sometimes hangs until the timeout; still send the image drift, the part to act on.
   pending=$(grep -E '^(DRIFT|ERROR) ' <<<"$images" | sed -E 's/^(DRIFT|ERROR) +//' || true)
-  summary="Drift summary failed (agy returned nothing). Image drift, deploy with task <host>:
+  summary="Drift summary failed (agy returned nothing). Image drift, deploy with mise run <host>:
 ${pending:-none}"
   status=1
 fi

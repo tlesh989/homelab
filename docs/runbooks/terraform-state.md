@@ -21,7 +21,7 @@ suspended HCP Terraform following unauthorized access (HCSEC-2026-64) with our s
 
 ## Daily use
 
-Always go through `task` (from `terraform/`): `task plan`, `task apply`. It maps Doppler's
+Always go through the mise tasks: `mise run tf:plan`, `mise run tf:apply`. They map Doppler's
 `RUSTFS_ACCESS_KEY`/`RUSTFS_SECRET_KEY` to `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` for the
 backend. A bare `terraform plan` fails on missing variables or S3 credentials.
 
@@ -53,7 +53,7 @@ backend. A bare `terraform plan` fails on missing variables or S3 credentials.
    ```
 
 3. Prove locking before trusting it: put a `homelab/terraform.tfstate.tflock` object, run
-   `task plan`, and expect `Error acquiring the state lock` (412). Then delete every version of
+   `mise run tf:plan`, and expect `Error acquiring the state lock` (412). Then delete every version of
    the lock object.
 
 ## Rotating the TLS cert

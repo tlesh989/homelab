@@ -29,15 +29,15 @@ Source of truth is `.claude/rules/` (Claude Code auto-loads it); `.agents/rules/
 ## Dev Commands
 
 ```bash
-mise install              # Install pinned tool versions (terraform, task, direnv, gh, bun, uv, ansible-core, ansible-lint, yamllint)
-task check                # Dry-run verify all hosts
-task syntax && task lint  # Fast linting/syntax checks
-task ping                 # Verify host connectivity
+mise install              # Install pinned tool versions (terraform, direnv, gh, bun, uv, ansible-core, ansible-lint, yamllint)
+mise run check            # Dry-run verify all hosts
+mise run syntax && mise run lint  # Fast linting/syntax checks
+mise run ping             # Verify host connectivity
 doppler run -- <cmd>      # Run any command with secrets
 ```
 
 Tool versions are pinned in `mise.toml` and shared across dev machines and the dalamar LXC — run `mise install`
-after cloning. `task` remains the task runner (Taskfile.yml); mise only manages tool versions.
+after cloning. mise is also the task runner: `mise tasks` lists the tasks defined in `mise.toml`.
 Ansible itself is installed via mise's `pipx:` backend (needs `uv`, also mise-managed) —
 there is no separate apt/pip install step for ansible.
 
@@ -85,7 +85,7 @@ apt-get -y             # Auto-confirm
 
 ## Definition of Done
 
-1. **Verify**: Run `task syntax`, `task lint`, and `task -d terraform test` (TF).
+1. **Verify**: Run `mise run syntax`, `mise run lint`, and `mise run tf:test` (TF).
 2. **Review**: CodeRabbit reviews the PR automatically on GitHub — no local run. Address its comments with `/fix-pr`.
 3. **Commit**: Use `feat:`, `fix:`, or `chore:` prefixes.
 4. **Land the plane**:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only: compares the Docker image tags pinned in roles/*/defaults/main.yml
 # (the ones Renovate bumps) with what is running on each inventory host.
-# `task check` cannot show this, because Docker tasks are skipped in check mode.
+# `mise run check` cannot show this, because Docker tasks are skipped in check mode.
 # An image pinned in several roles (dozzle, watchtower) passes when it matches any
 # of those pins; Renovate bumps them together, so they normally agree.
 # Exit 1: a running container is on a different tag than the repo pins.

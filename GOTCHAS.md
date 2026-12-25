@@ -58,7 +58,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 
 - **`[ERROR]: A worker was found in a dead state` on the Mac** → macOS ObjC fork safety kills Ansible
   forks (first seen in the minecraft role) → `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES`, set in
-  `Taskfile.yml` env and `mise.toml` `[env]`. If it recurs, the shell skipped both (no `mise activate`,
+  `mise.toml` `[env]`. If it recurs, the shell skipped it (no `mise activate`,
   raw `ansible-playbook`).
   (#356, homelab-lnch)
 - **`... is undefined` for a fact** → `ansible.cfg` sets `gathering = explicit` → in-house roles add a
@@ -70,18 +70,18 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **`Permission denied (publickey)` on a freshly bootstrapped LXC** → Doppler `SSH_PUBLIC_KEY` must be
   the public half of `~/.ssh/ansible_ed25519` → compare fingerprints with `ssh-keygen -y -f`.
 - **A static IP changed and the name stopped resolving** → Pi-hole is authoritative for `*.tlesh.xyz` →
-  update `pihole_local_hosts` (roles/pi-hole) and `docs/guides/ip-address-map.md`, then `task pi-hole`.
+  update `pihole_local_hosts` (roles/pi-hole) and `docs/guides/ip-address-map.md`, then `mise run pi-hole`.
 - **Every `*.tlesh.xyz` name stopped resolving after a Pi-hole auto-update/restart** → FTL v6 re-runs the
   v5 migration whenever `/etc/pihole/setupVars.conf` exists, clobbering `dns.hosts`, webserver port, etc.
-  (evidence: `/etc/pihole/migration_backup_v6/`) → never write setupVars.conf post-install; `task pi-hole`
+  (evidence: `/etc/pihole/migration_backup_v6/`) → never write setupVars.conf post-install; `mise run pi-hole`
   restores the settings. (homelab-q1q)
 - **`couldn't resolve module/action 'ansible.posix...'` (or another collection)** → collections load
   only from `galaxy_collections/` (`collections_path` in `ansible.cfg`; the old plural key was silently
   ignored, so `~/.ansible/collections` masked undeclared ones) → declare it in `requirements.yml`,
-  then `task reqs`.
+  then `mise run reqs`.
 - **Hosts run older image versions than the role defaults** → merged Renovate bumps are only applied
   when someone runs the playbook, and Docker deploy tasks skip in `--check` (`when: not
-  ansible_check_mode`), so `task check` hides the drift → deploy the host. (homelab-fiq)
+  ansible_check_mode`), so `mise run check` hides the drift → deploy the host. (homelab-fiq)
 - **Ubuntu hosts pile up security updates; unattended-upgrades logs "No packages found"** → a missing
   `;` in the Origins-Pattern block silently drops that origin (geerlingguy.security < 3.0.2; hosts keep
   the old file until the role is re-applied) → check
@@ -128,7 +128,7 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   → point Terraform `dns.servers` and Docker DNS at the gateway first (`1.1.1.1` as fallback).
 - **A device's NextDNS MAC mapping does nothing while the device is on Guest** → the NextDNS CLI uses the
   first matching rule, and the Guest subnet rule sat above the MAC rules → in `NEXTDNS_PROFILE_MAP`
-  (Doppler), put MAC rules above subnet rules, then run `task nextdns`.
+  (Doppler), put MAC rules above subnet rules, then run `mise run nextdns`.
 - **Recabling a Proxmox node to another sw-24 port brings back VLAN flooding into guests** → port
   settings stay with the port, not the device; a controller-default port trunks every VLAN → copy the
   node's custom setting (native Default, tagged Guest only) to the new port and reset the old one.

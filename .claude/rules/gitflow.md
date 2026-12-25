@@ -21,11 +21,11 @@
 ## Shipping (repo-specific rules for the shared `/ship` and `/fix-pr` skills)
 
 - PR base is always `main`.
-- Validators: `task syntax` and `task lint` (plus `task -d terraform test` for Terraform).
+- Validators: `mise run syntax` and `mise run lint` (plus `mise run tf:test` for Terraform).
 - Never stage `.vault_pass`, `vars/vault.yml`, or `*.tfvars`; flag any plaintext secret (secrets come from Doppler).
 
 ## Automation
 
-- **`ci.yml`**: Runs on push/PR to `main`. Executes Terraform `task ci` and Ansible syntax checks.
+- **`ci.yml`**: Runs on push/PR to `main`. Executes Terraform `mise run tf:ci` and Ansible syntax checks.
 - **`tailscale.yml`**: Syncs Tailscale ACLs.
 - **`renovate.json`**: Managed bot for dependency updates.

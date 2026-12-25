@@ -1,6 +1,6 @@
 # Arr Stack Manual Setup Guide
 
-This guide covers every one-time configuration step required after `task arr` deploys the stack, explains how the download-to-Plex pipeline works end-to-end, and answers how qBittorrent seeding, file movement, and automation all fit together.
+This guide covers every one-time configuration step required after `mise run arr` deploys the stack, explains how the download-to-Plex pipeline works end-to-end, and answers how qBittorrent seeding, file movement, and automation all fit together.
 
 All services are accessible at `arr.tlesh.xyz:<port>` over Tailscale.
 
@@ -41,7 +41,7 @@ qBittorrent auto-stops torrent; arr app removes it and deletes local file
 You copy files to /data/media/unprocessed/tv|movies|music/  (NFS — accessible from Mac)
          ↓
 For TV/Movies: Open Sonarr or Radarr → Manual Import → select the unprocessed dir
-For Music:     Run `task beets-import` first (see Step 6), then Lidarr → Manual Import
+For Music:     Run `mise run beets-import` first (see Step 6), then Lidarr → Manual Import
          ↓
 Arr app moves/renames files to /data/media/tv|movies|music/
          ↓
@@ -274,10 +274,10 @@ doppler run -- ansible arr -m shell -a \
 ### Run a real import
 
 ```bash
-task beets-import
+mise run beets-import
 ```
 
-This command (defined in `Taskfile.yml`):
+This command (defined in `mise.toml`):
 
 1. Runs `beet import -q` on `/data/media/unprocessed/music/`
 2. High-confidence matches are tagged and moved to `unprocessed/music-ready/`
@@ -292,7 +292,7 @@ After running:
 
 Options for files beets couldn't match:
 
-1. **Rename the file** to `Artist - Album - Track Title.flac` format and re-run `task beets-import`
+1. **Rename the file** to `Artist - Album - Track Title.flac` format and re-run `mise run beets-import`
 2. **Use MusicBrainz Picard** (desktop app) to tag manually, then drop the tagged files back into `unprocessed/music/` and re-run
 3. **Import directly via Lidarr** manual import if the files are already organized well enough
 
@@ -424,8 +424,8 @@ role creates them. See `docs/runbooks/uptime-kuma-monitors.md`.
 1. Copy files to `/data/media/unprocessed/tv/` or `unprocessed/movies/` (accessible from Mac via NFS or SCP)
 2. *(Optional but recommended for poorly-named files)* Run FileBot to normalize names first:
    ```bash
-   task filebot-rename-tv      # fixes TV file names using TheTVDB
-   task filebot-rename-movies  # fixes movie file names using TheMovieDB
+   mise run filebot-rename-tv      # fixes TV file names using TheTVDB
+   mise run filebot-rename-movies  # fixes movie file names using TheMovieDB
    ```
 3. Open Sonarr or Radarr → **Manual Import** → select the unprocessed directory
 4. Review matches, correct any errors, confirm
@@ -438,7 +438,7 @@ role creates them. See `docs/runbooks/uptime-kuma-monitors.md`.
 ### New music files you already have
 
 1. Copy files to `/data/media/unprocessed/music/`
-2. Run `task beets-import` from your Mac
+2. Run `mise run beets-import` from your Mac
 3. Open Lidarr → **Artists → Manual Import** → select `/data/media/unprocessed/music-ready/`
 4. Review and confirm; files move to `music/` and Plex is notified
 5. Check `music-review/` for anything that needs manual attention

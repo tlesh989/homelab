@@ -14,6 +14,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # `mise run` would otherwise install every tool in mise.toml, not just each job's install_args.
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 jobs:
   # Job to detect which files changed
   changes:
@@ -33,6 +37,7 @@ jobs:
             terraform:
               - 'terraform/**'
               - 'mise.toml'
+              - 'scripts/terraform.sh'
               - '.github/workflows/ci.yml'
             ansible:
               - 'main.yml'
@@ -47,7 +52,6 @@ jobs:
               - 'files/**'
               - 'scripts/ip_inventory.py'
               - 'tests/**'
-              - 'Taskfile.yml'
               - 'mise.toml'
               - 'requirements.txt'
               - '.github/workflows/ci.yml'
@@ -57,17 +61,17 @@ jobs:
     if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-latest
     env:
-      # Job-level so `task ci` (terraform init) actually uses it.
+      # Job-level so tf:ci (terraform init) actually uses it.
       TF_PLUGIN_CACHE_DIR: /home/runner/.terraform.d/plugin-cache
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Same versions as dev machines; mise.toml is the only pin.
-      - name: Install Terraform and Task from mise.toml
+      - name: Install Terraform from mise.toml
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          install_args: terraform task
+          install_args: terraform
 
       - name: Create Terraform plugin cache directory
         run: mkdir -p "$TF_PLUGIN_CACHE_DIR"
@@ -81,8 +85,7 @@ jobs:
             ${{ runner.os }}-terraform-providers-
 
       - name: Terraform Validate
-        working-directory: ./terraform
-        run: task ci
+        run: mise run tf:ci
 
   validate-ansible:
     needs: changes
@@ -93,10 +96,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Same versions as dev machines; mise.toml is the only pin. mise-action caches the installs.
-      - name: Install Ansible, ansible-lint, yamllint, Python and Task from mise.toml
+      - name: Install Ansible, ansible-lint, yamllint, and Python from mise.toml
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
-          install_args: python uv task pipx:ansible-core pipx:ansible-lint pipx:yamllint
+          install_args: python uv pipx:ansible-core pipx:ansible-lint pipx:yamllint
 
       - name: Cache Ansible Galaxy Roles/Collections
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -112,7 +115,7 @@ jobs:
           ansible-galaxy collection install -r requirements.yml -p galaxy_collections
 
       - name: Ansible Lint
-        run: task lint
+        run: mise run lint
 
       - name: Ansible Syntax Check
         run: ansible-playbook --syntax-check main.yml
@@ -126,7 +129,7 @@ jobs:
         run: .venv/bin/python -m pytest tests/test_ip_inventory.py -q
 
       - name: IP inventory drift check
-        run: task ip:check
+        run: mise run ip:check
 
   ci:
     if: always()

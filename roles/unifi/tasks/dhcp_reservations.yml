@@ -3,7 +3,7 @@
   ansible.builtin.assert:
     that:
       - lookup('env', 'UNIFI_API_KEY') | length > 0
-    fail_msg: "UNIFI_API_KEY environment variable must be set (run via doppler run -- or task unifi)"
+    fail_msg: "UNIFI_API_KEY environment variable must be set (run via doppler run -- or mise run unifi)"
 
 - name: Fetch all UniFi client records
   ansible.builtin.uri:

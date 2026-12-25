@@ -1,7 +1,7 @@
 terraform {
   required_version = "~> 1.17.0"
   # State on RustFS (S3) on ansalon, off the cluster Terraform manages. Credentials come from
-  # AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY (Taskfile maps them from Doppler's RUSTFS_* keys).
+  # AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY (scripts/terraform.sh maps them from Doppler's RUSTFS_* keys).
   # use_lockfile needs If-None-Match conditional writes, which RustFS honours (Garage doesn't).
   backend "s3" {
     bucket           = "terraform-state"

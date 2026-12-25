@@ -12,7 +12,7 @@
       - lookup('env', 'MINECRAFT_SERVER') | length > 0
     fail_msg: >-
       NEXTDNS_PROFILE_MAP must be non-empty with one "<mac|cidr>=<profile id>" (or bare profile id) per line,
-      and MINECRAFT_SERVER must be set (run via doppler run -- or task nextdns)
+      and MINECRAFT_SERVER must be set (run via doppler run -- or mise run nextdns)
 
 # no_log: the rendered diff would expose the MAC-to-profile map.
 - name: Render NextDNS CLI config

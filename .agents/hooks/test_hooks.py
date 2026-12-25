@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
         (main_repo, "git commit -m x", "deny"),
         (feat_repo, f"cd {main_repo} && git commit -m x", "deny"),
         (feat_repo, "git push --no-verify", "deny"),
-        (main_repo, "task lint", "allow"),
+        (main_repo, "mise run lint", "allow"),
     ]
     for cwd, cmd, expected in git_cases:
         out, _ = run_hook(
