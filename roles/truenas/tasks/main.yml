@@ -33,6 +33,9 @@
 - name: Configure UPS (NUT) monitoring
   ansible.builtin.include_tasks: ups.yml
 
+- name: Configure outgoing mail for alerts
+  ansible.builtin.include_tasks: mail.yml
+
 - name: Configure passwordless sudo commands
   ansible.builtin.include_tasks: sudo.yml
 
