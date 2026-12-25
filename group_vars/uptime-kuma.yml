@@ -2,7 +2,7 @@
 uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 
-# On flint's USB HDD, not the SD card (Kuma's SQLite writes on every check).
+# On flint's USB SSD, not the SD card (Kuma's SQLite writes on every check).
 uptime_kuma_base_path: /data/uptime-kuma
 uptime_kuma_data_path: /data/uptime-kuma/data
 

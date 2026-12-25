@@ -38,7 +38,7 @@
     - role: geerlingguy.security
 
 # Raspberry Pi 3 B+ off the Proxmox cluster (homelab-cs7s). Root stays on the SD card;
-# the USB HDD holds service data at /data. Runs before any Docker play so /data is
+# the USB SSD holds service data at /data. Runs before any Docker play so /data is
 # mounted before a service writes to it.
 - name: setup flint (Raspberry Pi)
   hosts: flint
@@ -46,9 +46,9 @@
   # A later failure must not drop the queued reboot: the Wi-Fi overlay only applies at boot.
   force_handlers: true
   vars:
-    # By WWN, not /dev/sda: any USB disk plugged in can take that name.
-    # Replacing the HDD: set this to its /dev/disk/by-id/wwn-* path, run once with -e flint_init_disk=true.
-    flint_data_disk: /dev/disk/by-id/wwn-0x50014ee2013fe953
+    # By serial, not /dev/sda: any USB disk plugged in can take that name. This SSD reports no WWN.
+    # Replacing the SSD: set this to its /dev/disk/by-id/ata-* path, run once with -e flint_init_disk=true.
+    flint_data_disk: /dev/disk/by-id/ata-CT120BX500SSD1_1838E1573F42
     flint_data_part: "{{ flint_data_disk }}-part1"
   tasks:
     # Wired only: Wi-Fi had joined the Guest SSID, bridging Guest and Default.
@@ -90,15 +90,15 @@
         sysctl_set: true
         sysctl_file: /etc/sysctl.d/99-tailscale.conf # Debian 13 ignores /etc/sysctl.conf at boot
 
-    - name: Check the data HDD is attached
+    - name: Check the data SSD is attached
       ansible.builtin.stat:
         path: "{{ flint_data_disk }}"
       register: flint_data_disk_stat
 
-    - name: Stop if the data HDD is missing
+    - name: Stop if the data SSD is missing
       ansible.builtin.assert:
         that: flint_data_disk_stat.stat.exists
-        fail_msg: "{{ flint_data_disk }} not found: attach the data HDD."
+        fail_msg: "{{ flint_data_disk }} not found: attach the data SSD."
 
     - name: Check for the data filesystem
       ansible.builtin.command: blkid -s LABEL -o value {{ flint_data_part }}
@@ -107,18 +107,18 @@
       failed_when: false
       check_mode: false
 
-    - name: Require approval before formatting the data HDD
+    - name: Require approval before formatting the data SSD
       ansible.builtin.assert:
         that: flint_data_label.stdout == 'data' or (flint_init_disk | default(false) | bool)
         fail_msg: "{{ flint_data_part }} has no 'data' filesystem. Re-run with -e flint_init_disk=true to wipe and format it."
 
-    # One-time wipe of the old partitions; skipped once the HDD holds a filesystem labelled "data".
-    - name: Wipe the USB HDD
+    # One-time wipe of the old partitions; skipped once the SSD holds a filesystem labelled "data".
+    - name: Wipe the USB SSD
       ansible.builtin.command: wipefs -a {{ flint_data_disk }}
       when: flint_data_label.stdout != 'data'
       changed_when: true
 
-    - name: Partition the USB HDD
+    - name: Partition the USB SSD
       community.general.parted:
         device: "{{ flint_data_disk }}"
         number: 1
@@ -143,7 +143,7 @@
         # The new partition starts where the old vfat one did, so its signature survives wipefs.
         force: "{{ flint_data_label.stdout != 'data' }}"
 
-    # nofail: a missing or browned-out HDD must not stop the Pi from booting.
+    # nofail: a missing or browned-out SSD must not stop the Pi from booting.
     - name: Mount the data filesystem
       ansible.posix.mount:
         path: /data
@@ -152,7 +152,7 @@
         opts: defaults,noatime,nofail,x-systemd.device-timeout=10s
         state: mounted
 
-    # Kuma's data lives on /data: with the HDD missing, Docker must stay down rather than
+    # Kuma's data lives on /data: with the SSD missing, Docker must stay down rather than
     # start Kuma on an empty directory on the SD card.
     - name: Create the Docker drop-in directory
       ansible.builtin.file:
