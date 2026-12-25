@@ -4,7 +4,7 @@ variable "default_node_name" {
   default     = "bupu"
 }
 
-# Secrets arrive as TF_VAR_* from `doppler run --name-transformer tf-var` (see Taskfile.yml).
+# Secrets arrive as TF_VAR_* from `doppler run --name-transformer tf-var` (see scripts/terraform.sh).
 # Variables keep them out of state, unlike the old doppler_secrets data source, which stored
 # the whole Doppler config there. Only root_password lands in state (LXC user_account).
 variable "pm_api_user" {

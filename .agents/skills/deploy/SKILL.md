@@ -15,9 +15,9 @@ Run a safe two-step deploy: dry-run first, then apply only if the user confirms.
 ## Steps
 
 1. Validate that `{{target}}` is one of: proxmox, tailscale, plex, kaz, arr, truenas, uptime-kuma, caddy, pi-hole
-2. Run `task {{target}} -- --check` to perform a dry-run
+2. Run `mise run {{target}} --check` to perform a dry-run
 3. Show the user the output and ask for explicit confirmation before proceeding
-4. Only if the user confirms, run `task {{target}}` to apply
+4. Only if the user confirms, run `mise run {{target}}` to apply
 
 ## Rules
 

@@ -31,11 +31,11 @@
     - _proxmox_iscsi_register.rc != 0
     - "'is not online' not in _proxmox_iscsi_register.stderr"
 
-- name: Warn — iSCSI storage not online yet (run task truenas first)
+- name: Warn — iSCSI storage not online yet (run mise run truenas first)
   ansible.builtin.debug:
     msg: >-
       iSCSI storage registration skipped: TrueNAS target not online yet.
-      Run 'task truenas' to configure TrueNAS iSCSI, then re-run 'task proxmox'.
+      Run 'mise run truenas' to configure TrueNAS iSCSI, then re-run 'mise run proxmox'.
   when:
     - _proxmox_iscsi_storage.rc != 0
     - _proxmox_iscsi_register is defined

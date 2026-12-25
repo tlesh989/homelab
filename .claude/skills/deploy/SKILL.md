@@ -4,7 +4,7 @@ description: "Run Ansible playbook with dry-run verification first"
 user-invocable: true
 arguments:
   - name: target
-    description: "Host task to deploy (one of the per-host tasks in Taskfile.yml, e.g. kaz, arr, uptime-kuma)"
+    description: "Host task to deploy (one of the per-host tasks in mise.toml, e.g. kaz, arr, uptime-kuma)"
     required: true
 ---
 
@@ -14,10 +14,10 @@ Run a safe two-step deploy: dry-run first, then apply only if the user confirms.
 
 ## Steps
 
-1. Validate that `{{target}}` is a per-host task in `Taskfile.yml` (`task --list` shows them)
-2. Run `task {{target}} -- --check` to perform a dry-run
+1. Validate that `{{target}}` is a per-host task in `mise.toml` (`mise tasks` shows them)
+2. Run `mise run {{target}} --check` to perform a dry-run
 3. Show the user the output and ask for explicit confirmation before proceeding
-4. Only if the user confirms, run `task {{target}}` to apply
+4. Only if the user confirms, run `mise run {{target}}` to apply
 
 ## Rules
 

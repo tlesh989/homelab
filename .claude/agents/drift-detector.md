@@ -11,10 +11,10 @@ Your job is to identify differences between the **declared state** (code in this
 
 ## Step 1: Terraform Drift
 
-Run a Terraform plan through `task`, which supplies the Doppler secrets and the RustFS state-backend keys:
+Run a Terraform plan through its mise task, which supplies the Doppler secrets and the RustFS state-backend keys:
 
 ```bash
-cd terraform && task plan 2>&1
+mise run tf:plan 2>&1
 ```
 
 Interpret the output:

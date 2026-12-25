@@ -12,7 +12,7 @@ caddy_tls_dir: "{{ caddy_install_dir }}/tls"
 # Restricted account that receives the cert push over SSH. Deliberately not
 # the shared `ansible` service account: ansible_user's authorized_key task
 # uses exclusive:true, which would silently strip this key on any future
-# `task caddy` run that re-applies the base LXC play.
+# `mise run caddy` run that re-applies the base LXC play.
 caddy_deploy_user: acme-deploy
 
 caddy_services:

@@ -34,9 +34,9 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 
 - **Provisioning**: [Terraform](https://www.terraform.io/) with [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider; state in S3 (RustFS on TrueNAS)
 - **Configuration**: [Ansible](https://docs.ansible.com/) with custom roles (installed via mise's `pipx:` backend)
-- **Tooling**: [mise](https://mise.jdx.dev/) pins tool versions (terraform, task, direnv, gh, bun, uv, ansible-core, ansible-lint)
+- **Tooling**: [mise](https://mise.jdx.dev/) pins tool versions (terraform, direnv, gh, bun, uv, ansible-core, ansible-lint)
 - **Secrets**: [Doppler](https://www.doppler.com/) — all secrets injected at runtime, nothing stored locally
-- **Automation**: [Task](https://taskfile.dev/) for orchestrating all operations
+- **Automation**: [mise tasks](https://mise.jdx.dev/tasks/) for orchestrating all operations
 - **Networking**: Tailscale for remote access; VLAN 233 (`192.168.233.0/24`) for homelab traffic
 - **Storage**: TrueNAS iSCSI backend → Proxmox LVM-thin (`truenas-lvm`); NFS for media
 - **Monitoring**: Beszel (hub + agents) for host/container metrics; Dozzle for logs; Uptime Kuma + Pushover for alerts
@@ -48,30 +48,30 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 # Prerequisite on minimal Linux hosts: unzip (needed by mise's npm:coderabbit install; preinstalled on macOS)
 sudo apt-get install -y unzip
 
-# Install pinned tool versions (terraform, task, ansible, ansible-lint, etc.)
+# Install pinned tool versions (terraform, ansible, ansible-lint, etc.)
 mise install
 
 # Install Ansible Galaxy roles/collections
-task reqs
+mise run reqs
 
 # Validate everything
-task syntax    # Check Ansible playbook syntax
-task lint      # Run ansible-lint
-task ping      # Test connectivity to all hosts
+mise run syntax    # Check Ansible playbook syntax
+mise run lint      # Run ansible-lint
+mise run ping      # Test connectivity to all hosts
 
 # Deploy (dry-run gate built in via /deploy skill)
-task proxmox    # Proxmox hypervisor configuration
-task truenas    # TrueNAS storage configuration
-task plex       # Plex media server
-task kaz        # kaz Docker host (Glance, Watchtower, Dozzle)
-task beszel     # Beszel monitoring (hub + agents)
-task arr        # Arr media stack
-task caddy      # Caddy reverse proxy
-task minecraft  # Minecraft Bedrock server
+mise run proxmox    # Proxmox hypervisor configuration
+mise run truenas    # TrueNAS storage configuration
+mise run plex       # Plex media server
+mise run kaz        # kaz Docker host (Glance, Watchtower, Dozzle)
+mise run beszel     # Beszel monitoring (hub + agents)
+mise run arr        # Arr media stack
+mise run caddy      # Caddy reverse proxy
+mise run minecraft  # Minecraft Bedrock server
 
 # Terraform (from terraform/)
-cd terraform && task      # fmt + validate + plan
-cd terraform && task apply
+mise run tf:plan   # fmt + validate + plan
+mise run tf:apply
 ```
 
 ## Repository Layout
@@ -80,7 +80,7 @@ cd terraform && task apply
 .
 ├── main.yml              # Master Ansible playbook
 ├── hosts                 # Inventory
-├── Taskfile.yml          # All automation commands
+├── mise.toml             # Tool versions and all automation commands
 ├── group_vars/           # Per-group Ansible variables
 ├── roles/                # Custom Ansible roles
 │   ├── proxmox/          # Hypervisor config, storage, networking
@@ -104,4 +104,4 @@ cd terraform && task apply
 
 ## Secrets
 
-All secrets are managed by [Doppler](https://www.doppler.com/) and injected via `doppler run`. The `task` commands handle this automatically — no `.env` files, no local vaults.
+All secrets are managed by [Doppler](https://www.doppler.com/) and injected via `doppler run`. The mise tasks handle this automatically — no `.env` files, no local vaults.

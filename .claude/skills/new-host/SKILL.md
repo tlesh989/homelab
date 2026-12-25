@@ -37,13 +37,13 @@ Run the `/new-service {{hostname}}` skill to create:
 ## Step 3 — Terraform Apply
 
 ```bash
-cd terraform && task plan
+mise run tf:plan
 ```
 
 Review the plan with the user. If it looks correct:
 
 ```bash
-cd terraform && task apply
+mise run tf:apply
 ```
 
 Wait for the LXC to be created. Confirm the container appears in Proxmox.
@@ -60,13 +60,13 @@ doppler run -- ansible-playbook -b playbooks/bootstrap.yml --limit <hostname> --
 ## Step 5 — Run Service Role
 
 ```bash
-task deploy -- <hostname>
+mise run deploy <hostname>
 ```
 
 Or if there's a dedicated task:
 
 ```bash
-task <hostname>
+mise run <hostname>
 ```
 
 Confirm the deployment passes with no errors.
@@ -74,17 +74,17 @@ Confirm the deployment passes with no errors.
 ## Step 6 — Verify Connectivity
 
 ```bash
-task ping
+mise run ping
 ```
 
 The new host should appear green. If it fails, stop and surface the error to the user.
 
 ## Step 7 — Remind User
 
-- Add a `task <hostname>` entry to `Taskfile.yml` if not already present (copy structure from an existing task)
+- Add a `[tasks.<hostname>]` entry to `mise.toml` if not already present (copy structure from an existing task)
 - Ensure the role is included in `main.yml` under the correct host group
 - Add any required Doppler secrets for the new service
-- Run `task check` to validate the full dry-run
+- Run `mise run check` to validate the full dry-run
 
 ## Rules
 

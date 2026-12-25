@@ -1,6 +1,5 @@
 [tools]
 terraform = "1.17.3"
-task = "3.55.0"
 direnv = "2.38.2"
 gh = "2.108.0"
 bun = "1.5.0"
@@ -24,5 +23,221 @@ node = "26.15.1"
 "aqua:aquasecurity/trivy" = "0.77.0"
 
 [env]
-# macOS: stops "A worker was found in a dead state" in Ansible forks run outside `task` (#356)
+# macOS: stops "A worker was found in a dead state" in Ansible forks (#356)
 OBJC_DISABLE_INITIALIZE_FORK_SAFETY = "YES"
+
+# --- Tasks: list them with `mise tasks`, run one with `mise run <task>`. ---
+# Extra arguments go to the task's last command: `mise run arr --check --diff`.
+
+# One host group. `limit` has no default on purpose: a task that forgets it fails instead of hitting every host.
+[task_templates.play]
+run = "doppler run -- ansible-playbook -b main.yml --limit {{ vars.limit }}"
+
+[tasks.proxmox]
+extends = "play"
+description = "Configure the Proxmox hosts"
+vars = { limit = "proxmox" }
+
+[tasks.truenas]
+extends = "play"
+description = "Configure TrueNAS (iSCSI targets, NFS shares, apps)"
+vars = { limit = "truenas" }
+
+[tasks.unifi]
+extends = "play"
+description = "Configure the UniFi network (DHCP reservations, port forwards)"
+vars = { limit = "unifi" }
+
+[tasks.nextdns]
+extends = "play"
+description = "Apply the NextDNS CLI config to the UniFi gateway (add --check --diff to preview)"
+vars = { limit = "unifi_gateway" }
+
+[tasks.tailscale]
+extends = "play"
+description = "Deploy the Tailscale host"
+vars = { limit = "tailscale" }
+
+[tasks.plex]
+extends = "play"
+description = "Deploy Plex"
+vars = { limit = "plex" }
+
+[tasks.arr]
+extends = "play"
+description = "Deploy the arr media stack"
+vars = { limit = "arr" }
+
+[tasks.tdarr-node]
+extends = "play"
+description = "Deploy the Tdarr transcode node (sturm)"
+vars = { limit = "tdarr_node" }
+
+[tasks.claude-code]
+extends = "play"
+description = "Deploy the Claude Code LXC"
+vars = { limit = "claude_code" }
+
+[tasks.uptime-kuma]
+extends = "play"
+description = "Deploy the Uptime Kuma monitoring server"
+vars = { limit = "uptime-kuma" }
+
+[tasks.caddy]
+extends = "play"
+description = "Deploy the Caddy reverse proxy"
+vars = { limit = "caddy" }
+
+[tasks.pi-hole]
+extends = "play"
+description = "Deploy Pi-hole"
+vars = { limit = "pi-hole" }
+
+[tasks.kaz]
+extends = "play"
+description = "Deploy the kaz Docker host (glance, watchtower, ddns)"
+vars = { limit = "kaz" }
+
+[tasks.minecraft]
+extends = "play"
+description = "Deploy the Minecraft Bedrock server"
+vars = { limit = "minecraft" }
+
+[tasks.minecraft2]
+extends = "play"
+description = "Deploy the second Minecraft Bedrock server (Noob's Jungle)"
+vars = { limit = "minecraft2" }
+
+[tasks.beszel]
+description = "Deploy Beszel monitoring (hub on kaz, agents on all monitored hosts)"
+run = [
+  "doppler run -- ansible beszel_hub:beszel_agents -m ping",
+  "doppler run -- ansible-playbook -b playbooks/beszel.yml --limit beszel_hub,beszel_agents",
+]
+
+[tasks.barlo]
+description = "Deploy the barlo remote site server"
+run = [
+  "doppler run -- ansible barlo -m ping",
+  "doppler run -- ansible-playbook -b main.yml --limit barlo",
+]
+
+# The host group is the first extra argument; without one, ansible-playbook rejects the empty --limit.
+[tasks.deploy]
+description = "Deploy any host group: mise run deploy <group> [--check]"
+run = "doppler run -- ansible-playbook -b main.yml --limit"
+
+[tasks.check]
+description = "Dry-run every host"
+run = "doppler run -- ansible-playbook -b main.yml --limit all --check"
+
+[tasks.syntax]
+description = "Check playbook syntax"
+run = "doppler run -- ansible-playbook -b main.yml --limit all --syntax-check"
+
+[tasks.lint]
+description = "Lint the project"
+run = "ansible-lint ."
+
+[tasks.ping]
+description = "Test connectivity to all hosts"
+run = "ansible all -m ping"
+
+[tasks.drift]
+description = "Compare Renovate-pinned Docker image tags with what each host is running (read-only)"
+run = "scripts/check-image-drift.sh"
+
+[tasks.reqs]
+description = "Install Ansible Galaxy requirements"
+run = "ansible-galaxy install -r requirements.yml --force-with-deps"
+
+[tasks.setup]
+description = "Write the ansible SSH private key from Doppler to ~/.ssh/ansible_ed25519 (run once per machine)"
+run = '''doppler run -- sh -c 'test -n "$ANSIBLE_SSH_PRIVATE_KEY" || { echo "ANSIBLE_SSH_PRIVATE_KEY missing" >&2; exit 1; } && mkdir -p ~/.ssh && printf "%s\n" "$ANSIBLE_SSH_PRIVATE_KEY" | install -m 600 /dev/stdin ~/.ssh/ansible_ed25519' '''
+
+[tasks.bootstrap]
+description = "Bootstrap new servers (run once on fresh deployments)"
+run = "doppler run -- ansible-playbook playbooks/bootstrap.yml --tags bootstrap"
+
+[tasks.bootstrap-lxc]
+description = "Bootstrap a new LXC (run once): mise run bootstrap-lxc <hostname>"
+run = "doppler run -- ansible-playbook playbooks/bootstrap.yml --tags bootstrap -e ansible_user=root --limit"
+
+[tasks."ip:check"]
+description = "Repo-internal IP/DNS drift check (no network, CI-safe)"
+run = ".venv/bin/python scripts/ip_inventory.py check"
+
+[tasks."ip:reconcile"]
+description = "IP drift check + live UniFi reconcile (local only)"
+run = "doppler run -- .venv/bin/python scripts/ip_inventory.py reconcile"
+
+[tasks."ip:next"]
+description = "Next free static IP, or check one: mise run ip:next 192.168.233.42"
+run = "doppler run -- .venv/bin/python scripts/ip_inventory.py next"
+
+# Media imports on the arr host. The path and IDs come from the Ansible vars, read when a task runs.
+[task_templates.arr-media.vars]
+media = '''{{ exec(command="awk -F': ' '/^arr_media_path:/ {print $2}' " ~ config_root ~ "/group_vars/arr.yml") }}'''
+puid = '''{{ exec(command="awk -F': ' '/^arr_puid:/ {print $2}' " ~ config_root ~ "/roles/arr/defaults/main.yml") }}'''
+pgid = '''{{ exec(command="awk -F': ' '/^arr_pgid:/ {print $2}' " ~ config_root ~ "/roles/arr/defaults/main.yml") }}'''
+
+[tasks.beets-import]
+extends = "arr-media"
+description = "Run beets music import on the arr host (tags high-confidence, sweeps rest to music-review)"
+run = '''doppler run -- ansible arr -b -m shell -a "docker exec beets beet import -q {{ vars.media }}/unprocessed/music && find {{ vars.media }}/unprocessed/music -mindepth 1 -maxdepth 1 -exec mv '{}' {{ vars.media }}/unprocessed/music-review/ \; || true"'''
+
+[tasks.filebot-rename-tv]
+extends = "arr-media"
+description = "Rename TV files in unprocessed/tv/ using TheTVDB (run before Sonarr manual import)"
+run = '''doppler run -- ansible arr -b -m shell -a 'docker exec -u {{ vars.puid }}:{{ vars.pgid }} -e FILEBOT_OPTS="-Dnet.filebot.xattr.enable=false -Djava.util.prefs.userRoot=/tmp" filebot filebot -rename -r {{ vars.media }}/unprocessed/tv --db TheTVDB --format "{n}/Season {s.pad(2)}/{n} - {s00e00} - {t}" --output {{ vars.media }}/unprocessed/tv --action MOVE --conflict skip -non-strict --log-file /data/filebot.log; ec=$?; [ $ec -le 2 ]' '''
+
+[tasks.filebot-rename-movies]
+extends = "arr-media"
+description = "Rename movie files in unprocessed/movies/ using TheMovieDB and wrap each in its own dir (run before Radarr import)"
+run = [
+  '''doppler run -- ansible arr -b -m shell -a 'docker exec -u {{ vars.puid }}:{{ vars.pgid }} -e FILEBOT_OPTS="-Dnet.filebot.xattr.enable=false -Djava.util.prefs.userRoot=/tmp" filebot filebot -rename -r {{ vars.media }}/unprocessed/movies --db TheMovieDB --format "{n} ({y})" --output {{ vars.media }}/unprocessed/movies --action MOVE --conflict skip -non-strict --log-file /data/filebot.log; ec=$?; [ $ec -le 2 ]' ''',
+  '''doppler run -- ansible arr -b -m shell -a 'bash -c "set -o pipefail; find {{ vars.media }}/unprocessed/movies -maxdepth 1 -type f \( -iname \"*.mp4\" -o -iname \"*.m4v\" -o -iname \"*.mkv\" -o -iname \"*.avi\" \) -print0 | while IFS= read -r -d \"\" f; do dir=\"\${f%.*}\"; mkdir -p \"\$dir\"; mv \"\$f\" \"\$dir/\"; done"' ''',
+  '''doppler run -- ansible arr -b -m shell -a "chown -R {{ vars.puid }}:{{ vars.pgid }} {{ vars.media }}/unprocessed/movies"''',
+]
+
+[tasks."tf:init"]
+description = "Initialize Terraform"
+dir = "{{ config_root }}/terraform"
+run = "../scripts/terraform.sh init"
+
+[tasks."tf:ci"]
+description = "Terraform init, fmt and validate without secrets (CI)"
+dir = "{{ config_root }}/terraform"
+run = [
+  "terraform init -backend=false -input=false",
+  "terraform fmt -check -recursive",
+  "terraform validate -no-color",
+]
+
+[tasks."tf:test"]
+description = "Terraform init, fmt and validate"
+dir = "{{ config_root }}/terraform"
+run = [
+  # Wrapped: an initialized dir loads the S3 backend even with -backend=false.
+  "../scripts/terraform.sh init -backend=false",
+  "terraform fmt -check -recursive",
+  "terraform validate",
+]
+
+[tasks."tf:plan"]
+description = "Format check, validate and plan; saves tfplan.out"
+dir = "{{ config_root }}/terraform"
+run = [
+  "../scripts/terraform.sh init -upgrade",
+  "terraform fmt -check -recursive",
+  "terraform validate",
+  "../scripts/terraform.sh plan -out=tfplan.out",
+]
+
+[tasks."tf:apply"]
+description = "Apply the plan saved by tf:plan (does not ask again)"
+dir = "{{ config_root }}/terraform"
+run = [
+  "../scripts/terraform.sh apply tfplan.out",
+  "rm -f tfplan.out",
+]

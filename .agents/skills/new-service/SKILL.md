@@ -39,10 +39,10 @@ When the user runs `/new-service <name>`, scaffold a complete new homelab servic
    See `docs/runbooks/uptime-kuma-monitors.md`.
 
 7. **Remind the user** to:
-   - Add `task <name>` entry to `Taskfile.yml` (copy structure from an existing task)
+   - Add a `[tasks.<name>]` entry to `mise.toml` (copy structure from an existing task)
    - Include the new role in `main.yml` under the appropriate hosts
    - Add Doppler secrets if needed
-   - Run `task check` after wiring everything up
+   - Run `mise run check` after wiring everything up
    - After deploying, prove the Kuma monitor can go red (point it at a dead port, then revert)
 
 ## Conventions
