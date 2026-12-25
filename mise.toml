@@ -197,7 +197,7 @@ description = "Rename movie files in unprocessed/movies/ using TheMovieDB and wr
 run = [
   '''doppler run -- ansible arr -b -m shell -a 'docker exec -u {{ vars.puid }}:{{ vars.pgid }} -e FILEBOT_OPTS="-Dnet.filebot.xattr.enable=false -Djava.util.prefs.userRoot=/tmp" filebot filebot -rename -r {{ vars.media }}/unprocessed/movies --db TheMovieDB --format "{n} ({y})" --output {{ vars.media }}/unprocessed/movies --action MOVE --conflict skip -non-strict --log-file /data/filebot.log; ec=$?; [ $ec -le 2 ]' ''',
   '''doppler run -- ansible arr -b -m shell -a 'bash -c "set -o pipefail; find {{ vars.media }}/unprocessed/movies -maxdepth 1 -type f \( -iname \"*.mp4\" -o -iname \"*.m4v\" -o -iname \"*.mkv\" -o -iname \"*.avi\" \) -print0 | while IFS= read -r -d \"\" f; do dir=\"\${f%.*}\"; mkdir -p \"\$dir\"; mv \"\$f\" \"\$dir/\"; done"' ''',
-  '''doppler run -- ansible arr -b -m shell -a "chown -R {{ vars.puid }}:{{ vars.pgid }} {{ vars.media }}/unprocessed/movies"''',
+  '''doppler run -- ansible arr -b -m shell -a "chown -R {{ vars.puid }}:{{ vars.pgid }} {{ vars.media }}/unprocessed/movies" #''', # the trailing # discards extra arguments: --check would only reach this step
 ]
 
 [tasks."tf:init"]
@@ -239,5 +239,5 @@ description = "Apply the plan saved by tf:plan (does not ask again)"
 dir = "{{ config_root }}/terraform"
 run = [
   "../scripts/terraform.sh apply tfplan.out",
-  "rm -f tfplan.out",
+  "rm -f tfplan.out #", # the trailing # discards extra arguments, which rm would delete
 ]

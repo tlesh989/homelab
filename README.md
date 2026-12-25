@@ -69,8 +69,8 @@ mise run arr        # Arr media stack
 mise run caddy      # Caddy reverse proxy
 mise run minecraft  # Minecraft Bedrock server
 
-# Terraform (from terraform/)
-mise run tf:plan   # fmt + validate + plan
+# Terraform
+mise run tf:plan   # fmt check + validate + plan
 mise run tf:apply
 ```
 
