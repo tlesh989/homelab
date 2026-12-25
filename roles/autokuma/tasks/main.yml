@@ -55,9 +55,7 @@
       # an unset Doppler secret in a label (e.g. a push token) reads as ''
       - autokuma_labels.values() | select('equalto', '') | list | length == 0
     fail_msg: "AUTOKUMA_USERNAME, AUTOKUMA_PASSWORD and every autokuma_labels value must be set via Doppler."
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode
 
 - name: Deploy AutoKuma container
   community.docker.docker_container:
@@ -82,6 +80,4 @@
     security_opts: "{{ ['apparmor:unconfined'] if 'lxc' in group_names else [] }}"
   become: true
   no_log: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode

@@ -29,9 +29,7 @@
     volumes:
       - "{{ rustdesk_data_path }}:/root"
   become: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode
 
 - name: Deploy hbbr container (RustDesk relay)
   community.docker.docker_container:
@@ -46,6 +44,4 @@
     volumes:
       - "{{ rustdesk_data_path }}:/root"
   become: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode

@@ -32,9 +32,7 @@
       - lookup('env', 'BOOKORBIT_JWT_SECRET') | length > 0
       - lookup('env', 'BOOKORBIT_SETUP_BOOTSTRAP_TOKEN') | length > 0
     fail_msg: "BOOKORBIT_POSTGRES_PASSWORD, BOOKORBIT_JWT_SECRET, and BOOKORBIT_SETUP_BOOTSTRAP_TOKEN must all be set via Doppler."
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode
 
 - name: Deploy BookOrbit Postgres container
   community.docker.docker_container:
@@ -60,9 +58,7 @@
       PGDATA: /var/lib/postgresql/data/pgdata
   become: true
   no_log: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode
 
 - name: Deploy BookOrbit app container
   community.docker.docker_container:
@@ -96,6 +92,4 @@
       kuma.bookorbit-app.http.notification_id_list: '{"1": true, "2": true}'
   become: true
   no_log: true
-  when:
-    - not ansible_check_mode
-    - not (molecule_testing | default(false))
+  when: not ansible_check_mode
