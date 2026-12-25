@@ -73,7 +73,9 @@ same host as the monitors that reference it.
 
 ## Conventions
 
-- Heartbeat interval 60 s, retries 0, accepted status 200-299 (Kuma defaults).
+- Heartbeat interval 60 s, accepted status 200-299 (Kuma defaults).
+- HTTP monitors retry twice, so they alert on the third failed check in a row, about 2 minutes after the first.
+  Set in the `autokuma` role; other monitor types alert on the first.
 - HTTP monitors target IPs, not `*.tlesh.xyz` names, so a DNS outage doesn't mask service health.
   DNS and the Caddy proxy path are covered by **DNS & Proxy** (homelab-q1q, homelab-dt8).
 - Proxmox node monitors set `ignore_tls: true` (self-signed certs).
