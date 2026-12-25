@@ -52,6 +52,12 @@ truenas_rustfs_uid: 10001 # the image's rustfs user
 truenas_rustfs_port: 9000
 truenas_rustfs_console_port: 9001
 
+# Front-panel LEDs (see front_leds.yml). Drive bays 1-4 are ata1-4 on the DXP4800 Plus, the daemon's default.
+truenas_front_leds_app_name: "ugreen-leds"
+# renovate: datasource=docker depName=python
+truenas_front_leds_image_tag: "3.14-alpine"
+truenas_front_leds_image: "python:{{ truenas_front_leds_image_tag }}"
+
 # iSCSI CHAP authentication (homelab-1it).
 # DANGER: enabling CHAP on a target that backs live Proxmox VM disks (pve-iscsi
 # LVM) will break those disks unless the Proxmox initiators are configured with

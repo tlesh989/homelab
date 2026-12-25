@@ -41,3 +41,6 @@
   when:
     - lookup('env', 'BESZEL_KEY') | length > 0
     - lookup('env', 'BESZEL_TOKEN') | length > 0
+
+- name: Deploy front LED daemon as a custom app
+  ansible.builtin.include_tasks: front_leds.yml
