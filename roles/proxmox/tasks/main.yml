@@ -50,12 +50,6 @@
   ansible.builtin.include_tasks: ha.yml
   when: not proxmox_disable_ha and proxmox_ha_guests | length > 0
 
-- name: Remove legacy pveproxy cert sudoers rule
-  ansible.builtin.file:
-    path: /etc/sudoers.d/92-pveproxy-cert-refresh
-    state: absent
-  become: true
-
 - name: Install Tailscale certificate renewal script
   ansible.builtin.copy:
     src: proxmox_tailscale_ssl.sh
