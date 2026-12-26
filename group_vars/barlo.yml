@@ -4,7 +4,9 @@ tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 # barlo is only reachable over Tailscale. Hosts not on the tailnet (the dalamar LXC) reach
 # it by jumping through flint, which is; the home subnet routers (.21, standby flint) only route tailnet -> LAN.
 # Literal (no templating): the bootstrap play reads it via hostvars, where nested lookups fail.
+# ServerAlive: a dead bakery link must fail barlo, not hang a play that other hosts are waiting on.
 ansible_ssh_common_args: >-
+  -o ServerAliveInterval=15 -o ServerAliveCountMax=4
   -o ProxyCommand="ssh -W %h:%p -i ~/.ssh/ansible_ed25519 -o BatchMode=yes ansible@192.168.233.25"
 uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
