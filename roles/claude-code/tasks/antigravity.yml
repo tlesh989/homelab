@@ -12,4 +12,10 @@
     executable: /bin/bash
   become: true
   become_user: "{{ claude_code_user }}"
+  register: _claude_code_antigravity
   failed_when: false
+
+- name: Report a failed Antigravity daemon install
+  ansible.builtin.debug:
+    msg: "Install failed (expected until the manual sign-in above): {{ _claude_code_antigravity.stderr | default('', true) }}"
+  when: _claude_code_antigravity.rc | default(0) != 0
