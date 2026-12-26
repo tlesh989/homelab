@@ -7,5 +7,3 @@ ax88179b_enabled: false
 ax88179b_driver_version: "4.1.0"
 ax88179b_dkms_name: "asix-ax88179"
 ax88179b_module_name: "ax_usb_nic"
-ax88179b_usb_vendor: "0b95"
-ax88179b_usb_product: "1790"

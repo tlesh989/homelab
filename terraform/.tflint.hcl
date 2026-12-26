@@ -37,10 +37,6 @@ rule "terraform_required_providers" {
   enabled = true
 }
 
-rule "terraform_unused_declarations" {
-  enabled = false  # Modules may expose vars for future use
-}
-
 rule "terraform_comment_syntax" {
   enabled = true  # Enforce consistent comment style (# vs //)
 }
