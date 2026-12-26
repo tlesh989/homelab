@@ -384,6 +384,7 @@
     - role: uptime_kuma
     - role: autokuma
     - role: kuma_heartbeat
+    - role: mailrise
 
 - name: Configure dalamar LXC (claude-code role)
   hosts: claude_code

@@ -1,0 +1,18 @@
+# Mailrise from its main branch: 1.4.0 (2023) pins libraries too old for Python 3.13, and the
+# Docker image is not rebuilt for security fixes.
+mailrise @ git+https://github.com/YoRyan/mailrise@60d485e2ae22ae09ddeac25565c48e3455a8c1a7
+apprise==1.13.1 # Mailrise crashes at startup with 2.x
+aiosmtpd==1.4.6
+PyYAML==6.0.5
+# Pulled in by the packages above; pinned so Renovate updates them too.
+atpublic==9.0.0
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+idna==3.22
+markdown==3.11.5
+oauthlib==4.0.1
+requests==2.34.2
+requests-oauthlib==2.0.0
+urllib3==2.8.1

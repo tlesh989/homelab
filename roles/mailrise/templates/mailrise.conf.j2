@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+configs:
+  # Any recipient: the sending device's address does not matter, only its login.
+  "*@*":
+    urls:
+      # split: Pushover refuses messages over 1024 characters.
+      - "pover://{{ mailrise_pushover_user_key }}@{{ mailrise_pushover_api_token }}?overflow=split"
+    mailrise:
+      title_template: "$subject"
+listen:
+  host: "{{ mailrise_host }}"
+  port: {{ mailrise_port }}
+smtp:
+  auth:
+    basic:
+      {{ mailrise_username }}: {{ mailrise_password | to_json }}

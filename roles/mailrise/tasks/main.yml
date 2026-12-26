@@ -1,0 +1,77 @@
+---
+- name: Ensure the relay login and Pushover keys are set
+  ansible.builtin.assert:
+    that:
+      - mailrise_password | length > 0
+      - mailrise_pushover_api_token | length > 0
+      - mailrise_pushover_user_key | length > 0
+    fail_msg: Set MAILRISE_PASSWORD, PUSHOVER_API_TOKEN and PUSHOVER_USER_KEY in Doppler.
+    quiet: true
+
+- name: Install Python venv, packaging and git
+  ansible.builtin.package:
+    name:
+      - git
+      - python3-packaging # needed by the pip module
+      - python3-venv
+    state: present
+  become: true
+
+- name: Write the pinned Python requirements
+  ansible.builtin.copy:
+    src: requirements.txt
+    dest: /etc/mailrise-requirements.txt
+    mode: "0644"
+  become: true
+
+- name: Install Mailrise
+  ansible.builtin.pip:
+    requirements: /etc/mailrise-requirements.txt
+    virtualenv: /opt/mailrise
+    virtualenv_command: python3 -m venv
+  become: true
+  when: not ansible_check_mode
+  notify: Restart mailrise
+
+- name: Write the Mailrise config (holds the login and Pushover keys)
+  ansible.builtin.template:
+    src: mailrise.conf.j2
+    dest: /etc/mailrise.conf
+    mode: "0600"
+  become: true
+  no_log: true
+  notify: Restart mailrise
+
+- name: Install the Mailrise service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/mailrise.service
+    content: |
+      [Unit]
+      Description=Mail to Pushover relay (Mailrise)
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      DynamicUser=true
+      # systemd reads the root-only config and hands the service a private copy.
+      LoadCredential=mailrise.conf:/etc/mailrise.conf
+      ExecStart=/opt/mailrise/bin/mailrise ${CREDENTIALS_DIRECTORY}/mailrise.conf
+      Restart=always
+      RestartSec=10
+      MemoryMax=128M
+      ProtectHome=true
+
+      [Install]
+      WantedBy=multi-user.target
+    mode: "0644"
+  become: true
+  notify: Restart mailrise
+
+- name: Enable Mailrise
+  ansible.builtin.systemd:
+    name: mailrise
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+  when: not ansible_check_mode

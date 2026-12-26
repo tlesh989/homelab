@@ -54,7 +54,7 @@ AutoKuma monitors get no notification unless they list one, so a monitor without
 | Group | Monitors | Defined in |
 |---|---|---|
 | Core Services | Pi-hole (port 53), Plex, Home Assistant | `autokuma_static_monitors` in `group_vars/uptime-kuma.yml` |
-| Infrastructure | Tika, Bupu, Sturm, TrueNAS | `autokuma_static_monitors` |
+| Infrastructure | Tika, Bupu, Sturm, TrueNAS, Mail relay (port 8025) | `autokuma_static_monitors` |
 | DNS & Proxy | DNS: Pi-hole, DNS: Gateway, DNS: Pi-hole upstream, Glance (Caddy) | `autokuma_static_monitors` |
 | Cakery | barlo / bakery WAN (push), barlo resources (push: CPU, memory, disk), SmokePing (barlo), Bakery status page (barlo) | `autokuma_labels` in `group_vars/uptime-kuma.yml` (group in `autokuma_static_monitors`) |
 | Arr Stack | Sonarr, Radarr, Prowlarr, Bazarr, Lidarr, Beets, Seerr, qBittorrent, Tdarr | Docker labels in `roles/arr/templates/docker-compose.yml.j2`; group in `group_vars/arr.yml` |

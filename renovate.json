@@ -40,6 +40,13 @@
   ],
   "packageRules": [
     {
+      "description": "Mailrise crashes at startup with apprise 2.x",
+      "matchPackageNames": [
+        "apprise"
+      ],
+      "allowedVersions": "<2"
+    },
+    {
       "description": "Major updates can break a service, and a merged bump ships with the next unrelated deploy; review them instead of automerging",
       "matchUpdateTypes": [
         "major"

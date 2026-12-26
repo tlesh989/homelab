@@ -127,6 +127,13 @@ autokuma_static_monitors:
     url: "http://{{ hostvars['ansalon'].ansible_host }}"
     parent_name: infrastructure
     notification_id_list: { "1": true, "2": true }
+  mail-relay:
+    type: port
+    name: Mail relay
+    hostname: "{{ ansible_host }}"
+    port: 8025 # mailrise_port
+    parent_name: infrastructure
+    notification_id_list: { "1": true, "2": true }
   dns-proxy:
     type: group
     name: DNS & Proxy

@@ -79,16 +79,17 @@ truenas_ups_force_update: false
 # immediately on LOWBATT/FSD) can unmount hard NFS and iSCSI first (homelab-im1).
 truenas_ups_shutdowncmd: "/sbin/shutdown -P +2"
 
-# Outgoing mail for alerts (mail.yml). Keys are mail.update fields.
+# Outgoing mail for alerts (mail.yml), through the Mailrise relay on flint, which sends them to
+# Pushover. Keys are mail.update fields.
 truenas_mail:
-  fromemail: "thomas.lesh+truenas@gmail.com"
+  fromemail: "truenas@tlesh.xyz"
   fromname: "TrueNAS"
-  outgoingserver: "smtp.gmail.com"
-  port: 587
-  security: "TLS"
+  outgoingserver: "{{ hostvars['flint.tlesh.xyz'].ansible_host }}"
+  port: 8025
+  security: "PLAIN" # LAN only; the login works nowhere else
   smtp: true
-  user: "thomas.lesh@gmail.com"
-  pass: "{{ lookup('env', 'GMAIL_APP_PASSWORD') | replace(' ', '') }}" # Google shows it with spaces
+  user: "homelab"
+  pass: "{{ lookup('env', 'MAILRISE_PASSWORD') }}"
 
 # Offsite cloud sync (cloudsync.yml). The credential is made in the UI (Google OAuth).
 truenas_cloudsync_credential: "Google Drive"

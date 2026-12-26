@@ -1,0 +1,8 @@
+---
+# Mail relay for devices that can only alert by email: every message becomes a Pushover alert.
+mailrise_host: "{{ ansible_host }}" # LAN address only
+mailrise_port: 8025
+mailrise_username: homelab
+mailrise_password: "{{ lookup('env', 'MAILRISE_PASSWORD') }}"
+mailrise_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
+mailrise_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
