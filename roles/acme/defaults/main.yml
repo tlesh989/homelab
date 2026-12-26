@@ -1,5 +1,4 @@
 ---
-acme_domain: "tlesh.xyz"
 acme_wildcard: "*.tlesh.xyz"
 acme_cert_dir: "/etc/ssl/homelab"
 acme_acmesh_home: "/root/.acme.sh"
