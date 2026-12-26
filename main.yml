@@ -206,7 +206,6 @@
     - role: users
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
-    - role: install_script
     - role: ax88179b
       when: ax88179b_enabled | default(false)
       tags: [ax88179b]

@@ -4,10 +4,6 @@
     gather_subset:
       - pkg_mgr
 
-- name: Merge package lists
-  ansible.builtin.set_fact:
-    _packages_combined: "{{ package_list + package_list_group + package_list_host }}"
-
 - name: Refresh apt cache
   ansible.builtin.apt:
     update_cache: "{{ package_update_cache }}"
@@ -18,7 +14,7 @@
   ansible.builtin.apt:
     name: "{{ item.apt | default(item.name) }}"
     state: "{{ item.state | default(package_state) }}"
-  loop: "{{ _packages_combined }}"
+  loop: "{{ package_list }}"
   when:
     - ansible_facts.pkg_mgr == 'apt'
     - not (item.apt_ignore | default(false) | bool)
@@ -45,20 +41,6 @@
     - "'lxc' in group_names"
     - _packages_apparmor.status.ActiveState | default('') == 'failed'
     - not ansible_check_mode
-
-- name: Refresh dnf cache
-  ansible.builtin.dnf:
-    update_cache: "{{ package_update_cache }}"
-  when: ansible_facts.pkg_mgr == 'dnf'
-
-- name: Install packages (dnf)
-  ansible.builtin.dnf:
-    name: "{{ item.dnf | default(item.name) }}"
-    state: "{{ item.state | default(package_state) }}"
-  loop: "{{ _packages_combined }}"
-  when:
-    - ansible_facts.pkg_mgr == 'dnf'
-    - not (item.dnf_ignore | default(false) | bool)
 
 # Unattended upgrades leave .debs behind; autoclean alone let 1.3G pile up (homelab-j5vu).
 - name: Clean apt package cache weekly
