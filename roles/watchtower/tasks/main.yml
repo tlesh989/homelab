@@ -5,6 +5,14 @@
     state: present
   become: true
 
+- name: Check the Pushover keys are set
+  ansible.builtin.assert:
+    that:
+      - watchtower_pushover_api_token | length > 0
+      - watchtower_pushover_user_key | length > 0
+    fail_msg: PUSHOVER_API_TOKEN or PUSHOVER_USER_KEY is empty. Run this through doppler.
+    quiet: true
+
 - name: Deploy Watchtower container
   community.docker.docker_container:
     name: watchtower

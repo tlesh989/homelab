@@ -1,10 +1,4 @@
 ---
-# Watchtower moved to its own role; this file held the Pushover keys.
-- name: Remove the old watchtower env file
-  ansible.builtin.file:
-    path: "{{ uptime_kuma_base_path }}/compose/watchtower.env"
-    state: absent
-
 - name: Deploy docker-compose.yml
   ansible.builtin.template:
     src: docker-compose.yml.j2
@@ -14,9 +8,17 @@
     mode: "0644"
   notify: restart uptime-kuma
 
+# Watchtower moved to its own role; this file held the Pushover keys.
+- name: Remove the old watchtower env file
+  ansible.builtin.file:
+    path: "{{ uptime_kuma_base_path }}/compose/watchtower.env"
+    state: absent
+
 - name: Start uptime-kuma Docker Compose stack
   community.docker.docker_compose_v2:
     project_src: "{{ uptime_kuma_base_path }}"
     state: present
     pull: missing
+    # Removes the Watchtower this stack used to run, so the watchtower role starts clean.
+    remove_orphans: true
   when: not ansible_check_mode
