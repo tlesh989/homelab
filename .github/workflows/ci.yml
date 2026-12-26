@@ -30,6 +30,8 @@ jobs:
       ansible: ${{ steps.filter.outputs.ansible }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         id: filter
         with:
@@ -66,6 +68,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # Same versions as dev machines; mise.toml is the only pin.
       - name: Install Terraform from mise.toml
@@ -94,6 +98,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # Same versions as dev machines; mise.toml is the only pin. mise-action caches the installs.
       - name: Install Ansible, ansible-lint, yamllint, and Python from mise.toml
