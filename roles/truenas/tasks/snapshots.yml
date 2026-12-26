@@ -1,7 +1,8 @@
 ---
 # tasks file for truenas — periodic ZFS snapshot tasks (data-safety, homelab-1it)
 # ZFS snapshots are copy-on-write: cheap deltas, fast rollback for accidental
-# deletion/ransomware. Idempotent: matched on dataset.
+# deletion/ransomware. Matched on dataset; updated when its settings differ.
+# shortcut: one task per dataset, match on naming_schema too if a dataset ever needs a second.
 
 - name: Get existing periodic snapshot tasks
   truenas_api:
@@ -13,26 +14,56 @@
   changed_when: false
   no_log: true
 
-- name: Create periodic snapshot task
-  truenas_api:
-    host: "{{ truenas_host }}"
-    api_key: "{{ truenas_api_key }}"
-    method: pool.snapshottask.create
-    params:
-      - dataset: "{{ item.dataset }}"
-        recursive: "{{ item.recursive | default(true) }}"
-        lifetime_value: "{{ item.lifetime_value | default(2) | int }}"
-        lifetime_unit: "{{ item.lifetime_unit | default('WEEK') }}"
-        naming_schema: "{{ item.naming_schema | default('auto-%Y-%m-%d_%H-%M') }}"
-        enabled: true
-        schedule: "{{ item.schedule }}"
-    validate_certs: "{{ truenas_validate_certs }}"
+- name: Assert each dataset has at most one snapshot task
+  ansible.builtin.assert:
+    that: _truenas_snapshot_tasks.result | selectattr('dataset', 'equalto', item.dataset) | list | length <= 1
+    fail_msg: "{{ item.dataset }} has several snapshot tasks in TrueNAS; updating could overwrite the wrong one."
+    quiet: true
   loop: "{{ truenas_snapshot_tasks | default([]) }}"
   loop_control:
     label: "{{ item.dataset }}"
-  when: >-
-    _truenas_snapshot_tasks.result
-    | selectattr('dataset', 'equalto', item.dataset)
-    | list | length == 0
-  changed_when: true
-  no_log: true
+
+- name: Manage periodic snapshot tasks
+  vars:
+    _live: "{{ _truenas_snapshot_tasks.result | selectattr('dataset', 'equalto', item.dataset) | first | default({}) }}"
+    _wanted:
+      dataset: "{{ item.dataset }}"
+      recursive: "{{ item.recursive | default(true) }}"
+      lifetime_value: "{{ item.lifetime_value | default(2) | int }}"
+      lifetime_unit: "{{ item.lifetime_unit | default('WEEK') }}"
+      naming_schema: "{{ item.naming_schema | default('auto-%Y-%m-%d_%H-%M') }}"
+      enabled: true
+      schedule: "{{ item.schedule }}"
+  block:
+    - name: Create periodic snapshot task
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: pool.snapshottask.create
+        params:
+          - "{{ _wanted }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      loop: "{{ truenas_snapshot_tasks | default([]) }}"
+      loop_control:
+        label: "{{ item.dataset }}"
+      when: _live | length == 0
+      changed_when: true
+      no_log: true
+
+    - name: Update periodic snapshot task when its settings changed
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: pool.snapshottask.update
+        params:
+          - "{{ _live.id }}"
+          - "{{ _wanted }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      loop: "{{ truenas_snapshot_tasks | default([]) }}"
+      loop_control:
+        label: "{{ item.dataset }}"
+      when:
+        - _live | length > 0
+        - _live | combine(_wanted, recursive=true) != _live
+      changed_when: true
+      no_log: true

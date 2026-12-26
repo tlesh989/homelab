@@ -47,8 +47,7 @@
     api_key: "{{ truenas_api_key }}"
     method: sharing.nfs.create
     params:
-      - paths:
-          - "/mnt/{{ item.dataset }}"
+      - path: "/mnt/{{ item.dataset }}"
         comment: "{{ item.comment }}"
         hosts: "{{ item.hosts }}"
         maproot_user: "{{ item.maproot_user }}"
@@ -68,7 +67,7 @@
   changed_when: true
   no_log: true
 
-- name: Update NFS share hosts if changed
+- name: Update NFS share access if changed
   truenas_api:
     host: "{{ truenas_host }}"
     api_key: "{{ truenas_api_key }}"
@@ -76,18 +75,19 @@
     params:
       - "{{ (_truenas_nfs_shares.result | selectattr('path', 'equalto', '/mnt/' ~ item.dataset) | list | first).id }}"
       - hosts: "{{ item.hosts }}"
+        maproot_user: "{{ item.maproot_user }}"
+        maproot_group: "{{ item.maproot_group }}"
     validate_certs: "{{ truenas_validate_certs }}"
   loop: "{{ truenas_nfs_shares }}"
   loop_control:
     label: "{{ item.dataset }}"
-  when: >-
-    (_truenas_nfs_shares.result
-    | selectattr('path', 'equalto', '/mnt/' ~ item.dataset)
-    | list | length == 1)
-    and
-    ((_truenas_nfs_shares.result
-    | selectattr('path', 'equalto', '/mnt/' ~ item.dataset)
-    | list | first).hosts | sort != item.hosts | sort)
+  vars:
+    _live: "{{ _truenas_nfs_shares.result | selectattr('path', 'equalto', '/mnt/' ~ item.dataset) | first | default({}) }}"
+  when:
+    - _live | length > 0
+    - >-
+      [_live.hosts | sort, _live.maproot_user, _live.maproot_group]
+      != [item.hosts | sort, item.maproot_user, item.maproot_group]
   changed_when: true
   no_log: true
 

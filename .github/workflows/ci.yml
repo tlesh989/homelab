@@ -131,8 +131,8 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install -q -r requirements.txt
 
-      - name: IP inventory tool unit tests
-        run: .venv/bin/python -m pytest tests/test_ip_inventory.py -q
+      - name: Unit tests
+        run: .venv/bin/python -m pytest tests -q
 
       - name: IP inventory drift check
         run: mise run ip:check

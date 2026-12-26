@@ -12,6 +12,7 @@
       head -1
     executable: /bin/bash
   register: _truenas_iscsi_device
+  check_mode: false # read-only
   changed_when: false
   failed_when: false
   become: true
@@ -39,6 +40,7 @@
     cmd: "pvs {{ _truenas_iscsi_dev }} 2>/dev/null"
     executable: /bin/bash
   register: _truenas_pv_check
+  check_mode: false # read-only
   changed_when: false
   failed_when: false
   become: true
@@ -58,6 +60,7 @@
     cmd: "vgdisplay {{ truenas_lvm_vg_name }} 2>/dev/null"
     executable: /bin/bash
   register: _truenas_vg_check
+  check_mode: false # read-only
   changed_when: false
   failed_when: false
   become: true

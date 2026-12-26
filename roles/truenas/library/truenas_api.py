@@ -7,6 +7,8 @@ __metaclass__ = type
 DOCUMENTATION = r"""
 module: truenas_api
 short_description: Make a single authenticated call to the TrueNAS websocket API
+description:
+  - In check mode only read-only methods are called; any other method returns an empty result.
 options:
   host:
     description: TrueNAS hostname or IP address.
@@ -40,6 +42,11 @@ import time
 from ansible.module_utils.basic import AnsibleModule
 
 
+def is_read_only(method):
+    """Allowlist: anything not named here is never sent in check mode."""
+    return method.endswith((".query", ".config")) or method == "filesystem.stat"
+
+
 def main():
     """
     Perform a single authenticated call to a TrueNAS websocket API method and exit the Ansible module with the result.
@@ -58,12 +65,12 @@ def main():
         supports_check_mode=True,
     )
 
-    if module.check_mode:
-        module.exit_json(changed=False, result={})
-
     host = module.params["host"]
     api_key = module.params["api_key"]
     method = module.params["method"]
+    if module.check_mode and not is_read_only(method):
+        module.exit_json(changed=False, result={})
+
     params = module.params["params"]
     validate_certs = module.params["validate_certs"]
 
