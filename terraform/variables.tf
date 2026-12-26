@@ -1,9 +1,3 @@
-variable "default_node_name" {
-  description = "The default Proxmox node to deploy resources on."
-  type        = string
-  default     = "bupu"
-}
-
 # Secrets arrive as TF_VAR_* from `doppler run --name-transformer tf-var` (see scripts/terraform.sh).
 # Variables keep them out of state, unlike the old doppler_secrets data source, which stored
 # the whole Doppler config there. Only root_password lands in state (LXC user_account).
