@@ -92,6 +92,8 @@ flint
 # role instead (roles/truenas/tasks/beszel_agent.yml).
 
 # Hosts running Docker (weekly image prune in main.yml).
+# barlo deliberately excluded: homelab-deploy on dalamar deploys to drifted members of this group,
+# and scheduled deploys must not reach the bakery (TLE-229).
 [docker_hosts:children]
 kaz
 arr
