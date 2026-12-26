@@ -29,7 +29,7 @@ Source of truth is `.claude/rules/` (Claude Code auto-loads it); `.agents/rules/
 ## Dev Commands
 
 ```bash
-mise install              # Install pinned tool versions (terraform, direnv, gh, bun, uv, ansible-core, ansible-lint, yamllint)
+mise install              # Install pinned tool versions (terraform, direnv, gh, uv, ansible-core, ansible-lint)
 mise run check            # Dry-run verify all hosts
 mise run syntax && mise run lint  # Fast linting/syntax checks
 mise run ping             # Verify host connectivity
