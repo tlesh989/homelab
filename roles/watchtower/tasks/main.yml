@@ -13,8 +13,13 @@
     restart_policy: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    security_opts: "{{ watchtower_security_opts }}"
     env:
+      TZ: "{{ ntp_timezone }}"
       WATCHTOWER_CLEANUP: "true"
       WATCHTOWER_SCHEDULE: "{{ watchtower_schedule }}"
+      WATCHTOWER_NOTIFICATIONS: shoutrrr
+      WATCHTOWER_NOTIFICATION_URL: "pushover://shoutrrr:{{ watchtower_pushover_api_token }}@{{ watchtower_pushover_user_key }}"
+  no_log: true
   become: true
   when: not ansible_check_mode

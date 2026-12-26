@@ -31,19 +31,3 @@ services:
       kuma.wildcard-cert.http.notification_id_list: '{"1": true}'
 {% endif %}
     restart: unless-stopped
-
-  watchtower:
-    image: ghcr.io/nicholas-fedor/watchtower:{{ uptime_kuma_watchtower_version }}
-    container_name: watchtower
-    security_opt:
-      - apparmor=unconfined
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    env_file:
-      - "{{ uptime_kuma_base_path }}/compose/watchtower.env"
-    environment:
-      TZ: "{{ uptime_kuma_timezone }}"
-      WATCHTOWER_CLEANUP: "true"
-      WATCHTOWER_SCHEDULE: "0 0 3 * * *"
-      WATCHTOWER_NOTIFICATIONS: shoutrrr
-    restart: unless-stopped

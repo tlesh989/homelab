@@ -318,6 +318,7 @@
     - role: geerlingguy.docker
     - role: autokuma
     - role: arr
+    - role: watchtower
 
 - name: setup tdarr transcode node
   hosts: tdarr_node
@@ -381,6 +382,7 @@
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
     - role: uptime_kuma
+    - role: watchtower
     - role: autokuma
     - role: kuma_heartbeat
 
@@ -447,6 +449,7 @@
     - role: kuma_heartbeat
     - role: resource_alert
     - role: uptime_kuma
+    - role: watchtower
     - role: autokuma
     - role: bakery_status
     - role: smokeping

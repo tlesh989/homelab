@@ -1,14 +1,9 @@
 ---
-- name: Deploy watchtower env file
-  ansible.builtin.template:
-    src: watchtower.env.j2
-    dest: "{{ arr_config_path }}/compose/watchtower.env"
-    mode: "0600"
-    owner: root
-    group: root
-  notify: restart arr stack
-  no_log: true
-  diff: false
+# Watchtower moved to its own role; this file held the Pushover keys.
+- name: Remove the old watchtower env file
+  ansible.builtin.file:
+    path: "{{ arr_config_path }}/compose/watchtower.env"
+    state: absent
 
 - name: Deploy gluetun secrets env file
   ansible.builtin.template:

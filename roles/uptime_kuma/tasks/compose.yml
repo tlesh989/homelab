@@ -1,14 +1,9 @@
 ---
-- name: Deploy watchtower env file
-  ansible.builtin.template:
-    src: watchtower.env.j2
-    dest: "{{ uptime_kuma_base_path }}/compose/watchtower.env"
-    mode: "0600"
-    owner: root
-    group: root
-  notify: restart uptime-kuma
-  no_log: true
-  diff: false
+# Watchtower moved to its own role; this file held the Pushover keys.
+- name: Remove the old watchtower env file
+  ansible.builtin.file:
+    path: "{{ uptime_kuma_base_path }}/compose/watchtower.env"
+    state: absent
 
 - name: Deploy docker-compose.yml
   ansible.builtin.template:
