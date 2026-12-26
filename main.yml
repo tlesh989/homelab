@@ -206,7 +206,6 @@
     - role: users
     - role: artis3n.tailscale.machine
       when: not ansible_check_mode
-    - role: install_script
     - role: ax88179b
       when: ax88179b_enabled | default(false)
       tags: [ax88179b]
@@ -237,29 +236,12 @@
     - role: users
 
   tasks:
-    - name: Install iptables-persistent
-      ansible.builtin.apt:
-        name: iptables-persistent
-        state: present
-
     - name: Enable IP forwarding
       ansible.posix.sysctl:
         name: net.ipv4.ip_forward
         value: 1
         state: present
         sysctl_set: true
-
-    - name: Allow IP masquerading
-      ansible.builtin.iptables:
-        table: nat
-        chain: POSTROUTING
-        jump: MASQUERADE
-      notify: Save iptables rules
-
-  handlers:
-    - name: Save iptables rules
-      ansible.builtin.command: netfilter-persistent save
-      changed_when: true
 
 - name: setup docker server
   hosts: kaz
