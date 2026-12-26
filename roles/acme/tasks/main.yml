@@ -86,6 +86,13 @@
     mode: "0750"
     owner: root
     group: root
+  vars:
+    hook_domain: "{{ acme_wildcard }}"
+    hook_log_tag: acme-deploy
+    hook_cert_dir: "{{ acme_cert_dir }}"
+    hook_target_hosts: "{{ acme_deploy_target_hosts }}"
+    hook_remote_user: "{{ acme_deploy_remote_user }}"
+    hook_remote_tls_dir: "{{ acme_deploy_remote_tls_dir }}"
   become: true
 
 - name: Check if cert is already installed

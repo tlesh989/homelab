@@ -4,40 +4,13 @@
     name: caddy
     tasks_from: package.yml
 
-- name: Create acme-deploy group
-  ansible.builtin.group:
-    name: "{{ minecraft_deploy_user }}"
-    system: true
-  become: true
-
-- name: Create acme-deploy system user (receives cert push from pi-hole)
-  ansible.builtin.user:
-    name: "{{ minecraft_deploy_user }}"
-    group: "{{ minecraft_deploy_user }}"
-    groups: caddy
-    append: true
-    system: true
-    shell: /bin/bash
-    home: "/home/{{ minecraft_deploy_user }}"
-    create_home: true
-  become: true
-
-- name: Create Caddy TLS directory (setgid so pushed certs inherit caddy group)
-  ansible.builtin.file:
-    path: "{{ minecraft_tls_dir }}"
-    state: directory
-    owner: "{{ minecraft_deploy_user }}"
-    group: caddy
-    mode: "2750"
-  become: true
-
-- name: Allow acme-deploy to reload or start caddy without a password
-  ansible.builtin.copy:
-    dest: "/etc/sudoers.d/{{ minecraft_deploy_user }}"
-    content: "{{ minecraft_deploy_user }} ALL=(root) NOPASSWD: /usr/bin/systemctl reload-or-restart caddy\n"
-    mode: "0440"
-    validate: "visudo -cf %s"
-  become: true
+- name: Set up the acme-deploy user and TLS directory
+  ansible.builtin.include_role:
+    name: caddy
+    tasks_from: cert_receiver.yml
+  vars:
+    caddy_deploy_user: "{{ minecraft_deploy_user }}"
+    caddy_tls_dir: "{{ minecraft_tls_dir }}"
 
 - name: Check for pushed TLS cert
   ansible.builtin.stat:
