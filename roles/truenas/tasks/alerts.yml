@@ -1,0 +1,37 @@
+---
+# tasks file for truenas — send alerts to Pushover (TLE-38)
+# TrueNAS has no Pushover service, but its Slack one posts {"text": ...} to any URL. The Pushover
+# webhook uses "text" as the message body. Matched on name: to change the URL, delete the service
+# in the UI and rerun.
+
+- name: Assert the Pushover webhook is set
+  ansible.builtin.assert:
+    that: truenas_pushover_webhook | length > 0
+    fail_msg: "truenas_pushover_webhook is empty — check the PUSHOVER_TRUENAS_WEBHOOK Doppler secret."
+
+- name: Get existing alert services
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: alertservice.query
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_alert_services
+  changed_when: false
+  no_log: true
+
+- name: Create the Pushover alert service
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: alertservice.create
+    params:
+      - name: Pushover
+        attributes:
+          type: Slack
+          url: "{{ truenas_pushover_webhook }}"
+        level: WARNING
+        enabled: true
+    validate_certs: "{{ truenas_validate_certs }}"
+  when: _truenas_alert_services.result | selectattr('name', 'equalto', 'Pushover') | list | length == 0
+  changed_when: true
+  no_log: true
