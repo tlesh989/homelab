@@ -53,8 +53,6 @@ reviews:
       enabled: true
     shellcheck:
       enabled: true
-    hadolint:
-      enabled: true
     gitleaks:
       enabled: true
     checkov:
@@ -146,16 +144,6 @@ reviews:
       instructions: |
         Provider version constraints should pin at least the minor version (e.g., `~> 1.2`).
         Flag any `source` using an unofficial or unverified registry path.
-
-    # ── Docker ────────────────────────────────────────────────────────────
-    - path: "Dockerfile"
-      instructions: |
-        Dockerfile review:
-        - Base image must be pinned to a specific tag or digest — no `latest`.
-        - Minimize layer count by chaining `RUN` commands with `&&`.
-        - Non-root USER must be set before CMD/ENTRYPOINT.
-        - No secrets in ENV or ARG that are visible in the final image.
-        - COPY preferred over ADD unless extracting archives.
 
     # ── Shell Scripts ─────────────────────────────────────────────────────
     - path: "**/*.sh"
