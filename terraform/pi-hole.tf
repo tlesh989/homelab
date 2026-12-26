@@ -72,4 +72,4 @@ resource "proxmox_virtual_environment_container" "pi_hole" {
 
 # HA group and resource removed — proxmox_virtual_environment_hagroup is not supported
 # in Proxmox VE versions where HA groups have been migrated to rules.
-# Configure pi-hole HA manually: Datacenter → HA → Add (ct:102, group: main-group)
+# Ansible enrolls it instead: proxmox_ha_guests in group_vars/proxmox.yml, roles/proxmox/tasks/ha.yml.

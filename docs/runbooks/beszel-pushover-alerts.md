@@ -11,7 +11,7 @@ this is a manual one-time setup rather than a code change.
 
 ## URL
 
-https://kaz.tlesh.xyz:8090
+http://kaz.tlesh.xyz:8090
 
 ## One-time setup
 
