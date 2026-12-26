@@ -21,11 +21,18 @@
 
 - name: Template Minecraft deploy hook script
   ansible.builtin.template:
-    src: deploy-hook-mc.sh.j2
+    src: deploy-hook.sh.j2
     dest: "{{ acme_acmesh_home }}/deploy-hook-mc.sh"
     mode: "0750"
     owner: root
     group: root
+  vars:
+    hook_domain: "{{ acme_mc_domain }}"
+    hook_log_tag: acme-deploy-mc
+    hook_cert_dir: "{{ acme_mc_cert_dir }}"
+    hook_target_hosts: "{{ acme_mc_deploy_target_hosts }}"
+    hook_remote_user: "{{ acme_mc_deploy_remote_user }}"
+    hook_remote_tls_dir: "{{ acme_mc_deploy_remote_tls_dir }}"
   become: true
 
 - name: Check if Minecraft cert is already installed
