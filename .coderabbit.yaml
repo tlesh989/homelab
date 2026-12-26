@@ -41,7 +41,6 @@ reviews:
     - "!.opencode/**"
     - "!**/*.tfstate"
     - "!**/*.tfstate.backup"
-    - "!docs/archive/**"
 
   # Static analysis tools — supplement pre-commit with additional checks
   tools:

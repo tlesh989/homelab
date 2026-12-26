@@ -1,16 +1,10 @@
-# Proxmox User
+# Terraform
 
----
+## Proxmox login
 
-## Add a role and create a user with the appropriate permissions
-
-<https://registry.terraform.io/providers/Telmate/proxmox/latest/docs#creating-the-proxmox-user-and-role-for-terraform>
-
-```shell
-pveum role add TerraformProv -privs "Datastore.AllocateSpace Datastore.Audit Pool.Allocate Sys.Audit VM.Allocate VM.Audit VM.Clone VM.Config.CDROM VM.Config.CPU VM.Config.Cloudinit VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.Monitor VM.PowerMgmt"
-pveum user add terraform-prov@pve --password password
-pveum aclmod / -user terraform-prov@pve -role TerraformProv
-```
+The `bpg/proxmox` provider logs in as `PM_API_USER` / `PM_API_PASSWORD` from Doppler. The user must be
+`root@pam`: Proxmox lets no other account set up raw USB passthrough. Run Terraform through the
+`mise run tf:*` tasks, which load both.
 
 ## Changing LXC network interfaces
 

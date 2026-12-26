@@ -204,7 +204,7 @@ network_inventory:
       assignment: reservation
       managed_by: manual
       dns: []
-      notes: "UGREEN NAS — legacy, stays in dynamic range (Time Machine + iSCSI)"
+      notes: "Synology DS218play NAS — legacy, stays in dynamic range (Time Machine + iSCSI)"
     # UniFi network gear — static IPs set on-device (DNS: gateway + 1.1.1.1)
     - name: usw-pro-max-16
       ip: 192.168.233.32

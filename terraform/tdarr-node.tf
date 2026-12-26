@@ -7,7 +7,7 @@ resource "proxmox_virtual_environment_container" "tdarr_node" {
     nesting = true
   }
 
-  # Intel iGPU passthrough for VAAPI hardware transcode (matches sturm's
+  # AMD iGPU passthrough for VAAPI hardware transcode (matches sturm's
   # /dev/dri layout used by Plex).
   device_passthrough {
     path = "/dev/dri/renderD128"

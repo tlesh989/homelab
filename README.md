@@ -8,27 +8,30 @@ Personal homelab infrastructure managed as code — three Proxmox nodes running 
 
 | Device | Role | Specs |
 |--------|------|-------|
-| 3x Mini PCs (Intel N100) | Proxmox nodes: `tika`, `bupu`, `sturm` | 16GB RAM, 512GB NVMe OS + 512GB data |
+| 2x Mini PCs (Intel N100) | Proxmox nodes: `tika`, `bupu` | 16GB RAM, 512GB NVMe OS + 512GB data |
+| Mini PC (AMD Ryzen 7 5800U) | Proxmox node: `sturm` | 32GB RAM; runs the heavier guests |
 | UGREEN NAS | TrueNAS SCALE (`wayreth`) | 4-bay, iSCSI + NFS storage |
 | UniFi Express 7 | Router + gateway | Built-in controller |
 | USW Pro Max 16 PoE | Managed switch | PoE for APs and devices |
 
 ## Services
 
+LXCs and VMs can move between the Proxmox nodes, so the table names only the kind of guest.
+
 | Service | Host | Description |
 |---------|------|-------------|
-| Plex | `sturm` (LXC) | Media server with VAAPI hardware transcoding |
-| Pi-hole | `sturm` (LXC) | Network-wide DNS ad blocking, Proxmox HA managed |
+| Plex | LXC | Media server with VAAPI hardware transcoding |
+| Pi-hole | LXC | Network-wide DNS ad blocking, Proxmox HA managed |
 | Uptime Kuma | `flint` (Raspberry Pi) | Service uptime monitoring and alerting |
-| Tailscale | `tika` (LXC) | Subnet router for remote access (`flint` is the standby) |
-| Caddy | `tika` (LXC) | Reverse proxy with Cloudflare DNS-01 wildcard TLS |
+| Tailscale | LXC | Subnet router for remote access (`flint` is the standby) |
+| Caddy | LXC | Reverse proxy with Cloudflare DNS-01 wildcard TLS |
 | Glance | `kaz` (Docker) | Homelab dashboard |
 | Beszel | `kaz` (Docker) | Host and container metrics monitoring (hub + agents) |
 | Dozzle | `kaz` (Docker) | Centralized Docker log aggregation (v10 agent mode) |
 | Watchtower | `kaz` (Docker) | Automated Docker image updates |
-| Arr stack | `bupu` (LXC) | Sonarr, Radarr, Lidarr, Beets, FileBot |
-| Minecraft | `bupu` (LXC) | Bedrock Dedicated Server with auto-update |
-| FreshRSS | `bupu` (LXC) | Self-hosted RSS aggregator |
+| Arr stack | LXC | Sonarr, Radarr, Lidarr, Beets, FileBot |
+| Minecraft | LXC | Bedrock Dedicated Server with auto-update |
+| FreshRSS | `kaz` (Docker) | Self-hosted RSS aggregator |
 
 ## Tech Stack
 
@@ -99,7 +102,7 @@ mise run tf:apply
 │   └── ...
 ├── terraform/            # LXC/VM definitions (one file per service)
 ├── tailscale/            # Tailscale ACL policy
-└── docs/                 # Architecture plans and design docs
+└── docs/                 # Guides, runbooks and decision records
 ```
 
 ## Secrets
