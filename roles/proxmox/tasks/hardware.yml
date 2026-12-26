@@ -47,38 +47,6 @@
     - { name: "fs.file-max", value: "524288" }
     - { name: "net.core.somaxconn", value: "1024" }
 
-# i915 SR-IOV was never used: no guest took a virtual function, and its DKMS
-# module only built for the running kernel, which kept nodes pinned to an old
-# one. Remove what the old tasks installed; the stock i915 driver stays.
-- name: Remove unused i915-sriov-dkms module
-  ansible.builtin.shell: |
-    set -euo pipefail
-    command -v dkms >/dev/null || exit 0
-    versions=$(dkms status | awk -F'[/,:]' '/^i915-sriov-dkms/{print $2}' | sort -u)
-    for v in $versions; do
-      dkms remove "i915-sriov-dkms/$v" --all
-      echo removed
-    done
-  args:
-    executable: /bin/bash
-  register: proxmox_sriov_remove
-  changed_when: "'removed' in proxmox_sriov_remove.stdout"
-  notify: Update initramfs
-
-- name: Find i915-sriov-dkms source directories
-  ansible.builtin.find:
-    paths: /usr/src
-    patterns: "i915-sriov-dkms*"
-    file_type: directory
-  register: proxmox_sriov_src
-
-- name: Remove i915-sriov-dkms sources and module options
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop: "{{ (proxmox_sriov_src.files | map(attribute='path') | list) + ['/etc/modprobe.d/i915.conf'] }}"
-  notify: Update initramfs
-
 # Proxmox HA — software watchdog (softdog)
 
 - name: Load softdog kernel module persistently

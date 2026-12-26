@@ -37,7 +37,7 @@ LXCs and VMs can move between the Proxmox nodes, so the table names only the kin
 
 - **Provisioning**: [Terraform](https://www.terraform.io/) with [`bpg/proxmox`](https://github.com/bpg/terraform-provider-proxmox) provider; state in S3 (RustFS on TrueNAS)
 - **Configuration**: [Ansible](https://docs.ansible.com/) with custom roles (installed via mise's `pipx:` backend)
-- **Tooling**: [mise](https://mise.jdx.dev/) pins tool versions (terraform, direnv, gh, bun, uv, ansible-core, ansible-lint)
+- **Tooling**: [mise](https://mise.jdx.dev/) pins tool versions (terraform, direnv, gh, uv, ansible-core, ansible-lint)
 - **Secrets**: [Doppler](https://www.doppler.com/) — all secrets injected at runtime, nothing stored locally
 - **Automation**: [mise tasks](https://mise.jdx.dev/tasks/) for orchestrating all operations
 - **Networking**: Tailscale for remote access; VLAN 233 (`192.168.233.0/24`) for homelab traffic
