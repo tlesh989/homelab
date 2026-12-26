@@ -2,7 +2,7 @@
 # tasks file for truenas — offsite copies to Google Drive (homelab-34u), one task per
 # truenas_cloudsync_tasks entry.
 # Encrypted with TRUENAS_CLOUDSYNC_PASSWORD/_SALT from Doppler: without them the copy can't be
-# read, so they must live off this box. Idempotent: matched on description.
+# read, so they must live off this box. Matched on description; updated when settings differ.
 
 - name: Get existing cloud sync tasks
   truenas_api:
@@ -36,40 +36,66 @@
       Needs the '{{ truenas_cloudsync_credential }}' cloud credential (made in the TrueNAS UI: Google OAuth)
       and both TRUENAS_CLOUDSYNC_PASSWORD and TRUENAS_CLOUDSYNC_SALT in Doppler.
 
-- name: Create cloud sync tasks
-  truenas_api:
-    host: "{{ truenas_host }}"
-    api_key: "{{ truenas_api_key }}"
-    method: cloudsync.create
-    params:
-      - description: "{{ item.description }}"
-        path: "{{ item.path }}"
-        credentials: "{{ _truenas_cloud_credentials.result[0].id }}"
-        attributes:
-          folder: "{{ item.folder }}"
-        direction: "PUSH"
-        transfer_mode: "{{ item.transfer_mode }}"
-        include: "{{ item.include | default([]) }}"
-        exclude: "{{ item.exclude | default([]) }}"
-        snapshot: "{{ item.snapshot | default(false) }}"
-        encryption: true
-        filename_encryption: true # names stay private; can't be switched on later without a re-upload
-        encryption_password: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') }}"
-        encryption_salt: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_SALT') }}"
-        schedule:
-          minute: "0"
-          hour: "{{ item.hour }}"
-          dom: "*"
-          month: "*"
-          dow: "*"
-        enabled: true
-    validate_certs: "{{ truenas_validate_certs }}"
-  loop: "{{ truenas_cloudsync_tasks }}"
-  loop_control:
-    label: "{{ item.description }}"
-  when: >-
-    _truenas_cloudsync_tasks.result
-    | selectattr('description', 'equalto', item.description)
-    | list | length == 0
-  changed_when: true
-  no_log: true
+- name: Manage cloud sync tasks
+  vars:
+    _live: "{{ _truenas_cloudsync_tasks.result | selectattr('description', 'equalto', item.description) | first | default({}) }}"
+    _wanted:
+      description: "{{ item.description }}"
+      path: "{{ item.path }}"
+      credentials: "{{ _truenas_cloud_credentials.result[0].id }}"
+      attributes:
+        folder: "{{ item.folder }}"
+      direction: "PUSH"
+      transfer_mode: "{{ item.transfer_mode }}"
+      include: "{{ item.include | default([]) }}"
+      exclude: "{{ item.exclude | default([]) }}"
+      snapshot: "{{ item.snapshot | default(false) }}"
+      schedule:
+        minute: "0"
+        hour: "{{ item.hour }}"
+        dom: "*"
+        month: "*"
+        dow: "*"
+      enabled: true
+    # Create only: changing these on an existing task would re-upload everything or leave the
+    # remote files unreadable.
+    _encryption:
+      encryption: true
+      filename_encryption: true # names stay private
+      encryption_password: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_PASSWORD') }}"
+      encryption_salt: "{{ lookup('env', 'TRUENAS_CLOUDSYNC_SALT') }}"
+    # The API returns the whole credential but takes its ID.
+    _live_settings: "{{ _live | combine({'credentials': _live.credentials.id}) }}"
+  block:
+    - name: Create cloud sync tasks
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: cloudsync.create
+        params:
+          - "{{ _wanted | combine(_encryption) }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      loop: "{{ truenas_cloudsync_tasks }}"
+      loop_control:
+        label: "{{ item.description }}"
+      when: _live | length == 0
+      changed_when: true
+      no_log: true
+
+    - name: Update cloud sync tasks when their settings changed
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: cloudsync.update
+        params:
+          - "{{ _live.id }}"
+          - "{{ _wanted }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      loop: "{{ truenas_cloudsync_tasks }}"
+      loop_control:
+        label: "{{ item.description }}"
+      when:
+        - _live | length > 0
+        - _live_settings | combine(_wanted, recursive=true) != _live_settings
+      changed_when: true
+      no_log: true

@@ -1,5 +1,6 @@
 ---
 # tasks file for truenas — iSCSI portal, target, extent, and service
+# default(-1): in check mode a missing item isn't created, so it has no ID. No real ID is -1.
 
 # ── Portal ──────────────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@
         if (_truenas_portals.result
             | selectattr('comment', 'equalto', truenas_iscsi_portal_comment)
             | list | length > 0)
-        else _truenas_portal_create.result.id
+        else _truenas_portal_create.result.id | default(-1)
       }}
 
 # ── Target ───────────────────────────────────────────────────────────────────
@@ -84,7 +85,7 @@
         if (_truenas_targets.result
             | selectattr('name', 'equalto', truenas_iscsi_target_name)
             | list | length > 0)
-        else _truenas_target_create.result.id
+        else _truenas_target_create.result.id | default(-1)
       }}
 
 # ── Target → Portal group association ────────────────────────────────────────
@@ -167,7 +168,7 @@
         if (_truenas_extents.result
             | selectattr('name', 'equalto', truenas_iscsi_extent_name)
             | list | length > 0)
-        else _truenas_extent_create.result.id
+        else _truenas_extent_create.result.id | default(-1)
       }}
 
 # ── Target ↔ Extent association ───────────────────────────────────────────────

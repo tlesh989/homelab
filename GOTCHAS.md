@@ -172,6 +172,10 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   session and logs in, and a full truenas role run exceeds TrueNAS's per-client limit → the module
   now waits 30 s and retries (3 times); the limit rejects calls before they run, so creates are safe
   to retry. If runs keep growing, reuse one session per play. (homelab-kuzy)
+- **The weekly drift report lists a TrueNAS change** → the role runs in `--check` too: the module sends
+  only read-only calls (`is_read_only` in `truenas_api.py`) and skips the rest → `mise run truenas --check`
+  shows the tasks that differ, `mise run truenas` applies them. Portal, target, extent, dataset and
+  alert-service edits still aren't detected: those are only created when missing. (TLE-217)
 
 ## Synology (DSM)
 

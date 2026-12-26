@@ -85,6 +85,9 @@
           - "{{ truenas_front_leds_app_name }}"
         validate_certs: "{{ truenas_validate_certs }}"
       register: _truenas_front_leds_config
+      when: >- # check mode doesn't create a missing app
+        not ansible_check_mode
+        or _truenas_apps.result | selectattr('name', 'equalto', truenas_front_leds_app_name) | list | length > 0
       changed_when: false
 
     - name: Update front LED app when its compose changed
@@ -97,5 +100,7 @@
           - "{{ truenas_front_leds_app_name }}"
           - custom_compose_config_string: "{{ _front_leds_compose | to_nice_yaml }}"
         validate_certs: "{{ truenas_validate_certs }}"
-      when: _truenas_front_leds_config.result != _front_leds_compose
+      when:
+        - _truenas_front_leds_config is not skipped
+        - _truenas_front_leds_config.result != _front_leds_compose
       changed_when: true

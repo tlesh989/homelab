@@ -15,12 +15,10 @@
   changed_when: false
   no_log: true
 
-# The API module returns an empty result in check mode, so only assert on real runs.
 - name: Assert TrueNAS sudo user exists
   ansible.builtin.assert:
     that: _truenas_sudo_user.result | length > 0
     fail_msg: "TrueNAS user '{{ truenas_sudo_user }}' not found (is SSH_USER set?)"
-  when: not ansible_check_mode
 
 - name: Grant passwordless sudo commands
   truenas_api:

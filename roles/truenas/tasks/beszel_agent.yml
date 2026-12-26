@@ -58,6 +58,9 @@
           - "{{ truenas_beszel_app_name }}"
         validate_certs: "{{ truenas_validate_certs }}"
       register: _truenas_beszel_config
+      when: >- # check mode doesn't create a missing app
+        not ansible_check_mode
+        or _truenas_apps.result | selectattr('name', 'equalto', truenas_beszel_app_name) | list | length > 0
       changed_when: false
       no_log: true
 
@@ -71,6 +74,8 @@
           - "{{ truenas_beszel_app_name }}"
           - custom_compose_config_string: "{{ _beszel_compose | to_nice_yaml }}"
         validate_certs: "{{ truenas_validate_certs }}"
-      when: _truenas_beszel_config.result != _beszel_compose
+      when:
+        - _truenas_beszel_config is not skipped
+        - _truenas_beszel_config.result != _beszel_compose
       changed_when: true
       no_log: true
