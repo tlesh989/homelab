@@ -47,6 +47,16 @@
       "automerge": false
     },
     {
+      "description": "RustFS holds the Terraform state, and a merged bump ships with the next unrelated truenas deploy; review every update",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "rustfs/rustfs"
+      ],
+      "automerge": false
+    },
+    {
       "description": "Bedrock clients auto-update and refuse older servers, so ship new BDS versions immediately; the custom datasource also has no release timestamps to age against",
       "matchDatasources": [
         "custom.minecraft-bds"
