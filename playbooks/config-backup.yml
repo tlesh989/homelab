@@ -4,21 +4,23 @@
 # on wayreth, kept 7 daily + 4 weekly (Sundays). TrueNAS cloud sync mirrors it to Google Drive.
 # Home Assistant (HAOS VM) stays on the vzdump job instead.
 # Run by homelab-config-backup on dalamar. Restore: tar -xzf <date>.tar.gz -C <root>.
+# Archives from before TLE-216 used other roots: arr /opt/arr/config, flint /data/uptime-kuma. List one with tar -tzf first.
 # ponytail: live copy, so a SQLite DB caught mid-write can restore torn; arr and plex also keep
 # their own consistent DB backups inside the archived paths.
 # BookOrbit's Postgres is dumped instead (a live copy of its files may not start). Restore into the running
 # container: docker exec -i bookorbit-db pg_restore -U bookorbit -d bookorbit --clean --if-exists < bookorbit.dump
 
 - name: Archive app state on each host
-  hosts: arr:plex:pi-hole:kaz:uptime-kuma:minecraft:minecraft2
+  hosts: arr:plex:pi-hole:kaz:uptime-kuma:tdarr_node:barlo:minecraft:minecraft2
   become: true
   gather_facts: false
   vars:
     _dir: /var/tmp/config-backup
+    # autokuma holds AutoKuma's monitor ID map; restored without it, AutoKuma creates duplicate monitors.
     config_backup_sets:
       arr:
-        root: /opt/arr/config
-        paths: ["."]
+        root: /opt
+        paths: ["arr/config", "autokuma"]
         exclude: ["*/MediaCover", "*/logs"]
       plex:
         root: /var/lib/plexmediaserver/Library/Application Support/Plex Media Server
@@ -30,10 +32,16 @@
       kaz:
         root: /opt
         # The trailing -C picks up the Postgres dump written to the staging dir below.
-        paths: ["bookorbit/app", "beszel", "freshrss/data", "wallos", "rustdesk", "-C", "{{ _dir }}", "bookorbit.dump"]
+        paths: ["autokuma", "bookorbit/app", "beszel", "freshrss/data", "wallos", "rustdesk", "-C", "{{ _dir }}", "bookorbit.dump"]
       uptime-kuma:
-        root: /data/uptime-kuma
-        paths: ["."]
+        root: /
+        paths: ["data/uptime-kuma", "opt/autokuma"]
+      tdarr_node:
+        root: /opt
+        paths: ["autokuma"]
+      barlo:
+        root: /opt
+        paths: ["uptime-kuma", "autokuma"]
       minecraft: &minecraft
         root: /opt/minecraft/bedrock
         paths: ["worlds", "server.properties", "allowlist.json", "permissions.json"]
@@ -91,6 +99,8 @@
         # which killed the worker on the 0.25 GB+ archives.
         - name: Fetch the archive to the controller
           become: false
+          # One slow host (barlo is on the bakery's WAN) must not use up the hour every host shares.
+          timeout: 900
           ansible.builtin.fetch:
             src: "{{ _dir }}/config-backup.tar.gz"
             dest: "{{ lookup('env', 'CONFIG_BACKUP_STAGING') }}/{{ inventory_hostname_short }}{{ '-dump-failed' if _dump.rc | default(0) != 0 else '' }}.tar.gz"

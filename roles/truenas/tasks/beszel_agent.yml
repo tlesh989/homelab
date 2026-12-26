@@ -2,47 +2,75 @@
 # tasks file for truenas — Beszel agent as a TrueNAS SCALE custom Docker app
 # (ansalon has no SSH/systemd access; deployed via app.create like the rest
 # of this role, mirroring the working docker-compose config already running
-# on kaz: network_mode host + read-only docker.sock mount)
+# on kaz: network_mode host + read-only docker.sock mount).
+# Updated in place like rustfs.yml when its compose changes.
 
-- name: Get existing TrueNAS apps
-  truenas_api:
-    host: "{{ truenas_host }}"
-    api_key: "{{ truenas_api_key }}"
-    method: app.query
-    validate_certs: "{{ truenas_validate_certs }}"
-  register: _truenas_apps
-  changed_when: false
-  no_log: true
+- name: Deploy Beszel agent app
+  vars:
+    _beszel_compose:
+      services:
+        beszel-agent:
+          image: "henrygd/beszel-agent:{{ truenas_beszel_agent_version }}"
+          network_mode: host
+          restart: unless-stopped
+          volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+          environment:
+            KEY: "{{ lookup('env', 'BESZEL_KEY') }}"
+            TOKEN: "{{ lookup('env', 'BESZEL_TOKEN') }}"
+            HUB_URL: "http://{{ truenas_beszel_hub_hostname }}:{{ truenas_beszel_hub_port }}"
+            PORT: "{{ truenas_beszel_agent_port | string }}"
+  block:
+    - name: Get existing TrueNAS apps
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.query
+        validate_certs: "{{ truenas_validate_certs }}"
+      register: _truenas_apps
+      changed_when: false
+      no_log: true
 
-- name: Create Beszel agent custom app
-  truenas_api:
-    host: "{{ truenas_host }}"
-    api_key: "{{ truenas_api_key }}"
-    method: app.create
-    job: true
-    params:
-      - app_name: "{{ truenas_beszel_app_name }}"
-        custom_app: true
-        custom_compose_config_string: |
-          services:
-            beszel-agent:
-              image: henrygd/beszel-agent:latest
-              network_mode: host
-              restart: unless-stopped
-              volumes:
-                - /var/run/docker.sock:/var/run/docker.sock:ro
-              environment:
-                KEY: "{{ lookup('env', 'BESZEL_KEY') }}"
-                TOKEN: "{{ lookup('env', 'BESZEL_TOKEN') }}"
-                HUB_URL: "http://{{ truenas_beszel_hub_hostname }}:{{ truenas_beszel_hub_port }}"
-                PORT: "{{ truenas_beszel_agent_port | string }}"
-    validate_certs: "{{ truenas_validate_certs }}"
-  when:
-    - lookup('env', 'BESZEL_KEY') | length > 0
-    - lookup('env', 'BESZEL_TOKEN') | length > 0
-    - >-
-      _truenas_apps.result
-      | selectattr('name', 'equalto', truenas_beszel_app_name)
-      | list | length == 0
-  changed_when: true
-  no_log: true
+    - name: Create Beszel agent custom app
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.create
+        job: true
+        params:
+          - app_name: "{{ truenas_beszel_app_name }}"
+            custom_app: true
+            custom_compose_config_string: "{{ _beszel_compose | to_nice_yaml }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      when: >-
+        _truenas_apps.result
+        | selectattr('name', 'equalto', truenas_beszel_app_name)
+        | list | length == 0
+      changed_when: true
+      no_log: true
+
+    - name: Get Beszel agent app compose
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.config
+        params:
+          - "{{ truenas_beszel_app_name }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      register: _truenas_beszel_config
+      changed_when: false
+      no_log: true
+
+    - name: Update Beszel agent app when its compose changed
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: app.update
+        job: true
+        params:
+          - "{{ truenas_beszel_app_name }}"
+          - custom_compose_config_string: "{{ _beszel_compose | to_nice_yaml }}"
+        validate_certs: "{{ truenas_validate_certs }}"
+      when: _truenas_beszel_config.result != _beszel_compose
+      changed_when: true
+      no_log: true

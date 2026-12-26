@@ -38,6 +38,9 @@ truenas_sudo_nopasswd_commands:
 # Mirrors roles/beszel/defaults/main.yml (the truenas role's play doesn't load
 # that role's defaults, since it never runs the beszel role directly)
 truenas_beszel_app_name: "beszel-agent"
+# Same Renovate dependency as beszel_agent_version, so one PR bumps both.
+# renovate: datasource=github-releases depName=henrygd/beszel extractVersion=^v(?<version>.+)$
+truenas_beszel_agent_version: "0.21.2"
 truenas_beszel_hub_hostname: "kaz.tlesh.xyz"
 truenas_beszel_hub_port: 8090
 truenas_beszel_agent_port: 45876
@@ -46,7 +49,9 @@ truenas_beszel_agent_port: 45876
 # Terraform must reach its state while the cluster is down. TLS cert is files/rustfs.crt;
 # its key and the S3 root keys come from Doppler (RUSTFS_TLS_KEY, RUSTFS_ACCESS_KEY/SECRET_KEY).
 truenas_rustfs_app_name: "rustfs"
-truenas_rustfs_image: "rustfs/rustfs:1.0.7"
+# renovate: datasource=docker depName=rustfs/rustfs
+truenas_rustfs_image_tag: "1.0.7"
+truenas_rustfs_image: "rustfs/rustfs:{{ truenas_rustfs_image_tag }}"
 truenas_rustfs_dataset: "wayreth/data/s3" # under wayreth/data, so its nightly snapshots cover it
 truenas_rustfs_uid: 10001 # the image's rustfs user
 truenas_rustfs_port: 9000
