@@ -77,6 +77,9 @@
       AUTOKUMA__KUMA__PASSWORD: "{{ lookup('env', 'AUTOKUMA_PASSWORD') }}"
       # Inside the /data mount; empty on hosts that define no autokuma_static_monitors.
       AUTOKUMA__STATIC_MONITORS: /data/static-monitors
+      # Alert on the third failed check, so nightly image updates and reboots stay quiet (TLE-212).
+      # HTTP only: retries make push monitors alert early (see resource-alert.sh).
+      AUTOKUMA__DEFAULT_SETTINGS: "http.max_retries: 2"
     security_opts: "{{ ['apparmor:unconfined'] if 'lxc' in group_names else [] }}"
   become: true
   no_log: true
