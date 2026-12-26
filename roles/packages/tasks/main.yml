@@ -23,19 +23,6 @@
     - ansible_facts.pkg_mgr == 'apt'
     - not (item.apt_ignore | default(false) | bool)
 
-# node_exporter was dropped for Beszel in #190 without removing its package. Its Recommends
-# chain (collectors -> ipmitool -> openipmi) leaves openipmi.service failed at boot (homelab-dny4).
-- name: Remove leftover Prometheus node exporter
-  ansible.builtin.apt:
-    name:
-      - prometheus-node-exporter
-      - prometheus-node-exporter-collectors
-      - ipmitool
-      - openipmi
-    state: absent
-    purge: true
-  when: ansible_facts.pkg_mgr == 'apt'
-
 # An unprivileged LXC can't load AppArmor profiles ("Permission denied; attempted to load a profile
 # while confined?"), so apparmor.service fails every boot on some guests. Mask it only where it failed.
 - name: Check apparmor.service in LXC guests
