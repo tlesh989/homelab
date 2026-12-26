@@ -4,7 +4,7 @@ minimum_pre_commit_version: "4.1.0"
 default_language_version:
   python: python3
 
-exclude: ^(\.agents/|\.claude/|\.rtk/|\.serena/|\.superpowers/|\.beads/)
+exclude: ^(\.agents/|\.claude/|\.serena/|\.superpowers/)
 
 repos:
   - repo: https://github.com/pre-commit/sync-pre-commit-deps
