@@ -163,6 +163,3 @@ galaxy_collections/
 .claude/db/
 CLAUDE.local.md
 .aider*
-
-# OpenPackage (contains machine-specific absolute paths)
-.openpackage/openpackage.lock
