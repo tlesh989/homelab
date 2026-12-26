@@ -1,15 +1,4 @@
 ---
-- name: Deploy watchtower env file
-  ansible.builtin.template:
-    src: watchtower.env.j2
-    dest: "{{ arr_config_path }}/compose/watchtower.env"
-    mode: "0600"
-    owner: root
-    group: root
-  notify: restart arr stack
-  no_log: true
-  diff: false
-
 - name: Deploy gluetun secrets env file
   ansible.builtin.template:
     src: gluetun.env.j2
@@ -39,9 +28,17 @@
     mode: "0644"
   notify: restart arr stack
 
+# Watchtower moved to its own role; this file held the Pushover keys.
+- name: Remove the old watchtower env file
+  ansible.builtin.file:
+    path: "{{ arr_config_path }}/compose/watchtower.env"
+    state: absent
+
 - name: Start arr Docker Compose stack
   community.docker.docker_compose_v2:
     project_src: "{{ arr_config_path }}/compose"
     state: present
     pull: missing
+    # Removes the Watchtower this stack used to run, so the watchtower role starts clean.
+    remove_orphans: true
   when: not ansible_check_mode

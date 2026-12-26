@@ -2,3 +2,7 @@
 # renovate: datasource=docker depName=ghcr.io/nicholas-fedor/watchtower
 watchtower_version: "1.25.1"
 watchtower_schedule: "0 0 3 * * *"
+# Extra Docker security options; the arr LXC needs apparmor=unconfined.
+watchtower_security_opts: []
+watchtower_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
+watchtower_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"

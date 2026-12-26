@@ -8,8 +8,6 @@ tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 ansible_ssh_common_args: >-
   -o ServerAliveInterval=15 -o ServerAliveCountMax=4
   -o ProxyCommand="ssh -W %h:%p -i ~/.ssh/ansible_ed25519 -o BatchMode=yes ansible@192.168.233.25"
-uptime_kuma_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
-uptime_kuma_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"
 
 # WAN heartbeat to home Uptime Kuma over Tailscale (flint's Tailscale IP).
 # Not --accept-routes: the bakery LAN is advertised by the Mac mini, and accepting
