@@ -51,7 +51,6 @@ jobs:
               - 'ansible.cfg'
               - '.ansible-lint'
               - '.yamllint'
-              - 'files/**'
               - 'scripts/ip_inventory.py'
               - 'tests/**'
               - 'mise.toml'
