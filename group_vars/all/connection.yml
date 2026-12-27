@@ -2,6 +2,8 @@
 ansible_python_interpreter: auto_silent
 ansible_user: ansible
 ansible_ssh_private_key_file: ~/.ssh/ansible_ed25519
+# Use only the key file: an agent (1Password) is asked first and prompts to unlock.
+ansible_ssh_common_args: -o IdentityAgent=none
 
 # users role
 users_groups:
