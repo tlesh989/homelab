@@ -1,9 +1,5 @@
 ---
 # Managed by Ansible — do not edit manually
-# Note: all services include `security_opt: apparmor=unconfined` because this stack runs inside an
-# unprivileged LXC container. Docker cannot load the docker-default AppArmor profile in that context
-# (apparmor_parser requires policy admin privileges), causing all containers to fail on startup.
-# This applies to every container, not just gluetun. See /etc/pve/lxc/106.conf for related LXC config.
 services:
   gluetun:
     image: ghcr.io/qdm12/gluetun:latest
@@ -12,8 +8,6 @@ services:
       - NET_ADMIN
     devices:
       - /dev/net/tun:/dev/net/tun
-    security_opt:
-      - apparmor=unconfined
     ports:
       - "{{ arr_qbittorrent_port }}:{{ arr_qbittorrent_port }}"
     env_file:
@@ -29,8 +23,6 @@ services:
     image: lscr.io/linuxserver/qbittorrent:latest
     container_name: qbittorrent
     network_mode: "service:gluetun"
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -52,8 +44,6 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -74,8 +64,6 @@ services:
   radarr:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -96,8 +84,6 @@ services:
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -116,8 +102,6 @@ services:
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -137,8 +121,6 @@ services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:{{ arr_lidarr_version }}
     container_name: lidarr
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -159,8 +141,6 @@ services:
   beets:
     image: lscr.io/linuxserver/beets:{{ arr_beets_version }}
     container_name: beets
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -180,8 +160,6 @@ services:
   filebot:
     image: rednoah/filebot
     container_name: filebot
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -196,8 +174,6 @@ services:
   tdarr-server:
     image: haveagitgat/tdarr:{{ arr_tdarr_server_version }}
     container_name: tdarr-server
-    security_opt:
-      - apparmor=unconfined
     environment:
       PUID: "{{ arr_puid }}"
       PGID: "{{ arr_pgid }}"
@@ -226,8 +202,6 @@ services:
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr
     init: true
-    security_opt:
-      - apparmor=unconfined
     environment:
       TZ: "{{ arr_timezone }}"
     volumes:
@@ -244,8 +218,6 @@ services:
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
-    security_opt:
-      - apparmor=unconfined
     environment:
       TZ: "{{ arr_timezone }}"
     # No published port: Prowlarr reaches it at http://flaresolverr:8191, and it has no login.

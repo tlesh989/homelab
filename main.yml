@@ -30,7 +30,7 @@
 # tailscale (runs the same roles in its own play), claude_code
 # (connects as a human user, no become), truenas/unifi (API/local connection).
 - name: base configuration for standard servers
-  hosts: lxc:kaz:barlo:flint:!claude_code:!tailscale
+  hosts: lxc:kaz:arr:barlo:flint:!claude_code:!tailscale
   become: true
   roles:
     - role: ansible_user
@@ -238,10 +238,10 @@
         state: present
         sysctl_set: true
 
-- name: setup docker server
-  hosts: kaz
+- name: prepare VMs
+  hosts: kaz:arr
   become: true
-  pre_tasks:
+  tasks:
     - name: Install qemu-guest-agent
       ansible.builtin.package:
         name: qemu-guest-agent
@@ -260,6 +260,10 @@
         owner: root
         group: root
         mode: "0644"
+
+- name: setup docker server
+  hosts: kaz
+  become: true
   roles:
     - role: users
     - role: geerlingguy.ntp
