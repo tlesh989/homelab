@@ -26,7 +26,8 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   NIC up early, so cloud-init can't rename it to `eth0` → let cloud-init finish (`cloud-init status --wait`,
   through another NIC or the console), then reboot once. (TLE-41)
 - **Writes to a node's `vm_data` crawl (3 MB/s, 400 ms waits)** → the SSD was never trimmed: Debian's monthly
-  ZFS trim only covers NVMe → `zpool status -t vm_data` shows `(untrimmed)`; run `zpool trim vm_data`. (TLE-41)
+  ZFS trim only covers NVMe → `zpool status -t vm_data` shows `(untrimmed)`; run `zpool trim vm_data`, and on a
+  new pool `zfs set org.debian:periodic-trim=enable vm_data` for the monthly run (set on all three nodes). (TLE-41)
 - **`--accept-routes` on a remote-site node can cut it off** → another tailnet node advertises the
   node's own LAN (Mary's Mac mini advertises the bakery's 192.168.101.0/24), and Linux Tailscale routes
   table 52 ahead of `main`, so LAN/gateway traffic goes into Tailscale → don't accept routes on barlo;

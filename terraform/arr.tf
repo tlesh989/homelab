@@ -1,5 +1,11 @@
 # arr is moving from the container (106) to a VM (127), TLE-41. They share arr's addresses,
 # so only one may run: true starts the VM and stops the container.
+#
+# Going back (false) restores only the old container, as it was on 2026-12-27:
+# - Shut the VM down first and keep its disk. Newer downloads, torrents and app settings are only there;
+#   copy back what you need.
+# - Don't deploy arr while the container runs: Ansible now treats arr as a VM. That includes dalamar's weekly
+#   homelab-deploy cron job, so pause it.
 locals {
   arr_on_vm = true
 }
