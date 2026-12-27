@@ -22,6 +22,11 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file
   ```
 
+- **A new Ubuntu 26.04 VM comes up on a DHCP address, not its static one** → the initrd brings the first
+  NIC up early, so cloud-init can't rename it to `eth0` → let cloud-init finish (`cloud-init status --wait`,
+  through another NIC or the console), then reboot once. (TLE-41)
+- **Writes to a node's `vm_data` crawl (3 MB/s, 400 ms waits)** → the SSD was never trimmed: Debian's monthly
+  ZFS trim only covers NVMe → `zpool status -t vm_data` shows `(untrimmed)`; run `zpool trim vm_data`. (TLE-41)
 - **`--accept-routes` on a remote-site node can cut it off** → another tailnet node advertises the
   node's own LAN (Mary's Mac mini advertises the bakery's 192.168.101.0/24), and Linux Tailscale routes
   table 52 ahead of `main`, so LAN/gateway traffic goes into Tailscale → don't accept routes on barlo;
@@ -56,6 +61,8 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 
 ## Ansible
 
+- **`/usr/bin/python3.12: not found` right after a host is rebuilt** → Ansible caches facts for an hour, the
+  old Python path included → delete `/tmp/ansible_facts_cache/s1_<host>` and rerun. (TLE-41)
 - **`[ERROR]: A worker was found in a dead state` on the Mac** → macOS ObjC fork safety kills Ansible
   forks (first seen in the minecraft role) → `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES`, set in
   `mise.toml` `[env]`. If it recurs, the shell skipped it (no `mise activate`,
