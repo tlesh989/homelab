@@ -8,7 +8,7 @@ resource "proxmox_virtual_environment_container" "pi_hole" {
   }
 
   disk {
-    datastore_id = "truenas-lvm"
+    datastore_id = "vm_data"
     size         = 8
   }
 
@@ -54,7 +54,7 @@ resource "proxmox_virtual_environment_container" "pi_hole" {
   }
 
   operating_system {
-    template_file_id = proxmox_download_file.ubuntu_24_04_lxc_template.id
+    template_file_id = proxmox_download_file.ubuntu_26_04_lxc_template.id
     type             = "ubuntu"
   }
 
