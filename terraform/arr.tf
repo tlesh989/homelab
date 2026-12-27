@@ -1,7 +1,7 @@
 # arr is moving from the container (106) to a VM (127), TLE-41. They share arr's addresses,
 # so only one may run: true starts the VM and stops the container.
 locals {
-  arr_on_vm = false
+  arr_on_vm = true
 }
 
 resource "proxmox_virtual_environment_container" "arr" {
