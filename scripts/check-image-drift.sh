@@ -12,7 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 SSH_USER="${SSH_USER:-ansible}"
 SSH_KEY="${SSH_KEY:-${HOME}/.ssh/ansible_ed25519}"
-SSH_OPTS=(-o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=5
+SSH_OPTS=(-o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none -o ConnectTimeout=5
   -o ServerAliveInterval=5 -o ServerAliveCountMax=2 -i "${SSH_KEY}")
 
 # "<image repo> <pinned tag>" per line.
