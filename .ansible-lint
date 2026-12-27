@@ -2,7 +2,6 @@
 exclude_paths:
   - .github
   - .ansible
-  - .serena
   - galaxy_roles
   - galaxy_collections
 
