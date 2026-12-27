@@ -30,7 +30,7 @@ Personal device pool: `.240–.250` (reservation-only, outside DHCP pool)
 | .21 | tailscale | Tailscale LXC | DHCP reservation (MAC: ea:31:e7:19:05:63) — Subnet router (on tika); flint (.25) is the standby |
 | .22 | dalamar | Agent LXC (claude-code role: Claude Code, agy jobs, alert triage) | Terraform-managed (on tika, vm_id 125); reclaimed from decommissioned glance LXC |
 | .23 | home-assistant | Home Assistant OS VM | Terraform-managed (on bupu, vm_id 123); DHCP reservation (MAC: bc:24:11:12:30:01); pinned to bupu for USB radio passthrough |
-| .24 | arr | arr stack LXC | Terraform-managed (on bupu, vm_id 106); also .220.24 on Storage |
+| .24 | arr | arr stack VM | Terraform-managed (on bupu, vm_id 127); also .220.24 on Storage |
 | .25 | flint | Raspberry Pi 3 B+ | DHCP reservation (MAC: b8:27:eb:75:3a:e3) — sw-24 port 7, off-cluster host; Wi-Fi disabled; USB SSD at /data. Runs Uptime Kuma (receives barlo's heartbeat over Tailscale); standby Tailscale subnet router |
 | .32 | USW Pro Max 16 PoE | UniFi core switch | Static IP set on device |
 | .33 | sw-24 | UniFi switch (US 24) | Static IP set on device |

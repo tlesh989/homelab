@@ -10,7 +10,7 @@ autokuma_labels:
   kuma.monitoring.group.name: "Monitoring"
   kuma.monitoring.group.notification_id_list: '{"1": true, "2": true}'
 
-# kaz is the only VM with its own kernel: reboot after unattended upgrades that need it
+# kaz has its own kernel: reboot after unattended upgrades that need it
 # (after Watchtower's 03:00 run, before the 05:00 vulnscan). Owner decision, homelab-3dyh.
 security_autoupdate_reboot: "true"
 security_autoupdate_reboot_time: "04:00"

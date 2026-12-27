@@ -29,7 +29,7 @@
 # carries its own roles. Deliberately excludes: proxmox (custom role order),
 # tailscale and claude_code (run the same roles in their own plays), truenas/unifi (API/local connection).
 - name: base configuration for standard servers
-  hosts: lxc:kaz:barlo:flint:!claude_code:!tailscale
+  hosts: lxc:kaz:arr:barlo:flint:!claude_code:!tailscale
   become: true
   roles:
     - role: ansible_user
@@ -237,10 +237,10 @@
         state: present
         sysctl_set: true
 
-- name: setup docker server
-  hosts: kaz
+- name: prepare VMs
+  hosts: kaz:arr
   become: true
-  pre_tasks:
+  tasks:
     - name: Install qemu-guest-agent
       ansible.builtin.package:
         name: qemu-guest-agent
@@ -259,6 +259,10 @@
         owner: root
         group: root
         mode: "0644"
+
+- name: setup docker server
+  hosts: kaz
+  become: true
   roles:
     - role: users
     - role: geerlingguy.ntp
@@ -291,6 +295,7 @@
   hosts: arr
   become: true
   roles:
+    - role: geerlingguy.ntp
     - role: geerlingguy.docker
     - role: autokuma
     - role: arr

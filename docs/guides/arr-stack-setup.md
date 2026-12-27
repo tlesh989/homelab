@@ -17,7 +17,7 @@ Seerr request  ──OR──  you add item directly in Sonarr/Radarr/Lidarr
          ↓
 Prowlarr finds a release, passes torrent to qBittorrent
          ↓
-qBittorrent downloads → /data/downloads/incomplete/   (local LXC disk)
+qBittorrent downloads → /data/downloads/incomplete/   (local disk)
          ↓  (download finishes)
 File moves to /data/downloads/complete/<category>/    (still local disk)
          ↓  (arr app detects completion via API polling)
@@ -33,7 +33,7 @@ until ratio ≥ 2  OR  seeding time ≥ 48 hours, whichever comes first
 qBittorrent auto-stops torrent; arr app removes it and deletes local file
 ```
 
-**Key point:** `/data/downloads` is on the local 100 GB LXC disk; `/data/media` is the TrueNAS NFS mount. Because they're different filesystems, hardlinking is not possible — arr apps always **copy** when importing from downloads. The original file stays in downloads while seeding continues.
+**Key point:** `/data/downloads` is on the VM's local 200 GB disk; `/data/media` is the TrueNAS NFS mount. Because they're different filesystems, hardlinking is not possible — arr apps always **copy** when importing from downloads. The original file stays in downloads while seeding continues.
 
 ### Manual import pipeline (files you drop in yourself)
 
@@ -243,7 +243,7 @@ Beets is a music tagger that runs as a Docker container and uses MusicBrainz to 
 ### Verify the config deployed
 
 ```bash
-# SSH to arr LXC, or from your Mac:
+# SSH to arr, or from your Mac:
 doppler run -- ansible arr -m shell -a "docker exec beets cat /config/config.yaml"
 ```
 
@@ -392,7 +392,7 @@ role creates them. See `docs/runbooks/uptime-kuma-monitors.md`.
 ## Directory Reference
 
 ```text
-/data/downloads/                    ← Local LXC disk (NOT NFS)
+/data/downloads/                    ← Local disk (NOT NFS)
 ├── incomplete/                     ← qBittorrent active downloads
 └── complete/                       ← qBittorrent finished, seeding here
     ├── sonarr/                     ← (category subdirs created by arr apps)

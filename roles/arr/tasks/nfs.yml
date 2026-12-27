@@ -17,3 +17,23 @@
     fstype: nfs
     opts: "{{ arr_nfs_mount_opts }}"
     state: mounted
+
+# Without this, a reboot can start the containers on an empty local directory. Only matters at
+# boot, when systemd reads it anyway, so no reload.
+- name: Create the Docker drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Make Docker wait for the media share
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/docker.service.d/media-mount.conf
+    content: |
+      [Unit]
+      RequiresMountsFor={{ arr_media_path }}
+    owner: root
+    group: root
+    mode: "0644"
