@@ -20,7 +20,7 @@
     volumes:
       - "{{ beszel_data_dir }}:/beszel_data"
     env:
-      APP_URL: "http://{{ beszel_hub_hostname }}:{{ beszel_hub_port | string }}"
+      APP_URL: "https://beszel.tlesh.xyz" # base of the links in alerts
     labels:
       kuma.beszel.http.name: "Beszel"
       kuma.beszel.http.url: "http://{{ ansible_host }}:{{ beszel_hub_port }}"
