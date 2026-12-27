@@ -20,6 +20,7 @@
   vars:
     ansible_user: "{{ lookup('env', 'SSH_USER') }}"
     ansible_ssh_private_key_file:
+    ansible_ssh_common_args: "" # signs in with a personal key, which may be in an agent
     ansible_become: true
     ansible_become_method: su
     ansible_become_exe: "su -"
@@ -41,6 +42,7 @@
   vars:
     ansible_user: "{{ lookup('env', 'SSH_USER') }}"
     ansible_ssh_private_key_file:
+    ansible_ssh_common_args: "" # signs in with a personal key, which may be in an agent
     ansible_become_method: sudo
   tasks:
     - name: Clear unreachable state from previous play

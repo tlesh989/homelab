@@ -27,8 +27,7 @@
 # Base configuration shared by standard servers that connect as `ansible` with
 # privilege escalation. Runs before the per-service plays so each of those only
 # carries its own roles. Deliberately excludes: proxmox (custom role order),
-# tailscale (runs the same roles in its own play), claude_code
-# (connects as a human user, no become), truenas/unifi (API/local connection).
+# tailscale and claude_code (run the same roles in their own plays), truenas/unifi (API/local connection).
 - name: base configuration for standard servers
   hosts: lxc:kaz:barlo:flint:!claude_code:!tailscale
   become: true
