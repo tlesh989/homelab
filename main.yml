@@ -296,6 +296,7 @@
   hosts: arr
   become: true
   roles:
+    - role: geerlingguy.ntp
     - role: geerlingguy.docker
     - role: autokuma
     - role: arr
