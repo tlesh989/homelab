@@ -33,12 +33,8 @@ reviews:
   path_filters:
     - "!galaxy_roles/**"
     - "!terraform/.terraform/**"
-    - "!terraform/tfplan.out"
     - "!.agents/**"
     - "!.claude/**"
-    - "!.serena/**"
-    - "!.superpowers/**"
-    - "!.opencode/**"
     - "!**/*.tfstate"
     - "!**/*.tfstate.backup"
 

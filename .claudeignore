@@ -10,9 +10,6 @@ galaxy_collections/
 # Docs (reference only, not code)
 docs/
 
-# Packer build artifacts
-packer/
-
 # Python
 __pycache__/
 *.pyc
