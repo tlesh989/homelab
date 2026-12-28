@@ -87,8 +87,9 @@ apt-get -y             # Auto-confirm
 
 1. **Verify**: Run `mise run syntax`, `mise run lint`, and `mise run tf:test` (TF).
 2. **Review**: CodeRabbit reviews the PR automatically on GitHub — no local run. Address its comments with `/fix-pr`.
-3. **Commit**: Use `feat:`, `fix:`, or `chore:` prefixes.
-4. **Land the plane**:
+3. **README**: Update `README.md` in the same PR when a change makes it wrong (hosts, services, hardware, storage, common tasks).
+4. **Commit**: Use `feat:`, `fix:`, or `chore:` prefixes.
+5. **Land the plane**:
    1. File remaining work as Linear issues.
    2. Close completed work: mark the Linear issue Done with a comment naming the PR.
    3. Push: `git pull --rebase && git push`
