@@ -6,16 +6,20 @@
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
 cd {{ claude_code_repo_dest }}
-git fetch -q origin main || true  # read the IP map from main without touching the working tree interactive sessions use
+git fetch -q origin main || true  # read files from main without touching the working tree interactive sessions use
+# TrueNAS's pinned certificate, the only one truenas_api_client then trusts.
+truenas_cert=$(mktemp)
+trap 'rm -f "$truenas_cert"' EXIT
+git show origin/main:roles/truenas/files/truenas.crt >"$truenas_cert" || echo "!! pinned TrueNAS certificate unavailable" >&2
 
 report=$(
   echo "## TrueNAS (ansalon): pools, disks, active alerts"
-  timeout 120 doppler run -- "$(mise where pipx:ansible-core)/ansible-core/bin/python3" -I - <<'PY' 2>&1 || echo "!! TrueNAS query failed"
+  timeout 120 doppler run -- env WEBSOCKET_CLIENT_CA_BUNDLE="$truenas_cert" "$(mise where pipx:ansible-core)/ansible-core/bin/python3" -I - <<'PY' 2>&1 || echo "!! TrueNAS query failed"
 import os
 import warnings
 warnings.filterwarnings("ignore")
 from truenas_api_client import Client
-with Client(uri=os.environ["TRUENAS_HOST"], verify_ssl=False) as c:
+with Client(uri=os.environ["TRUENAS_HOST"]) as c:
     c.call("auth.login_with_api_key", os.environ["TRUENAS_API_KEY"])
     for p in c.call("pool.query"):
         s = p.get("scan") or {}

@@ -1,0 +1,82 @@
+---
+# tasks file for truenas — web/API certificate that our clients can verify (TLE-181)
+# files/truenas.crt is self-signed and pinned: clients trust it through WEBSOCKET_CLIENT_CA_BUNDLE
+# (mise.toml). It shares RustFS's key, but TrueNAS refuses a CA:TRUE cert here, so not its cert.
+# First install and rotation: docs/runbooks/terraform-state.md.
+
+- name: Get TrueNAS certificates
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: certificate.query
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_certs
+  changed_when: false
+  no_log: true
+
+- name: Import the pinned certificate
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: certificate.create
+    job: true
+    params:
+      - name: "{{ truenas_ui_cert_name }}"
+        create_type: CERTIFICATE_CREATE_IMPORTED
+        certificate: "{{ lookup('file', 'truenas.crt') }}\n"
+        privatekey: "{{ lookup('env', 'RUSTFS_TLS_KEY') }}\n"
+    validate_certs: "{{ truenas_validate_certs }}"
+  when: _truenas_certs.result | selectattr('name', 'equalto', truenas_ui_cert_name) | list | length == 0
+  changed_when: true
+  no_log: true
+
+- name: Get the imported certificate's ID
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: certificate.query
+    params:
+      - [["name", "=", "{{ truenas_ui_cert_name }}"]]
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_ui_cert
+  changed_when: false
+  no_log: true
+
+- name: Get TrueNAS general settings
+  truenas_api:
+    host: "{{ truenas_host }}"
+    api_key: "{{ truenas_api_key }}"
+    method: system.general.config
+    validate_certs: "{{ truenas_validate_certs }}"
+  register: _truenas_general
+  changed_when: false
+  no_log: true
+
+- name: Serve the pinned certificate
+  # Check mode doesn't import a missing certificate, so there may be no ID yet.
+  when: _truenas_general.result.ui_certificate.id != (_truenas_ui_cert.result | first | default({})).id | default(0)
+  block:
+    - name: Switch the web interface to the pinned certificate
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: system.general.update
+        params:
+          - ui_certificate: "{{ (_truenas_ui_cert.result | first | default({})).id | default(0) }}"
+            ui_restart_delay: 3
+            rollback_timeout: 120 # TrueNAS reverts by itself unless the check-in below succeeds
+        validate_certs: "{{ truenas_validate_certs }}"
+      changed_when: true
+      no_log: true
+
+    - name: Keep it only if the new certificate verifies
+      truenas_api:
+        host: "{{ truenas_host }}"
+        api_key: "{{ truenas_api_key }}"
+        method: system.general.checkin
+        validate_certs: true
+      register: _truenas_checkin
+      until: _truenas_checkin is succeeded
+      retries: 8
+      delay: 5
+      changed_when: false

@@ -56,8 +56,18 @@ backend. A bare `terraform plan` fails on missing variables or S3 credentials.
    `mise run tf:plan`, and expect `Error acquiring the state lock` (412). Then delete every version of
    the lock object.
 
-## Rotating the TLS cert
+## Rotating the TLS certs
 
-Generate a new key and cert (same SAN), put the key in Doppler `RUSTFS_TLS_KEY`, commit the cert to
-`roles/truenas/files/rustfs.crt`, and redeploy the truenas role. The role compares the app's
-compose with the desired one and updates the app when they differ.
+RustFS and the TrueNAS web interface/API share one key (Doppler `RUSTFS_TLS_KEY`) but have a cert each,
+because TrueNAS refuses a `CA:TRUE` cert for its web interface.
+
+1. Generate a new key and both certs from it, with the same SANs: `roles/truenas/files/rustfs.crt`, and
+   `roles/truenas/files/truenas.crt` with `CA:FALSE`. Put the key in Doppler and commit the certs.
+2. From a wired machine on the Default network, run `mise run truenas -e truenas_validate_certs=false`.
+   The flag is needed for this one run, because TrueNAS still serves the old cert. The run sends the API
+   key and the new private key without checking who answers, so never do it from Wi-Fi or away.
+
+The role switches the web interface over and keeps the new cert only if it verifies; otherwise TrueNAS
+goes back to the old one within 2 minutes.
+
+The role also updates the RustFS app when its compose (which holds the cert) differs.
