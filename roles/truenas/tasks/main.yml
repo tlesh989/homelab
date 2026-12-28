@@ -44,6 +44,9 @@
 - name: Deploy front LED daemon as a custom app
   ansible.builtin.include_tasks: front_leds.yml
 
+- name: Serve a certificate that API clients can verify
+  ansible.builtin.include_tasks: ui_cert.yml
+
 # Last: it needs sturm and ends the play when the iSCSI LUN isn't visible.
 - name: Create LVM VG on iSCSI LUN
   ansible.builtin.include_tasks: iscsi_lvm.yml
