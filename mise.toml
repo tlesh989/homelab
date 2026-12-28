@@ -22,6 +22,8 @@ node = "26.15.1"
 [env]
 # macOS: stops "A worker was found in a dead state" in Ansible forks (#356)
 OBJC_DISABLE_INITIALIZE_FORK_SAFETY = "YES"
+# truenas_api_client trusts only this pinned certificate (roles/truenas/tasks/ui_cert.yml)
+WEBSOCKET_CLIENT_CA_BUNDLE = "{{config_root}}/roles/truenas/files/truenas.crt"
 
 # --- Tasks: list them with `mise tasks`, run one with `mise run <task>`. ---
 # Extra arguments go to the task's last command: `mise run arr --check --diff`.
