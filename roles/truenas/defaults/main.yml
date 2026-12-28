@@ -23,8 +23,10 @@ truenas_iscsi_extent_comment: "proxmox shared storage"
 truenas_lvm_primary_node: "sturm"
 truenas_lvm_vg_name: "pve-iscsi"
 
-# TLS verification — set to false for self-signed certs
-truenas_validate_certs: false
+# TLS verification against files/truenas.crt (ui_cert.yml). Set to false only for the run that first installs it.
+truenas_validate_certs: true
+# Named after the file's hash, so a changed certificate gets imported.
+truenas_ui_cert_name: "homelab-{{ (lookup('file', 'truenas.crt') | hash('sha1'))[:8] }}"
 
 # Passwordless sudo (see sudo.yml) — lets agents read SMART without a TTY
 truenas_sudo_user: "{{ lookup('env', 'SSH_USER') }}"
