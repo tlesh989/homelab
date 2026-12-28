@@ -32,7 +32,7 @@ Report-only. Never changes hosts, config, or issues. Ends with a ranked report.
    doppler run -- ansible proxmox -i hosts -b -m shell -a "pvecm status | grep -E 'Quorate|Total votes'; pvesm status"
    ```
 3. **truenas** (`ansalon`) — via the websocket API, not REST (`TRUENAS_HOST` in Doppler is a `wss://.../api/current` URL; use `truenas_api_client` from ansible's venv as `roles/truenas/library/truenas_api.py` does, with `TRUENAS_API_KEY`): pool status, last scrub age (🟡 >35d), SMART/disk alerts, active alerts, ARC size vs RAM, swap used (🔴 any), iSCSI/NFS session counts.
-   Run calls with `doppler run -- "$(mise where pipx:ansible-core)/ansible-core/bin/python3" -I <script>`, logging in with `Client(uri=os.environ["TRUENAS_HOST"], verify_ssl=False)` + `c.call("auth.login_with_api_key", os.environ["TRUENAS_API_KEY"])`:
+   Run calls with `mise exec -- doppler run -- "$(mise where pipx:ansible-core)/ansible-core/bin/python3" -I <script>`, logging in with `Client(uri=os.environ["TRUENAS_HOST"])` (mise sets `WEBSOCKET_CLIENT_CA_BUNDLE` to the pinned certificate) + `c.call("auth.login_with_api_key", os.environ["TRUENAS_API_KEY"])`:
    - iSCSI: `iscsi.global.sessions` (list; each Proxmox node's storage IP should appear, 🔴 if one is missing). NFS: `nfs.client_count`.
    - ARC vs RAM: `reporting.netdata_get_data([{"name": "arcsize"}], {"unit": "HOUR", "aggregate": True})[0]["aggregations"]["mean"]["size"]` against `system.mem_info()["physmem_size"]`; the `memory` graph's `available` mean is free RAM. Relative `start`/`end` offsets are rejected — use `unit`.
 4. **logs** — per host, last 24h, grouped so repeats surface:
