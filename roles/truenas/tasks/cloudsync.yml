@@ -45,6 +45,7 @@
       credentials: "{{ _truenas_cloud_credentials.result[0].id }}"
       attributes:
         folder: "{{ item.folder }}"
+        fast_list: true # fewer listing requests: Google's per-minute quota ran out (rateLimitExceeded)
       direction: "PUSH"
       transfer_mode: "{{ item.transfer_mode }}"
       include: "{{ item.include | default([]) }}"
