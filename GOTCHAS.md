@@ -152,13 +152,6 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   each port (`--dst-port "22,$(seq -s, 30000 30009)"`). There is no protocol flag; a port filter covers
   TCP and UDP. `--allow-return-traffic true` creates and keeps in sync the "(Return)" policy. (homelab-cki.24)
 
-- **Every `*.tlesh.xyz` lookup via the gateway returns `REFUSED`, but `dig @192.168.233.3` answers** →
-  Pi-hole is rate-limiting the gateway (`Rate-limiting 192.168.233.1` in `/var/log/pihole/FTL.log`,
-  1000 queries/60s). AutoKuma retrying an unreachable Kuma floods lookups, and the REFUSED answers keep
-  it failing → stop the `autokuma` containers until FTL logs `Ending rate-limitation`, then start
-  them only once Kuma answers; restarting while Kuma is down resumes the retries and the limit
-  returns. (homelab-xytz)
-
 ## Minecraft (Bedrock)
 
 - **World shows in LAN Games but joining fails with codeword "Boat"** → the discovery reply has
