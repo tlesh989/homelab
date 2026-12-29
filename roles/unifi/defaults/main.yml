@@ -6,3 +6,4 @@ unifi_site: default
 unifi_validate_certs: false
 unifi_dhcp_reservations: []
 unifi_port_forwards: []
+unifi_dns_records: []

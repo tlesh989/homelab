@@ -1,0 +1,63 @@
+---
+- name: Ensure every local DNS record has an IP and a name
+  ansible.builtin.assert:
+    that: unifi_dns_records | map('split') | map('length') | reject('equalto', 2) | list | length == 0
+    fail_msg: "Each unifi_dns_records entry must be '<ip> <name>' and MINECRAFT_SERVER must be set (run via mise run unifi)"
+    quiet: true
+
+- name: Fetch the UniFi site ID
+  ansible.builtin.uri:
+    url: "{{ unifi_base_url }}/proxy/network/integration/v1/sites"
+    headers:
+      X-API-KEY: "{{ lookup('env', 'UNIFI_API_KEY') }}"
+    validate_certs: "{{ unifi_validate_certs }}"
+  register: _unifi_sites
+  check_mode: false
+  no_log: true
+
+- name: Fetch all UniFi DNS records
+  ansible.builtin.uri:
+    url: "{{ _unifi_dns_url }}?limit=200"
+    headers:
+      X-API-KEY: "{{ lookup('env', 'UNIFI_API_KEY') }}"
+    validate_certs: "{{ unifi_validate_certs }}"
+  vars: &dns_url
+    _unifi_dns_url: >-
+      {{ unifi_base_url }}/proxy/network/integration/v1/sites/{{ _unifi_sites.json.data
+      | selectattr('internalReference', 'equalto', unifi_site) | map(attribute='id') | first }}/dns/policies
+  register: _unifi_dns
+  check_mode: false
+  no_log: true
+  # A record past the first page would look missing and be created twice.
+  failed_when: _unifi_dns.status != 200 or _unifi_dns.json.totalCount > _unifi_dns.json.data | length
+
+# shortcut: a name dropped from unifi_dns_records stays on the gateway, remove it with
+# `unifly dns delete`; automate if names start being removed often.
+- name: Create or update local DNS records
+  ansible.builtin.uri:
+    url: "{{ _unifi_dns_url }}{{ '/' ~ _existing.id if _existing else '' }}"
+    method: "{{ 'PUT' if _existing else 'POST' }}"
+    headers:
+      X-API-KEY: "{{ lookup('env', 'UNIFI_API_KEY') }}"
+    body_format: json
+    body:
+      type: A_RECORD
+      enabled: true
+      domain: "{{ _name }}"
+      ipv4Address: "{{ _ip }}"
+      ttlSeconds: 300
+    validate_certs: "{{ unifi_validate_certs }}"
+    status_code: [200, 201]
+  vars:
+    <<: *dns_url
+    _ip: "{{ item.split()[0] }}"
+    _name: "{{ item.split()[1] }}"
+    _existing: >-
+      {{ _unifi_dns.json.data | selectattr('type', 'equalto', 'A_RECORD')
+      | selectattr('domain', 'equalto', _name) | first | default({}) }}
+  when:
+    - not ansible_check_mode
+    - not _existing or _existing.ipv4Address != _ip or not _existing.enabled
+  changed_when: true
+  no_log: true
+  loop: "{{ unifi_dns_records }}"
