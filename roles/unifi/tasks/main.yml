@@ -6,3 +6,7 @@
 - name: Manage port forwards
   ansible.builtin.include_tasks: port_forwards.yml
   when: unifi_port_forwards | length > 0
+
+- name: Manage local DNS records
+  ansible.builtin.include_tasks: dns_records.yml
+  when: unifi_dns_records | length > 0

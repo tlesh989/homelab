@@ -20,43 +20,6 @@ pihole_install_dir: /etc/pihole
 # FTL port format: <port>o (o = open/HTTP), e.g. "8080o" for HTTP-only on 8080
 pihole_port: "8080o"
 
-# Local DNS A records — split-horizon DNS for homelab services.
-# Primary internal domain is tlesh.xyz, but some hosts use a different TLD
-# (e.g., minecraft.domain.tld for the Minecraft public server via MINECRAFT_SERVER).
-# Both TLDs are served here; public DNS for these names resolves differently
-# (split-horizon).  Services proxied through Caddy (.17) resolve to the Caddy IP.
-pihole_local_hosts:
-  - "192.168.233.3 pi-hole.tlesh.xyz"
-  - "192.168.233.7 tika.tlesh.xyz"
-  - "192.168.233.8 bupu.tlesh.xyz"
-  - "192.168.233.9 sturm.tlesh.xyz"
-  - "192.168.233.6 ansalon.tlesh.xyz"
-  - "192.168.233.6 truenas.tlesh.xyz"
-  - "192.168.233.11 jetkvm.tlesh.xyz"
-  - "192.168.233.12 plex.tlesh.xyz"
-  - "192.168.233.21 tailscale.tlesh.xyz"
-  - "192.168.233.22 dalamar.tlesh.xyz"
-  - "192.168.233.24 arr.tlesh.xyz"
-  - "192.168.233.25 flint.tlesh.xyz"
-  - "192.168.233.18 tdarr-node.tlesh.xyz"
-  - "192.168.233.10 kaz.tlesh.xyz"
-  - "192.168.233.17 homeassistant.tlesh.xyz"
-  - "192.168.233.17 caddy.tlesh.xyz"
-  - "192.168.233.17 pihole.tlesh.xyz"
-  - "192.168.233.17 glance.tlesh.xyz"
-  - "192.168.233.17 uptime-kuma.tlesh.xyz"
-  - "192.168.233.17 freshrss.tlesh.xyz"
-  - "192.168.233.17 seerr.tlesh.xyz"
-  - "192.168.233.17 dozzle.tlesh.xyz"
-  - "192.168.233.17 beszel.tlesh.xyz"
-  - "192.168.233.17 sonarr.tlesh.xyz"
-  - "192.168.233.17 radarr.tlesh.xyz"
-  - "192.168.233.17 prowlarr.tlesh.xyz"
-  - "192.168.233.17 bazarr.tlesh.xyz"
-  - "192.168.233.17 lidarr.tlesh.xyz"
-  - "192.168.233.17 beets.tlesh.xyz"
-  - "192.168.233.17 wallos.tlesh.xyz"
-  - "192.168.233.17 bookorbit.tlesh.xyz"
-  - "192.168.233.19 minecraft.tlesh.xyz"
-  - "192.168.60.20 {{ lookup('env', 'MINECRAFT_SERVER') }}"
-  - "192.168.60.20 minecraft2.tlesh.xyz"
+# Same list the unifi role sends to the gateway (group_vars/all/connection.yml), until
+# Pi-hole is retired (TLE-7).
+pihole_local_hosts: "{{ unifi_dns_records }}"
