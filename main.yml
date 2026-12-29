@@ -236,7 +236,6 @@
         value: 1
         state: present
         sysctl_set: true
-        sysctl_file: /etc/sysctl.d/99-tailscale.conf # Ubuntu 26.04 ignores /etc/sysctl.conf at boot
 
 - name: prepare VMs
   hosts: kaz:arr

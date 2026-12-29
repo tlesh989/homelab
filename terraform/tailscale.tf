@@ -1,14 +1,10 @@
 resource "proxmox_virtual_environment_container" "tailscale" {
   node_name    = "tika"
   vm_id        = 101
-  unprivileged = true
+  unprivileged = false
 
   features {
     nesting = true
-  }
-
-  device_passthrough {
-    path = "/dev/net/tun"
   }
 
   disk {
@@ -51,7 +47,7 @@ resource "proxmox_virtual_environment_container" "tailscale" {
   }
 
   operating_system {
-    template_file_id = proxmox_download_file.ubuntu_26_04_lxc_template.id
+    template_file_id = proxmox_download_file.ubuntu_24_04_lxc_template.id
     type             = "ubuntu"
   }
 
