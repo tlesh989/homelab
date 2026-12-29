@@ -44,7 +44,7 @@ vars = { limit = "truenas" }
 
 [tasks.unifi]
 extends = "play"
-description = "Configure the UniFi network (DHCP reservations, port forwards)"
+description = "Configure the UniFi network (DHCP reservations, port forwards, local DNS)"
 vars = { limit = "unifi" }
 
 [tasks.nextdns]
