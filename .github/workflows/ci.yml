@@ -119,8 +119,9 @@ jobs:
           ansible-galaxy install -r requirements.yml -p galaxy_roles
           ansible-galaxy collection install -r requirements.yml -p galaxy_collections
 
+      # Dependencies are installed above; --offline stops ansible-lint downloading them again, which fails CI when Galaxy is down.
       - name: Ansible Lint
-        run: mise run lint
+        run: mise run lint -- --offline
 
       - name: Ansible Syntax Check
         run: ansible-playbook --syntax-check main.yml
