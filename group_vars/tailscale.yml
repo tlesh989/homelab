@@ -3,8 +3,3 @@ tailscale_authkey: "{{ lookup('env', 'TAILSCALE_KEY') }}"
 # flint advertises the same route as a standby. Never accept routes here: this node would then
 # send its own LAN traffic through flint whenever flint is the active router (TLE-148).
 tailscale_args: "--advertise-exit-node --advertise-routes=192.168.233.0/24 --accept-routes=false"
-
-# sshd is socket-activated here (ssh.socket, Accept=yes: one sshd per connection), so
-# ssh.service must stay down; config changes apply to the next connection.
-security_sshd_state: stopped
-security_ssh_restart_handler_state: stopped
