@@ -42,6 +42,45 @@ package_list:
 # Single source: the reservation hosts in network_inventory.yml (role reads name/mac/ip).
 unifi_dhcp_reservations: "{{ network_inventory.hosts | selectattr('assignment', 'equalto', 'reservation') | list }}"
 
+# Local DNS A records, "<ip> <name>": the gateway answers these itself, for homelab services
+# that public DNS does not know or resolves differently. Services proxied through Caddy
+# resolve to the Caddy IP (.17). LIVE CONFIG: `mise run unifi` sends this to the gateway.
+unifi_dns_records:
+  - "192.168.233.3 pi-hole.tlesh.xyz"
+  - "192.168.233.7 tika.tlesh.xyz"
+  - "192.168.233.8 bupu.tlesh.xyz"
+  - "192.168.233.9 sturm.tlesh.xyz"
+  - "192.168.233.6 ansalon.tlesh.xyz"
+  - "192.168.233.6 truenas.tlesh.xyz"
+  - "192.168.233.11 jetkvm.tlesh.xyz"
+  - "192.168.233.12 plex.tlesh.xyz"
+  - "192.168.233.21 tailscale.tlesh.xyz"
+  - "192.168.233.22 dalamar.tlesh.xyz"
+  - "192.168.233.24 arr.tlesh.xyz"
+  - "192.168.233.25 flint.tlesh.xyz"
+  - "192.168.233.18 tdarr-node.tlesh.xyz"
+  - "192.168.233.10 kaz.tlesh.xyz"
+  - "192.168.233.17 homeassistant.tlesh.xyz"
+  - "192.168.233.17 caddy.tlesh.xyz"
+  - "192.168.233.17 pihole.tlesh.xyz"
+  - "192.168.233.17 glance.tlesh.xyz"
+  - "192.168.233.17 uptime-kuma.tlesh.xyz"
+  - "192.168.233.17 freshrss.tlesh.xyz"
+  - "192.168.233.17 seerr.tlesh.xyz"
+  - "192.168.233.17 dozzle.tlesh.xyz"
+  - "192.168.233.17 beszel.tlesh.xyz"
+  - "192.168.233.17 sonarr.tlesh.xyz"
+  - "192.168.233.17 radarr.tlesh.xyz"
+  - "192.168.233.17 prowlarr.tlesh.xyz"
+  - "192.168.233.17 bazarr.tlesh.xyz"
+  - "192.168.233.17 lidarr.tlesh.xyz"
+  - "192.168.233.17 beets.tlesh.xyz"
+  - "192.168.233.17 wallos.tlesh.xyz"
+  - "192.168.233.17 bookorbit.tlesh.xyz"
+  - "192.168.233.19 minecraft.tlesh.xyz"
+  - "192.168.60.20 {{ lookup('env', 'MINECRAFT_SERVER') }}"
+  - "192.168.60.20 minecraft2.tlesh.xyz"
+
 unifi_port_forwards:
   # Flat creative world on .19 is LAN-only; the public forwards below go to .20.
   - name: minecraft

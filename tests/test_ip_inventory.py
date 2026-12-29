@@ -13,7 +13,7 @@ from ip_inventory import (
     check_reservations,
     check_static_range_dynamic,
     cross_check_caddy,
-    cross_check_pihole,
+    cross_check_dns,
     find_duplicate_ips,
     find_duplicate_reservation_macs,
     find_reservations_without_mac,
@@ -25,7 +25,7 @@ from ip_inventory import (
     load_inventory,
     next_free_ip,
     parse_caddy_services,
-    parse_pihole_records,
+    parse_dns_records,
     run_repo_checks,
 )
 
@@ -44,15 +44,15 @@ def test_load_inventory_reads_yaml(tmp_path):
     assert inv["networks"]["main"]["static"] == ["192.168.233.1", "192.168.233.50"]
 
 
-def test_parse_pihole_records_splits_and_skips_jinja(tmp_path):
-    p = tmp_path / "pihole.yml"
+def test_parse_dns_records_splits_and_skips_jinja(tmp_path):
+    p = tmp_path / "connection.yml"
     p.write_text(textwrap.dedent("""
-        pihole_local_hosts:
+        unifi_dns_records:
           - "192.168.233.3 pi-hole.tlesh.xyz"
           - "192.168.233.125 homeassistant.tlesh.xyz"
           - "192.168.233.19 {{ lookup('env', 'MINECRAFT_SERVER') }}"
     """))
-    records = parse_pihole_records(str(p))
+    records = parse_dns_records(str(p))
     assert ("192.168.233.3", "pi-hole.tlesh.xyz") in records
     assert ("192.168.233.125", "homeassistant.tlesh.xyz") in records
     assert all("{{" not in host for _, host in records)
@@ -157,11 +157,11 @@ def test_find_duplicate_reservation_macs_case_insensitive():
     assert "a, b" in findings[0].message
 
 
-def test_cross_check_pihole_blocks_unknown_ip():
+def test_cross_check_dns_blocks_unknown_ip():
     # homeassistant actually points at .125 in pi-hole; inventory says .35
     records = [("192.168.233.125", "homeassistant.tlesh.xyz"),
                ("192.168.233.17", "caddy.tlesh.xyz")]
-    findings = cross_check_pihole(INV, records)
+    findings = cross_check_dns(INV, records)
     assert [f.message for f in findings if f.severity == BLOCKING]
     assert any("192.168.233.125" in f.message for f in findings)
     # .17 is a known host -> no finding for it
@@ -277,7 +277,7 @@ def test_cmd_reconcile_degrades_gracefully_on_unifi_error(capsys):
     }
     args = argparse.Namespace()
     with unittest.mock.patch.object(ip_inventory, "load_inventory", return_value=minimal_inventory), \
-         unittest.mock.patch.object(ip_inventory, "parse_pihole_records", return_value=[]), \
+         unittest.mock.patch.object(ip_inventory, "parse_dns_records", return_value=[]), \
          unittest.mock.patch.object(ip_inventory, "parse_caddy_services", return_value=[]), \
          unittest.mock.patch.object(ip_inventory, "fetch_unifi_clients", side_effect=UnifiError("boom")):
         result = ip_inventory.cmd_reconcile(args)
