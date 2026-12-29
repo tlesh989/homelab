@@ -78,7 +78,8 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **`Permission denied (publickey)` on a freshly bootstrapped LXC** → Doppler `SSH_PUBLIC_KEY` must be
   the public half of `~/.ssh/ansible_ed25519` → compare fingerprints with `ssh-keygen -y -f`.
 - **A static IP changed and the name stopped resolving** → Pi-hole is authoritative for `*.tlesh.xyz` →
-  update `pihole_local_hosts` (roles/pi-hole) and `docs/guides/ip-address-map.md`, then `mise run pi-hole`.
+  update `unifi_dns_records` (group_vars/all/connection.yml) and `docs/guides/ip-address-map.md`, then
+  `mise run unifi` and `mise run pi-hole` (both serve the list until Pi-hole is retired).
 - **Every `*.tlesh.xyz` name stopped resolving after a Pi-hole auto-update/restart** → FTL v6 re-runs the
   v5 migration whenever `/etc/pihole/setupVars.conf` exists, clobbering `dns.hosts`, webserver port, etc.
   (evidence: `/etc/pihole/migration_backup_v6/`) → never write setupVars.conf post-install; `mise run pi-hole`
