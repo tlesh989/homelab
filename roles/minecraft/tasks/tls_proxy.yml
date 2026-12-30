@@ -29,7 +29,7 @@
   become: true
   notify: restart caddy
 
-# Caddy cannot start without the cert; the deploy hook on pi-hole starts it after the first push.
+# Caddy cannot start without the cert; the deploy hook on caddy (roles/acme) starts it after the first push.
 - name: Enable Caddy (started once the cert exists)
   ansible.builtin.systemd:
     name: caddy

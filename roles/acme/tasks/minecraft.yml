@@ -3,7 +3,7 @@
   ansible.posix.authorized_key:
     user: "{{ acme_mc_deploy_remote_user }}"
     key: "{{ _acme_deploy_pubkey.content | b64decode | trim }}"
-    comment: "acme-deploy from pi-hole"
+    comment: "acme-deploy from caddy"
     state: present
   delegate_to: "{{ item }}"
   loop: "{{ acme_mc_deploy_target_hosts }}"
@@ -100,7 +100,7 @@
   notify: Run Minecraft deploy hook
   become: true
 
-# Covers a rebuilt Minecraft host: pi-hole still has the cert, so nothing above re-pushes it.
+# Covers a rebuilt Minecraft host: caddy still has the cert, so nothing above re-pushes it.
 - name: Check Minecraft cert on target hosts
   ansible.builtin.stat:
     path: "{{ acme_mc_deploy_remote_tls_dir }}/fullchain.pem"
