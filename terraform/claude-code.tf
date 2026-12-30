@@ -19,7 +19,7 @@ resource "proxmox_virtual_environment_container" "claude_code" {
 
     dns {
       domain  = "tlesh.xyz"
-      servers = ["192.168.233.3"]
+      servers = ["192.168.233.1"]
     }
 
     ip_config {
