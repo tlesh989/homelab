@@ -232,11 +232,14 @@
   tasks:
     - name: Enable IP forwarding
       ansible.posix.sysctl:
-        name: net.ipv4.ip_forward
+        name: "{{ item }}"
         value: 1
         state: present
         sysctl_set: true
         sysctl_file: /etc/sysctl.d/99-tailscale.conf # Ubuntu 26.04 ignores /etc/sysctl.conf at boot
+      loop:
+        - net.ipv4.ip_forward
+        - net.ipv6.conf.all.forwarding # the exit node also advertises ::/0
 
 - name: prepare VMs
   hosts: kaz:arr
