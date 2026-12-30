@@ -19,6 +19,12 @@ resource "proxmox_virtual_environment_container" "tailscale" {
   initialization {
     hostname = "tailscale"
 
+    # Without this, Proxmox copies tika's resolver, which only works once Tailscale is installed.
+    dns {
+      domain  = "tlesh.xyz"
+      servers = ["192.168.233.1", "1.1.1.1"]
+    }
+
     ip_config {
       ipv4 {
         address = "dhcp"
