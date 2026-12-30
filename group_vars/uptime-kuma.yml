@@ -67,13 +67,6 @@ autokuma_static_monitors:
     type: group
     name: Core Services
     notification_id_list: { "1": true, "2": true }
-  pi-hole:
-    type: port
-    name: Pi-hole
-    hostname: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
-    port: 53
-    parent_name: core-services
-    notification_id_list: { "1": true, "2": true }
   minecraft2:
     type: port
     name: Minecraft2
@@ -128,16 +121,6 @@ autokuma_static_monitors:
     type: group
     name: DNS & Proxy
     notification_id_list: { "1": true, "2": true }
-  dns-pihole:
-    type: dns
-    name: "DNS: Pi-hole"
-    hostname: glance.tlesh.xyz
-    dns_resolve_server: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
-    dns_resolve_type: A
-    port: 53
-    conditions: [{ "type": "expression", "variable": "record", "operator": "equals", "value": "{{ hostvars['caddy.tlesh.xyz'].ansible_host }}", "andOr": "and" }]
-    parent_name: dns-proxy
-    notification_id_list: { "1": true, "2": true }
   dns-gateway:
     type: dns
     name: "DNS: Gateway"
@@ -146,15 +129,6 @@ autokuma_static_monitors:
     dns_resolve_type: A
     port: 53
     conditions: [{ "type": "expression", "variable": "record", "operator": "equals", "value": "{{ hostvars['caddy.tlesh.xyz'].ansible_host }}", "andOr": "and" }]
-    parent_name: dns-proxy
-    notification_id_list: { "1": true, "2": true }
-  dns-pihole-upstream:
-    type: dns
-    name: "DNS: Pi-hole upstream"
-    hostname: example.com
-    dns_resolve_server: "{{ hostvars['pi-hole.tlesh.xyz'].ansible_host }}"
-    dns_resolve_type: A
-    port: 53
     parent_name: dns-proxy
     notification_id_list: { "1": true, "2": true }
   glance-caddy:
