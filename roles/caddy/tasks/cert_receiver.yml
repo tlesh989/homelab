@@ -1,12 +1,12 @@
 ---
-# Lets pi-hole push certificates to this host. Also used by roles/minecraft (tls_proxy.yml).
+# Lets acme.sh on caddy (roles/acme) push certificates to this host. Also used by roles/minecraft (tls_proxy.yml).
 - name: Create acme-deploy group
   ansible.builtin.group:
     name: "{{ caddy_deploy_user }}"
     system: true
   become: true
 
-- name: Create acme-deploy system user (receives cert push from pi-hole)
+- name: Create acme-deploy system user (receives cert push from caddy)
   ansible.builtin.user:
     name: "{{ caddy_deploy_user }}"
     group: "{{ caddy_deploy_user }}"

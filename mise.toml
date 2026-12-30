@@ -84,7 +84,7 @@ vars = { limit = "uptime-kuma" }
 
 [tasks.caddy]
 extends = "play"
-description = "Deploy the Caddy reverse proxy"
+description = "Deploy the Caddy reverse proxy and certificate renewal (acme.sh)"
 vars = { limit = "caddy" }
 
 [tasks.pi-hole]
