@@ -78,7 +78,8 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
 - **`Permission denied (publickey)` on a freshly bootstrapped LXC** → Doppler `SSH_PUBLIC_KEY` must be
   the public half of `~/.ssh/ansible_ed25519` → compare fingerprints with `ssh-keygen -y -f`.
 - **A static IP changed and the name stopped resolving** → Pi-hole is authoritative for `*.tlesh.xyz` →
-  update `pihole_local_hosts` (roles/pi-hole) and `docs/guides/ip-address-map.md`, then `mise run pi-hole`.
+  update `unifi_dns_records` (group_vars/all/connection.yml) and `docs/guides/ip-address-map.md`, then
+  `mise run unifi` and `mise run pi-hole` (both serve the list until Pi-hole is retired).
 - **Every `*.tlesh.xyz` name stopped resolving after a Pi-hole auto-update/restart** → FTL v6 re-runs the
   v5 migration whenever `/etc/pihole/setupVars.conf` exists, clobbering `dns.hosts`, webserver port, etc.
   (evidence: `/etc/pihole/migration_backup_v6/`) → never write setupVars.conf post-install; `mise run pi-hole`
@@ -151,13 +152,6 @@ it doesn't belong here. Public repo: no `.net` hostnames, no household details.
   portFilter.items[N].endPort`** → the Integration API rejects port ranges in a policy's port list → list
   each port (`--dst-port "22,$(seq -s, 30000 30009)"`). There is no protocol flag; a port filter covers
   TCP and UDP. `--allow-return-traffic true` creates and keeps in sync the "(Return)" policy. (homelab-cki.24)
-
-- **Every `*.tlesh.xyz` lookup via the gateway returns `REFUSED`, but `dig @192.168.233.3` answers** →
-  Pi-hole is rate-limiting the gateway (`Rate-limiting 192.168.233.1` in `/var/log/pihole/FTL.log`,
-  1000 queries/60s). AutoKuma retrying an unreachable Kuma floods lookups, and the REFUSED answers keep
-  it failing → stop the `autokuma` containers until FTL logs `Ending rate-limitation`, then start
-  them only once Kuma answers; restarting while Kuma is down resumes the retries and the limit
-  returns. (homelab-xytz)
 
 ## Minecraft (Bedrock)
 

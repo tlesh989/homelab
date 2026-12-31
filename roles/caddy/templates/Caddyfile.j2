@@ -4,7 +4,7 @@
 }
 
 *.{{ caddy_domain }} {
-	# Cert is issued by acme.sh on pi-hole and pushed here by its deploy hook
+	# Cert is issued by acme.sh on this host and put here by its deploy hook
 	# (roles/acme) — see homelab-dt8 for why Caddy no longer self-manages ACME.
 	tls {{ caddy_tls_dir }}/fullchain.pem {{ caddy_tls_dir }}/privkey.pem
 {% for service in caddy_services %}

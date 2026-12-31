@@ -5,7 +5,7 @@ caddy_log_dir: /var/log/caddy
 caddy_acme_email: "thomas.lesh@gmail.com"
 caddy_domain: "tlesh.xyz"
 
-# Cert is pushed here by acme.sh's deploy hook on pi-hole (roles/acme) — see
+# Cert is pushed here by acme.sh's deploy hook on this host (roles/acme) — see
 # homelab-dt8 for why Caddy doesn't self-manage ACME via caddy-dns/cloudflare
 # (open upstream bug misdetects the zone for *.tlesh.xyz).
 caddy_tls_dir: "{{ caddy_install_dir }}/tls"

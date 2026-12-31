@@ -1,6 +1,7 @@
 resource "proxmox_virtual_environment_container" "pi_hole" {
   node_name    = "tika"
   vm_id        = 102
+  started      = false # off for a trial since 2026-12-29, before removal (TLE-7)
   unprivileged = true
 
   features {

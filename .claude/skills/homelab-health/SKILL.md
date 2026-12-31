@@ -44,7 +44,7 @@ Report-only. Never changes hosts, config, or issues. Ends with a ranked report.
    - ```bash
   doppler run -- sh -c 'UNIFI_URL=https://192.168.233.1 UNIFI_INSECURE=true mise exec -- unifly clients list --all -o json-compact' | grep -v '^Showing'
   ```
-  (`unifly` reads `UNIFI_API_KEY` from Doppler; no config file or keyring.) Any client whose MAC is absent from the Doppler secret `KNOWN_DEVICES` (`mac|name|ip` lines; read it with `doppler secrets get KNOWN_DEVICES --plain`) is 🔴 unknown. Also flag clients with outsized tx/rx, rapid DHCP churn, or offline known devices.
+  (`unifly` reads `UNIFI_API_KEY` from Doppler; no config file or keyring.) Any client whose MAC is absent from the Doppler secret `KNOWN_DEVICES` (`mac|name|ip` lines; read it with `doppler secrets get KNOWN_DEVICES --plain`) is 🔴 unknown, except on the Guest network (`ginseng`), which is for visitors and is not tracked. Also flag clients with outsized tx/rx, rapid DHCP churn, or offline known devices.
    - Pi-hole (`PIHOLE_ADMIN_PASSWORD`): top clients; one client dominating queries (>40%) is 🟡. Pi-hole v6 API on `192.168.233.3:8080`: `POST /api/auth` with `{"password": ...}` → `.session.sid`, then `GET /api/stats/top_clients?count=10` with header `sid: <sid>` → `.clients[] {name, ip, count}` and `.total_queries`; `DELETE /api/auth` with the same header afterwards. Skip blocked domains: Pi-hole only serves local names (NextDNS filters), so blocked is always 0.
 6. **uptime** — Uptime Kuma monitors currently down or flapping (see `docs/runbooks/uptime-kuma-monitors.md`). `/metrics` only accepts a Kuma API key (username/password basic auth gets 401), and none is in Doppler yet — until one is, report this section as unavailable.
 

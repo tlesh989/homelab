@@ -41,7 +41,7 @@ import json, os, sys
 known = {l.split(\"|\")[0].strip().lower() for l in os.environ[\"KNOWN\"].splitlines() if l.strip()}
 for c in json.load(sys.stdin):
     who = c.get(\"name\") or c.get(\"hostname\") or \"?\"
-    if c[\"mac\"].lower() not in known:
+    if c[\"mac\"].lower() not in known and c.get(\"network_name\") != \"Guest\":
         rand = \"(randomized private MAC)\" if int(c[\"mac\"][1], 16) & 2 else \"\"
         print(\"UNKNOWN\", who, c[\"mac\"], c.get(\"ip\"), c.get(\"network_name\"), rand)
     if c.get(\"use_fixedip\"):

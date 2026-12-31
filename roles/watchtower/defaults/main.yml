@@ -1,6 +1,6 @@
 ---
 # renovate: datasource=docker depName=ghcr.io/nicholas-fedor/watchtower
-watchtower_version: "1.25.1"
+watchtower_version: "1.26.0"
 watchtower_schedule: "0 0 3 * * *"
 watchtower_pushover_api_token: "{{ lookup('env', 'PUSHOVER_API_TOKEN') }}"
 watchtower_pushover_user_key: "{{ lookup('env', 'PUSHOVER_USER_KEY') }}"

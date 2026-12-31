@@ -8,7 +8,7 @@ acme_email: "thomas.lesh@gmail.com"
 acme_cf_token: "{{ lookup('env', 'CF_DNS_API_TOKEN') }}"
 
 # SSH keypair used by deploy hook to push the renewed cert to hosts that
-# terminate TLS for *.tlesh.xyz (currently just caddy — see roles/caddy).
+# terminate TLS for *.tlesh.xyz. That is only caddy, where this role runs too, so it pushes to itself.
 acme_deploy_key_path: "/root/.ssh/acme_deploy_ed25519"
 acme_deploy_target_hosts: ["caddy.tlesh.xyz"]
 # Must match roles/caddy's caddy_deploy_user / caddy_tls_dir defaults.

@@ -14,7 +14,7 @@ ADVISORY = "ADVISORY"
 
 _REPO = pathlib.Path(__file__).resolve().parent.parent
 INVENTORY_PATH = _REPO / "group_vars" / "all" / "network_inventory.yml"
-PIHOLE_DEFAULTS = _REPO / "roles" / "pi-hole" / "defaults" / "main.yml"
+DNS_RECORDS_PATH = _REPO / "group_vars" / "all" / "connection.yml"
 CADDY_DEFAULTS = _REPO / "roles" / "caddy" / "defaults" / "main.yml"
 
 
@@ -48,11 +48,11 @@ def load_inventory(path):
     return data.get("network_inventory", data)
 
 
-def parse_pihole_records(path):
+def parse_dns_records(path):
     with open(path) as fh:
         data = yaml.safe_load(fh) or {}
     records = []
-    for entry in data.get("pihole_local_hosts", []):
+    for entry in data.get("unifi_dns_records", []):
         parts = entry.split()
         if len(parts) < 2:
             continue
@@ -114,11 +114,11 @@ def find_duplicate_reservation_macs(inventory):
     ]
 
 
-def cross_check_pihole(inventory, records):
+def cross_check_dns(inventory, records):
     known = inventory_ips(inventory)
     return [
-        Finding(BLOCKING, "pihole-unknown-ip",
-                f"pi-hole maps {host} -> {ip}, but {ip} is not a documented host")
+        Finding(BLOCKING, "dns-unknown-ip",
+                f"DNS maps {host} -> {ip}, but {ip} is not a documented host")
         for ip, host in records
         if ip not in known
     ]
@@ -134,12 +134,12 @@ def cross_check_caddy(inventory, services):
     ]
 
 
-def run_repo_checks(inventory, pihole_records, caddy_services):
+def run_repo_checks(inventory, dns_records, caddy_services):
     findings = []
     findings += find_duplicate_ips(inventory)
     findings += find_reservations_without_mac(inventory)
     findings += find_duplicate_reservation_macs(inventory)
-    findings += cross_check_pihole(inventory, pihole_records)
+    findings += cross_check_dns(inventory, dns_records)
     findings += cross_check_caddy(inventory, caddy_services)
     return findings
 
@@ -148,7 +148,7 @@ def cmd_check(args):
     inventory = load_inventory(INVENTORY_PATH)
     findings = run_repo_checks(
         inventory,
-        parse_pihole_records(PIHOLE_DEFAULTS),
+        parse_dns_records(DNS_RECORDS_PATH),
         parse_caddy_services(CADDY_DEFAULTS),
     )
     print(format_report(findings))
@@ -279,7 +279,7 @@ def cmd_reconcile(args):
     inventory = load_inventory(INVENTORY_PATH)
     findings = run_repo_checks(
         inventory,
-        parse_pihole_records(PIHOLE_DEFAULTS),
+        parse_dns_records(DNS_RECORDS_PATH),
         parse_caddy_services(CADDY_DEFAULTS),
     )
     try:

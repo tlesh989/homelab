@@ -232,10 +232,14 @@
   tasks:
     - name: Enable IP forwarding
       ansible.posix.sysctl:
-        name: net.ipv4.ip_forward
+        name: "{{ item }}"
         value: 1
         state: present
         sysctl_set: true
+        sysctl_file: /etc/sysctl.d/99-tailscale.conf # Ubuntu 26.04 ignores /etc/sysctl.conf at boot
+      loop:
+        - net.ipv4.ip_forward
+        - net.ipv6.conf.all.forwarding # the exit node also advertises ::/0
 
 - name: prepare VMs
   hosts: kaz:arr
@@ -318,8 +322,7 @@
   roles:
     - role: dozzle_agent
 
-# Runs before pi-hole: acme's deploy hook (pi-hole) authorizes an SSH key
-# against caddy's acme-deploy user, which this play creates.
+# Creates the acme-deploy user that the certificate play below needs.
 - name: setup caddy reverse proxy
   hosts: caddy
   become: true
@@ -328,8 +331,7 @@
     - role: users
     - role: caddy
 
-# Runs before pi-hole: acme's Minecraft deploy hook (pi-hole) authorizes an SSH key
-# against each Minecraft server's acme-deploy user, which the minecraft role creates.
+# Creates the acme-deploy user that the certificate play below needs.
 - name: setup minecraft server
   hosts: minecraft
   become: true
@@ -347,6 +349,14 @@
     - role: minecraft
     - role: kuma_heartbeat
 
+# After the caddy and Minecraft plays: acme authorizes its SSH key for the acme-deploy user on
+# all three hosts, and those plays create that user.
+- name: setup certificate renewal
+  hosts: caddy
+  become: true
+  roles:
+    - role: acme
+
 - name: setup pi-hole server
   hosts: pi-hole
   become: true
@@ -354,7 +364,6 @@
     - role: geerlingguy.ntp
     - role: users
     - role: pi-hole
-    - role: acme
 
 - name: setup uptime-kuma server
   hosts: uptime-kuma

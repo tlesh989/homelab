@@ -27,7 +27,7 @@ minecraft_operator_xuid: "{{ lookup('env', 'MINECRAFT_OPERATOR_XUID') | default(
 # NetherNet clients (iOS 1.26.52+) do TLS on the signaling port, which BDS does not serve.
 # When enabled, Caddy terminates TLS on minecraft_tls_port and proxies to BDS, and
 # server-udp-ports advertises the UDP range at the current public IP. The cert is
-# pushed here by acme.sh on pi-hole (roles/acme) — same pattern as roles/caddy.
+# pushed here by acme.sh on caddy (roles/acme) — same pattern as roles/caddy.
 minecraft_tls_proxy: false
 minecraft_tls_port: 19134
 minecraft_udp_ports: "30000-30009"
