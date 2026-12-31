@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Managed by Ansible (roles/claude-code). Hourly check that Claude Code and agy are still
+# signed in, since remote control stops working without it. Pushes to Pushover when one needs
+# a login, or when Claude's login ends within 3 days. The same alert repeats once a day.
+set -euo pipefail
+export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
+last=/home/{{ claude_code_user }}/.local/state/homelab-login-check.last
+
+msg=""
+
+# ponytail: reads local state only, so a login revoked server-side shows up once Claude Code
+# clears it; switch to a tiny `claude -p` call if that gap ever bites.
+claude_json=$(timeout 60 claude auth status 2>/dev/null) || true
+claude_state=$(jq -r 'if .loggedIn != true then "out"
+  elif .loginExpiresAt == null then "ok"
+  elif (.loginExpiresAt | sub("\\.[0-9]+"; "") | fromdate) < now + 3 * 86400 then "expires \(.loginExpiresAt[:10])"
+  else "ok" end' <<< "$claude_json") || claude_state=""
+case "$claude_state" in
+  ok) ;;
+  out) msg+="Claude Code is signed out: run cc, then /login"$'\n' ;;
+  expires*) msg+="Claude Code login $claude_state: run cc, then /login"$'\n' ;;
+  *) msg+="Claude Code login check failed: run claude auth status"$'\n' ;;
+esac
+
+# agy usage asks Google, so it also fails on a network blip: retry once before alerting.
+agy_ok() { agy_out=$(timeout 60 agy usage 2>&1 < /dev/null); }
+if ! agy_ok && ! { sleep "${RETRY_DELAY:-60}"; agy_ok; }; then
+  if [[ "$agy_out" == *[Ss]"ign in"* || "$agy_out" == *authenticat* ]]; then
+    msg+="agy is signed out: run agy login"$'\n'
+  else
+    echo "$agy_out"
+    msg+="agy login check failed: run agy usage"$'\n'
+  fi
+fi
+
+if [[ -z "$msg" ]]; then
+  rm -f "$last"
+  exit 0
+fi
+echo "$(date -Is) $msg"
+if [[ -n "$(find "$last" -mmin -1430 2>/dev/null)" && "$(< "$last")" == "${msg%$'\n'}" ]]; then
+  exit 0
+fi
+homelab-notify "AI CLI login needed" "$msg"
+printf '%s' "$msg" > "$last"
