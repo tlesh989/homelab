@@ -204,7 +204,6 @@
     - role: geerlingguy.security
     - role: users
     - role: artis3n.tailscale.machine
-      when: not ansible_check_mode
     - role: ax88179b
       when: ax88179b_enabled | default(false)
       tags: [ax88179b]
@@ -226,7 +225,6 @@
     - role: geerlingguy.security
     - role: packages
     - role: artis3n.tailscale.machine
-      when: not ansible_check_mode
     - role: users
 
   tasks:
@@ -272,7 +270,6 @@
     - role: geerlingguy.ntp
     - role: geerlingguy.docker
     - role: artis3n.tailscale.machine
-      when: not ansible_check_mode
     - role: autokuma
     - role: watchtower
     - role: glance
@@ -370,7 +367,6 @@
   become: true
   roles:
     - role: artis3n.tailscale.machine
-      when: not ansible_check_mode
     - role: uptime_kuma
     - role: watchtower
     - role: autokuma
@@ -435,7 +431,6 @@
     - role: users
     - role: geerlingguy.ntp
     - role: artis3n.tailscale.machine
-      when: not ansible_check_mode
     - role: kuma_heartbeat
     - role: resource_alert
     - role: uptime_kuma
