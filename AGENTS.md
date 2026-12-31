@@ -69,6 +69,7 @@ at 250 issues: as it nears that, archive old closed issues, and delete the oldes
 
 - `/deploy` — Run playbook with dry-run verification first (Recommended)
 - `/diagnose` — Host/service connectivity, health, container status
+- `/homelab-health` — Read-only health audit (memory/swap, Proxmox nodes, TrueNAS, logs, network, uptime)
 - `/implement` — Full workflow: branch → design → implement → validate → PR
 - `/new-host` — Bootstrap LXC: Terraform → Ansible → role deployment
 - `/new-service` — Scaffold new service: Terraform LXC + Ansible role
