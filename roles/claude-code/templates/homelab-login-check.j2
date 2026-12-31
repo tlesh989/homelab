@@ -4,9 +4,23 @@
 # a login, or when Claude's login ends within 3 days. The same alert repeats once a day.
 set -euo pipefail
 export PATH="/home/{{ claude_code_user }}/.local/bin:/home/{{ claude_code_user }}/.local/share/mise/shims:$PATH"  # cron PATH
-last=/home/{{ claude_code_user }}/.local/state/homelab-login-check.last
+state=/home/{{ claude_code_user }}/.local/state/homelab-login-check
 
-msg=""
+# report <tool> <message>: push the message unless the same one went out in the last day.
+# An empty message means the tool is fine and clears its history.
+report() {
+  local last="$state.$1.last"
+  if [[ -z "$2" ]]; then
+    rm -f "$last"
+    return
+  fi
+  echo "$(date -Is) $2"
+  if [[ -n "$(find "$last" -mmin -1430 2>/dev/null)" && "$(< "$last")" == "$2" ]]; then
+    return
+  fi
+  homelab-notify "AI CLI login needed" "$2"
+  printf '%s' "$2" > "$last"
+}
 
 # ponytail: reads local state only, so a login revoked server-side shows up once Claude Code
 # clears it; switch to a tiny `claude -p` call if that gap ever bites.
@@ -15,31 +29,24 @@ claude_state=$(jq -r 'if .loggedIn != true then "out"
   elif .loginExpiresAt == null then "ok"
   elif (.loginExpiresAt | sub("\\.[0-9]+"; "") | fromdate) < now + 3 * 86400 then "expires \(.loginExpiresAt[:10])"
   else "ok" end' <<< "$claude_json") || claude_state=""
+msg=""
 case "$claude_state" in
   ok) ;;
-  out) msg+="Claude Code is signed out: run cc, then /login"$'\n' ;;
-  expires*) msg+="Claude Code login $claude_state: run cc, then /login"$'\n' ;;
-  *) msg+="Claude Code login check failed: run claude auth status"$'\n' ;;
+  out) msg="Claude Code is signed out: run cc, then /login" ;;
+  expires*) msg="Claude Code login $claude_state: run cc, then /login" ;;
+  *) msg="Claude Code login check failed: run claude auth status" ;;
 esac
+report claude "$msg"
 
 # agy usage asks Google, so it also fails on a network blip: retry once before alerting.
+msg=""
 agy_ok() { agy_out=$(timeout 60 agy usage 2>&1 < /dev/null); }
 if ! agy_ok && ! { sleep "${RETRY_DELAY:-60}"; agy_ok; }; then
   if [[ "$agy_out" == *[Ss]"ign in"* || "$agy_out" == *authenticat* ]]; then
-    msg+="agy is signed out: run agy login"$'\n'
+    msg="agy is signed out: run agy login"
   else
     echo "$agy_out"
-    msg+="agy login check failed: run agy usage"$'\n'
+    msg="agy login check failed: run agy usage"
   fi
 fi
-
-if [[ -z "$msg" ]]; then
-  rm -f "$last"
-  exit 0
-fi
-echo "$(date -Is) $msg"
-if [[ -n "$(find "$last" -mmin -1430 2>/dev/null)" && "$(< "$last")" == "${msg%$'\n'}" ]]; then
-  exit 0
-fi
-homelab-notify "AI CLI login needed" "$msg"
-printf '%s' "$msg" > "$last"
+report agy "$msg"
