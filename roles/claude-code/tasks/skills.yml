@@ -14,3 +14,8 @@
   become_user: "{{ claude_code_user }}"
   register: claude_code_skills_install
   changed_when: "'linked' in claude_code_skills_install.stdout or 'pruned' in claude_code_skills_install.stdout"
+
+- name: Report skipped shared skill directories
+  ansible.builtin.debug:
+    msg: "{{ claude_code_skills_install.stderr_lines }}"
+  when: claude_code_skills_install.stderr | default('', true) | trim | length > 0
