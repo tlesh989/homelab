@@ -25,6 +25,7 @@ repos:
       - id: check-shebang-scripts-are-executable
         files: ^scripts/
       - id: check-json
+      - id: check-toml
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-vcs-permalinks
@@ -62,15 +63,7 @@ repos:
           - --env-vars=TF_DATA_DIR=.terraform/pre-commit
         stages: [pre-commit]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.18
-    hooks:
-      - id: ruff-check
-        args: ["--fix"]
-        files: ^(scripts|tests)/.*\.py$
-        stages: [pre-commit]
-
-  # mise's ansible-lint (mise.toml is the only pin); the upstream hook brought its own ansible-lint + ansible-core.
+  # mise-managed linters (mise.toml is the only pin; avoids duplicate Go/Python/Node caches in ~/.cache/pre-commit).
   - repo: local
     hooks:
       - id: ansible-lint
@@ -81,42 +74,48 @@ repos:
         always_run: true
         stages: [pre-commit]
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
-    hooks:
+      - id: ruff-check
+        name: ruff-check
+        entry: ruff check --fix
+        language: system
+        files: ^(scripts|tests)/.*\.py$
+        stages: [pre-commit]
+
       - id: markdownlint
-        # mise's node: nodeenv's default ("latest") breaks when nodejs.org lists an alpha release first
-        language_version: system
-        args:
-          - --fix
+        name: markdownlint
+        entry: markdownlint --fix
+        language: system
         files: \.(md|markdown)$
         exclude: ^docs/
         stages: [pre-commit]
 
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
       - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude_types: [zsh]
         stages: [pre-commit]
 
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
       - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
 
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
-    hooks:
       - id: zizmor
+        name: zizmor
+        entry: zizmor
+        language: system
+        files: ^\.github/(workflows/.*\.ya?ml|dependabot\.ya?ml)$
 
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.0
-    hooks:
       - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        language: system
+        pass_filenames: false
         stages: [pre-commit]
 
-  - repo: local
-    hooks:
       - id: check-urls
         name: check-urls
         entry: scripts/check-urls.sh
