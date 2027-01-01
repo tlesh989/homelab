@@ -19,7 +19,7 @@ node = "26.15.1"
 "npm:coderabbit" = { version = "1.20261221.1", allow_low_downloads = true, allow_builds = ["coderabbit"] }
 "aqua:aquasecurity/trivy" = "0.77.0"
 # Pre-commit linters (mise.toml is the single pin; avoids duplicate Go/Python/Node caches in ~/.cache/pre-commit)
-actionlint = "1.7.12"
+arbitre = "3.2.0"
 gitleaks = "8.30.1"
 shellcheck = "0.12.0"
 ruff = "0.17.8"

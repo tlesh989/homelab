@@ -97,9 +97,9 @@ repos:
         exclude_types: [zsh]
         stages: [pre-commit]
 
-      - id: actionlint
-        name: actionlint
-        entry: actionlint
+      - id: arbitre
+        name: arbitre
+        entry: arbitre --profile correctness
         language: system
         files: ^\.github/workflows/.*\.ya?ml$
 
