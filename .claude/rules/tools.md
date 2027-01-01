@@ -7,4 +7,4 @@
 - **Docs**: Proactively use Context7 for SDK/API references.
 - **Shell**: Use `gh` for GitHub, prefix tools with `rtk` where applicable. Use `mise run <task>` for operations.
 - **Issues**: Linear (team `TLE`) for task tracking. See `AGENTS.md`.
-- **Claude**: Project config in `.claude/settings.json`. Hooks handle safety/linting invisibly.
+- **Agent hooks**: Project hooks in `.agents/hooks.json` (Antigravity) and `.claude/settings.json` (Claude Code) handle safety/linting invisibly.

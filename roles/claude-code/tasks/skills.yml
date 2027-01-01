@@ -1,5 +1,5 @@
 ---
-- name: Clone shared Claude Code skills repository
+- name: Clone shared agent skills repository
   ansible.builtin.git:
     repo: https://github.com/tlesh989/skills.git
     dest: "{{ claude_code_skills_dest }}"
@@ -7,10 +7,15 @@
   become: true
   become_user: "{{ claude_code_user }}"
 
-- name: Link shared skills into ~/.claude/skills
+- name: Link shared skills into agent config dirs (~/.claude and ~/.gemini/config)
   ansible.builtin.command:
-    cmd: "{{ claude_code_skills_dest }}/install.sh /home/{{ claude_code_user }}/.claude"
+    cmd: "{{ claude_code_skills_dest }}/install.sh /home/{{ claude_code_user }}/.claude /home/{{ claude_code_user }}/.gemini/config"
   become: true
   become_user: "{{ claude_code_user }}"
   register: claude_code_skills_install
-  changed_when: "'linked' in claude_code_skills_install.stdout"
+  changed_when: "'linked' in claude_code_skills_install.stdout or 'pruned' in claude_code_skills_install.stdout"
+
+- name: Report skipped shared skill directories
+  ansible.builtin.debug:
+    msg: "{{ claude_code_skills_install.stderr_lines }}"
+  when: claude_code_skills_install.stderr | default('', true) | trim | length > 0
