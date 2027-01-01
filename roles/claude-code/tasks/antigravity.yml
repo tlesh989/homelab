@@ -1,21 +1,34 @@
 ---
-# First run requires interactive OAuth sign-in (no TTY over Ansible's shell module),
-# so this fails until someone SSHes in and runs the installer manually once:
-#   ssh {{ claude_code_user }}@<host> 'bash <(curl -fsSL https://antigravity.google/cli/agy-daemon.sh) install --name "<name>"'
-# Reruns after that succeed because the `creates` guard is already satisfied.
-- name: Install Antigravity Remote Control headless daemon # noqa: command-instead-of-module
+- name: Install Antigravity CLI via native installer # noqa: command-instead-of-module
   ansible.builtin.shell:
-    cmd: >
-      set -o pipefail && curl -fsSL https://antigravity.google/cli/agy-daemon.sh
-      | bash -s -- install --name "{{ claude_code_antigravity_name }}" --no-prompt
-    creates: /home/{{ claude_code_user }}/.gemini/config/config.json
+    cmd: set -o pipefail && curl -fsSL https://antigravity.google/cli/install.sh | bash
+    creates: /home/{{ claude_code_user }}/.local/bin/agy
     executable: /bin/bash
   become: true
   become_user: "{{ claude_code_user }}"
-  register: _claude_code_antigravity
+
+- name: Check whether agy is signed in
+  ansible.builtin.command:
+    cmd: /home/{{ claude_code_user }}/.local/bin/agy login --status
+  become: true
+  become_user: "{{ claude_code_user }}"
+  register: claude_code_agy_login
+  check_mode: false # read-only
+  changed_when: false
   failed_when: false
 
-- name: Report a failed Antigravity daemon install
+# Sign-in is interactive, so a new host gets the daemon on the first run after it.
+- name: Start Antigravity Remote Control daemon
+  ansible.builtin.shell:
+    cmd: >-
+      XDG_RUNTIME_DIR=/run/user/$(id -u) /home/{{ claude_code_user }}/.local/bin/agy
+      remote-control start --name "{{ claude_code_antigravity_name }}"
+    creates: /home/{{ claude_code_user }}/.config/systemd/user/antigravity-cli-daemon.service
+  become: true
+  become_user: "{{ claude_code_user }}"
+  when: claude_code_agy_login.rc | default(1) == 0
+
+- name: Report that agy needs a sign-in
   ansible.builtin.debug:
-    msg: "Install failed (expected until the manual sign-in above): {{ _claude_code_antigravity.stderr | default('', true) }}"
-  when: _claude_code_antigravity.rc | default(0) != 0
+    msg: "agy is not signed in, so Remote Control was not started. Run 'agy login --no-browser' as {{ claude_code_user }} on this host, then rerun this role."
+  when: claude_code_agy_login.rc | default(1) != 0
