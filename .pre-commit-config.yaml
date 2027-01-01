@@ -8,12 +8,12 @@ exclude: ^(\.agents/|\.claude/)
 
 repos:
   - repo: https://github.com/pre-commit/sync-pre-commit-deps
-    rev: v0.0.3
+    rev: 8afb59c50a7d9f8197e8fc37d885f7896635735f # frozen: v0.0.3
     hooks:
       - id: sync-pre-commit-deps
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: no-commit-to-branch
         args: ["--branch", "main"]
@@ -25,6 +25,7 @@ repos:
       - id: check-shebang-scripts-are-executable
         files: ^scripts/
       - id: check-json
+      - id: check-toml
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-vcs-permalinks
@@ -37,7 +38,7 @@ repos:
 
   # Fast checks for every commit
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.105.0
+    rev: d0e12caebb2ab0ee8bf98181c8bfe9702bca103d # frozen: v1.105.0
     hooks:
       - id: terraform_tflint
         files: ^terraform/.*\.tf$
@@ -62,15 +63,7 @@ repos:
           - --env-vars=TF_DATA_DIR=.terraform/pre-commit
         stages: [pre-commit]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.18
-    hooks:
-      - id: ruff-check
-        args: ["--fix"]
-        files: ^(scripts|tests)/.*\.py$
-        stages: [pre-commit]
-
-  # mise's ansible-lint (mise.toml is the only pin); the upstream hook brought its own ansible-lint + ansible-core.
+  # mise-managed linters (mise.toml is the only pin; avoids duplicate Go/Python/Node caches in ~/.cache/pre-commit).
   - repo: local
     hooks:
       - id: ansible-lint
@@ -81,42 +74,48 @@ repos:
         always_run: true
         stages: [pre-commit]
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.48.0
-    hooks:
+      - id: ruff-check
+        name: ruff-check
+        entry: ruff check --fix
+        language: system
+        files: ^(scripts|tests)/.*\.py$
+        stages: [pre-commit]
+
       - id: markdownlint
-        # mise's node: nodeenv's default ("latest") breaks when nodejs.org lists an alpha release first
-        language_version: system
-        args:
-          - --fix
+        name: markdownlint
+        entry: markdownlint --fix
+        language: system
         files: \.(md|markdown)$
         exclude: ^docs/
         stages: [pre-commit]
 
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
       - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types: [shell]
+        exclude_types: [zsh]
         stages: [pre-commit]
 
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
-      - id: actionlint
+      - id: arbitre
+        name: arbitre
+        entry: arbitre --profile correctness
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
 
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
-    hooks:
       - id: zizmor
+        name: zizmor
+        entry: zizmor
+        language: system
+        files: ^(\.github/(workflows/.*\.ya?ml|dependabot\.ya?ml)|(.*/)?(action|\.pre-commit-(config|hooks))\.ya?ml)$
 
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.0
-    hooks:
       - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --pre-commit --staged --redact --verbose
+        language: system
+        pass_filenames: false
         stages: [pre-commit]
 
-  - repo: local
-    hooks:
       - id: check-urls
         name: check-urls
         entry: scripts/check-urls.sh

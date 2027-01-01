@@ -52,7 +52,7 @@ LXCs and VMs can move between the Proxmox nodes, so the table names only the kin
 ## Quick Start
 
 ```bash
-# Prerequisite on minimal Linux hosts: unzip (needed by mise's npm:coderabbit install; preinstalled on macOS)
+# Prerequisite on minimal Linux hosts: unzip (needed by mise to extract .zip tool archives such as terraform/tflint; preinstalled on macOS)
 sudo apt-get install -y unzip
 
 # Install pinned tool versions (terraform, ansible, ansible-lint, etc.)
