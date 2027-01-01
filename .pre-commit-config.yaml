@@ -8,12 +8,12 @@ exclude: ^(\.agents/|\.claude/)
 
 repos:
   - repo: https://github.com/pre-commit/sync-pre-commit-deps
-    rev: v0.0.3
+    rev: 8afb59c50a7d9f8197e8fc37d885f7896635735f # frozen: v0.0.3
     hooks:
       - id: sync-pre-commit-deps
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: no-commit-to-branch
         args: ["--branch", "main"]
@@ -38,7 +38,7 @@ repos:
 
   # Fast checks for every commit
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.105.0
+    rev: d0e12caebb2ab0ee8bf98181c8bfe9702bca103d # frozen: v1.105.0
     hooks:
       - id: terraform_tflint
         files: ^terraform/.*\.tf$
@@ -107,7 +107,7 @@ repos:
         name: zizmor
         entry: zizmor
         language: system
-        files: ^\.github/(workflows/.*\.ya?ml|dependabot\.ya?ml)$
+        files: ^(\.github/(workflows/.*\.ya?ml|dependabot\.ya?ml)|(.*/)?(action|\.pre-commit-(config|hooks))\.ya?ml)$
 
       - id: gitleaks
         name: gitleaks

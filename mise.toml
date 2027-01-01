@@ -16,7 +16,6 @@ doppler = "3.77.1"
 node = "26.15.1"
 # 0.12.0+ needs GLIBC_2.43 (Ubuntu 24.04 has 2.39); capped in renovate.json
 "github:hyperb1iss/unifly" = "0.11.0"
-"npm:coderabbit" = { version = "1.20261221.1", allow_low_downloads = true, allow_builds = ["coderabbit"] }
 "aqua:aquasecurity/trivy" = "0.77.0"
 # Pre-commit linters (mise.toml is the single pin; avoids duplicate Go/Python/Node caches in ~/.cache/pre-commit)
 arbitre = "3.2.0"
