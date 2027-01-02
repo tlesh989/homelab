@@ -11,7 +11,8 @@
 # container: docker exec -i bookorbit-db pg_restore -U bookorbit -d bookorbit --clean --if-exists < bookorbit.dump
 
 - name: Archive app state on each host
-  hosts: arr:plex:pi-hole:kaz:uptime-kuma:tdarr_node:barlo:minecraft:minecraft2
+  # pi-hole is left out while it is switched off (TLE-7); an unreachable host fails the whole run.
+  hosts: arr:plex:kaz:uptime-kuma:tdarr_node:barlo:minecraft:minecraft2
   become: true
   gather_facts: false
   vars:

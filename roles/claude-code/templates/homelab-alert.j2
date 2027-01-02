@@ -23,7 +23,7 @@ touch "$stamp"
 report=$(
   homelab-collect
   echo "## Errors logged in the last 30 minutes"
-  timeout 300 doppler run -- ansible 'all:!truenas:!unifi:!claude_code' -b -m shell \
+  timeout 300 doppler run -- ansible 'all:!truenas:!unifi:!claude_code:!pi-hole' -b -m shell \
     -a 'journalctl -p err --since -30min --no-pager -o cat | tail -20' 2>&1 || echo "!! COLLECTION INCOMPLETE: ansible exited $?"
 )
 
@@ -81,7 +81,7 @@ autofix() {
         *.service|*.socket|*.timer|*.mount|*.automount|*.path|*.target|*.swap|*.slice|*.scope|*.device) ;;
         *) target+=.service ;;
       esac
-      group='all:!truenas:!unifi:!claude_code:!proxmox'
+      group='all:!truenas:!unifi:!claude_code:!proxmox:!pi-hole'
       check="! systemctl is-failed --quiet $target || exit 4"
       up="systemctl is-active --quiet $target"
       fix_cmd="systemctl restart $target" ;;
